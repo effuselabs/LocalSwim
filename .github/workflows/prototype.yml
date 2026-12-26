@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: prototype-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   unit:
@@ -52,6 +52,10 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "standin-results-${{ matrix.rid }}", path: prototype/results }
+      - name: Add licenses to the download
+        if: matrix.rid == 'win-x64' && always()
+        shell: pwsh
+        run: Copy-Item LICENSE, THIRD_PARTY_NOTICES.md, prototype/README.md prototype/app
       - uses: actions/upload-artifact@v7
         if: always() && matrix.rid == 'win-x64'
         with:
