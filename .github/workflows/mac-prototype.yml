@@ -1,0 +1,13 @@
+name: Mac prototype
+on:
+  push:
+    paths: ["probe/**"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash probe/run.sh
