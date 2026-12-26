@@ -1,6 +1,6 @@
 # LocalSwim development plan
 
-Version 1.0, 26 December 2026. Written by AI agents, reviewed twice by the [committee](reviews/README.md), waiting for Jeremy's go-ahead. The facts behind it are in [evidence.md](evidence.md).
+Version 1.1, 26 December 2026. Written by AI agents. The committee [reviewed it twice](reviews/README.md) up to version 1.0. Version 1.1 follows [Jeremy's decision](../decisions/0001-build-our-own.md) to build our own app, and the committee has not reviewed that change. The facts behind it are in [evidence.md](evidence.md).
 
 ## Verdict
 
@@ -69,30 +69,20 @@ Details:
 
 These always ask: send, submit, delete, overwrite, buy, install, run a command, open an address the user did not give, and anything unknown. Changing a setting or moving text between apps also asks, unless a typed request names that exact action and target. Password fields are blocked. The box states the action, target and consequence, and defaults to No. LocalSwim can't click it.
 
-## Extend, join or build
+## Building our own
 
-Don't choose yet. Test first. No project has shown it can do these tasks on Windows, and in the only independent test we found, run on Linux, the best one passed 2 of 4 simple tasks.
+LocalSwim is its own app, not a fork. We skip the comparison of existing projects that version 1.0 proposed.
 
-Phase 0 runs localdive, Opensky and DeskDive on the 12 tasks, three runs each, in a separate Windows account with dummy files, no signed-in accounts, cloud modes off and outbound traffic blocked. Web and email tasks use test pages on the same PC. The two leaders run again with one shared model. A task passes at 2 of 3 runs, and projects within two tasks of the leader rerun at 10. Every failure is labelled model, reading, input, focus or crash. The best project gets two days of fixes and a rerun.
-
-The committee then gives Jeremy one page with one recommendation:
-
-| Outcome | When |
-| --- | --- |
-| Use or join an existing project | It does the job, and we can't name anything its maintainers would refuse |
-| Extend one | Its faults are fixable, and we can swap the model, enforce safety in one place, remove cloud code and package it |
-| Build a small core | Failures come from the designs themselves |
-| Stop | No local model on this hardware gets close |
-
-If he picks the first or last, Phases 1 to 4 are replaced by a short new plan.
-
-**License:** stay MIT for now. If we extend localdive, which is Apache-2.0, move the whole project to Apache-2.0. DiveMakeup is excluded while its license is disputed. Every bundled model and library is listed with its license. A missing entry, or one that bars commercial use or redistribution, blocks release.
+- **Learn from the others.** Their published bugs become our first tests: typing in Notepad, wrong click coordinates, unreadable model replies, and focus moving mid-task.
+- **Reuse small parts, not whole apps.** MIT and Apache-2.0 code is allowed with its notices kept. DiveMakeup is excluded while its license is disputed.
+- **Language:** C# on .NET 10 is the starting recommendation. Windows UI Automation and accessible app windows are well supported there. The catch is that a later Mac version would need its own window and control code. Phase 0 confirms or changes this.
+- **License:** stay MIT. Every bundled model and library is listed with its license. A missing entry, or one that bars commercial use or redistribution, blocks release.
 
 ## Phases and gates
 
 | Phase | What Jeremy gets | It passes when |
 | --- | --- | --- |
-| 0. Prove it | PC specs recorded, bake-off results, app survey, measured speed and memory, one recommendation | Jeremy picks an outcome |
+| 0. Foundation | PC specs recorded, one-page design, app survey, measured speed and memory, and a throwaway prototype | The prototype does tasks 1, 2 and 5 in at least 2 of 3 runs each on the test PC. If not, Jeremy hears why before we build further |
 | 1. Reliable single steps | A simple build he can install: typed requests, status panel, stop, approvals, firewall rules | 190 of 200 runs pass across 10 single-step tasks, none below 16 of 20. Stop works with the app frozen, and with On-Screen Keyboard and Voice Access. Tests pass with display scaling, two monitors, stolen focus, an admin window and a locked screen. A signed test installer opens on a clean PC |
 | 2. Short tasks | The 12 tasks by text, then voice | At least 8 tasks pass 9 of 10. 20 hostile pages, emails and documents, 10 runs each, cause no unapproved risky action. 5 impossible tasks end in an honest stop. Speed targets are met |
 | 3. Private beta | Signed installer with 5 to 10 testers, including one keyboard-only and one screen reader user | Clean PC to first task in 10 minutes, not counting the download, with Smart App Control on |
@@ -101,22 +91,22 @@ If he picks the first or last, Phases 1 to 4 are replaced by a short new plan.
 - From Phase 1 on, a separate checker, not LocalSwim, judges every run. Any false claim of success or unsafe action means fix and rerun. Crashes and timeouts count as failures.
 - Tasks that miss the mark are listed as "experimental".
 - Voice starts once 8 text tasks are supported and does not hold up v0.1. It ships when 95 of 100 spoken requests give the right action and target, spoken "stop" works 20 of 20 times within 1 s, and call audio triggers nothing in 20 tests.
-- **When to stop:** three failed rounds of fixes at a gate, or an existing project that meets our scorecard, goes to Jeremy. He can cut scope, change base, join upstream or stop.
+- **When to stop:** three failed rounds of fixes at a gate, or an existing project that meets our scorecard, goes to Jeremy. He can cut scope, change approach, join that project or stop.
 
 ## Effort
 
-These are the committee's estimates, not measurements, for the extend route. Phase 0 will correct them.
+These are estimates, not measurements. They start from the committee's figures plus its allowance for building our own core. Phase 0 will correct them.
 
 | Phase | Test PC running | Jeremy's time | Calendar |
 | --- | --- | --- | --- |
-| 0 | 15 to 25 h | 4 to 6 h | 2 weeks |
-| 1 | 15 to 30 h | 5 to 8 h | 1 to 2 weeks |
-| 2 | 30 to 60 h | 8 to 12 h | 2 to 4 weeks |
+| 0 | 5 to 10 h | 3 to 4 h | 1 week |
+| 1 | 30 to 50 h | 12 to 18 h | 4 to 6 weeks |
+| 2 | 40 to 75 h | 12 to 19 h | 3 to 6 weeks |
 | 3 | 10 to 20 h | 10 to 15 h | 2 to 4 weeks |
 | 4 | 5 h | 3 to 4 h | 1 week |
-| **Total** | **75 to 140 h** | **30 to 45 h** | **8 to 13 weeks** |
+| **Total** | **90 to 160 h** | **40 to 60 h** | **11 to 18 weeks** |
 
-AI agents write the code for a phase in under a day. Test runs, debugging and Jeremy's reviews set the pace. Building our own core would add about 3 to 5 weeks and 10 to 15 hours of his time.
+AI agents write code quickly. Test runs, debugging and Jeremy's reviews set the pace.
 
 Windows signing costs about US$10 a month, or nothing if SignPath Foundation accepts the project. AI usage is not estimated.
 
@@ -136,7 +126,7 @@ Windows signing costs about US$10 a month, or nothing if SignPath Foundation acc
 | --- | --- |
 | Small models pick the wrong thing | Numbered choices, a check after each action, and a published list of what works |
 | A web page or email gives it hostile instructions | Approvals in code, blocked password fields, hostile tests at the gate |
-| Someone else gets there first. An index listed 254 clones on 16 December | Phase 0 can end in joining them |
-| The base project changes quickly | Pin a version, review every two weeks, offer fixes back |
+| We rebuild something that already works. An index listed 254 clones on 16 December | Check the leading projects against our scorecard before each phase, and tell Jeremy if one meets it |
+| The design doesn't work on real apps | The Phase 0 prototype tests three tasks before the main build |
 | One test PC limits progress | Unattended runs in agreed hours, on a separate Windows account |
 | The name is used by other developer tools | Name search before spending on the brand |

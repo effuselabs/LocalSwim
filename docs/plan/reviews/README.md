@@ -24,13 +24,17 @@ Every member voted "approve with changes" in both rounds. There was no third vot
 - Isolated the bake-off from Jeremy's own files and accounts
 - Replaced "AI working time" with test PC hours and Jeremy's hours
 
-## What round 2 changed (draft 0.2 to [1.0](../README.md))
+## What round 2 changed (draft 0.2 to 1.0)
 
 - Closed a hole where a spoken request could count as approval
 - Moved approvals and privacy protections into Phase 1, before Jeremy gets a build
 - Raised the release mark to 18 of 20 on the exact signed build
 - Cut the larger model setups from v0.1
 - Gave Phase 0 two weeks instead of one
+
+## After the reviews
+
+Jeremy chose to [build our own app](../../decisions/0001-build-our-own.md) instead of the committee's recommended test of existing projects. The [current plan](../README.md) reflects that. The committee has not reviewed the change.
 
 ## Where members disagreed
 
