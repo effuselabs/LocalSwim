@@ -1,6 +1,6 @@
 # LocalSwim development plan
 
-Version 1.1, 26 December 2026. Written by AI agents. The committee [reviewed it twice](reviews/README.md) up to version 1.0. Version 1.1 follows [Jeremy's decision](../decisions/0001-build-our-own.md) to build our own app, and the committee has not reviewed that change. The facts behind it are in [evidence.md](evidence.md).
+Version 1.2, 26 December 2026. Written by AI agents. The committee [reviewed it twice](reviews/README.md) up to version 1.0. Since then it follows [Jeremy's decision](../decisions/0001-build-our-own.md) to build our own app and uses his PC's specs. The committee has not reviewed those changes. The facts behind it are in [evidence.md](evidence.md).
 
 ## Verdict
 
@@ -24,7 +24,9 @@ LocalSwim is doable if it promises less than Skydive. A private assistant that r
 
 **Not in v0.1:** long unattended jobs, wake word, Mac and Linux, games and drawing, PCs without a suitable graphics card, windows running as administrator, payments and passwords.
 
-**Assumed until Jeremy confirms:** Windows 11 first, tested on his own PC, with at least 8 GB of graphics memory and 16 GB of RAM.
+**Test PC:** Windows 11 Home, NVIDIA GeForce RTX 5080, AMD Ryzen 7 9800X3D and 32 GB of RAM, from [Jeremy's site](https://scootr.ca/about). The RTX 5080 normally has 16 GB of graphics memory, which Phase 0 will confirm.
+
+**Minimum PC:** we aim for 8 GB of graphics memory and 16 GB of RAM, but can't claim it until the full scorecard runs on a PC like that.
 
 ## The 12 test tasks
 
@@ -58,7 +60,7 @@ For each step, LocalSwim:
 Details:
 
 - **Vision** is used only when an app doesn't expose its controls. A survey of about 10 apps in Phase 0 shows how often that happens.
-- **Models:** v0.1 ships one setup, starting with Qwen3-VL 2B or 4B, and speech on the processor. It runs on a bundled llama.cpp server that only this PC can reach, with a random key per session. We avoid Ollama because it updates itself and has cloud features.
+- **Models:** v0.1 ships one setup, starting with Qwen3-VL 2B or 4B, and speech on the processor. Phase 0 also tries the 8B version, which the test PC should have room for. It runs on a bundled llama.cpp server that only this PC can reach, with a random key per session. We avoid Ollama because it updates itself and has cloud features.
 - **Speed targets,** reset once after Phase 0: 3 s or less per model step at the median, 8 s or less for the slowest 5%, with 1.5 GB of graphics memory left free.
 - **Status panel:** acknowledges within 0.3 s, names the next action, and always shows Stop. After 5 s it says what it is waiting for. Failures say what happened, what already changed and what to do next. It works by keyboard and screen reader.
 - **Stop:** a configurable key, a large button, or moving the mouse. No new action within 250 ms, even if the model hangs. The watchdog releases any held keys. Moving the mouse to answer a question does not cancel the task. It never resumes unasked.
@@ -114,7 +116,7 @@ Windows signing costs about US$10 a month, or nothing if SignPath Foundation acc
 
 - **Every pull request:** formatting, types, unit tests, tests against a fake desktop app, secret and dependency scans, license check, and a no-network test with a stand-in model. A planted leak proves that test works. The pull request says what AI did and how it was checked.
 - **On the test PC:** the real-model scorecard. Only a maintainer starts it, on reviewed code from the main branch.
-- **Hardware:** support is claimed only where the full scorecard ran. AMD or NVIDIA, whichever Jeremy doesn't have, is "untested" until someone runs it.
+- **Hardware:** support is claimed only where the full scorecard ran. AMD graphics cards, and cards with less memory than the test PC's, are "untested" until someone runs it on them. The private beta should include both.
 - **Honest scores:** six extra tasks stay outside the repo and run only at release, so the AI can't tune to them. That score is published too.
 - **Releases:** built by CI from a tag, with checksums, build provenance, a component list, test PC specs and raw results.
 - **Release notes:** what's new, what works, what fails, how it was tested, and what AI did.
