@@ -1,1 +1,49 @@
-# LocalSwim
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg">
+  <img src="docs/brand/logo-light.svg" alt="LocalSwim" width="360">
+</picture>
+
+**Talk to your computer. Only your computer.**
+
+LocalSwim is a planned desktop agent that you control by voice or text. You ask, and it clicks, types and moves between your apps. The goal is to run all of it on your own machine, with nothing sent to an AI vendor.
+
+> [!NOTE]
+> **Status: planning.** There is nothing to install yet. This page describes what we intend to build, and it will change as decisions are made.
+
+## Why
+
+OpenAI's Skydive showed how useful it is to hand your computer a task out loud. It also works by sending what is on your screen to a company's servers. LocalSwim aims for the same simplicity without that trade.
+
+## What we are aiming for
+
+- **Local by default.** Speech, screen reading and decisions all happen on your computer. No account and no telemetry.
+- **Simple.** Install it, talk to it, and it works. No model shopping or config files to get started.
+- **Robust.** It should finish everyday tasks reliably, and tell you plainly when it can't.
+- **You stay in charge.** You can stop it at any moment, and it asks before anything hard to undo, such as sending a message or deleting a file.
+
+These are goals, not finished features.
+
+## Not decided yet
+
+- Which operating systems come first, and what hardware is needed
+- Which AI models it will use
+- Whether it builds on an existing open source project or starts fresh
+
+## How it is being built
+
+LocalSwim is an [Effuse Labs](https://github.com/effuselabs) project. Jeremy Shields sets the direction, and AI agents do much of the planning, writing and code. Changes go through pull requests, so the history is open for anyone to read.
+
+## Documents
+
+| Document | What it covers |
+| --- | --- |
+| [Contributing](CONTRIBUTING.md) | How to share ideas and propose changes |
+| [Security](SECURITY.md) | How to report a security problem |
+| [Licensing](docs/licensing.md) | What the license allows, and the rules for reusing other code and models |
+| [Brand starter](docs/brand/README.md) | Logo, colours, type and voice |
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 Effuse Labs.
+
+LocalSwim is an independent project. It is not affiliated with or endorsed by OpenAI. OpenAI and Skydive are names belonging to their owner and are used here only to describe what inspired this project.
