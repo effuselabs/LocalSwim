@@ -191,7 +191,7 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
             if (!Wait(() => Editor(Root()) is { } e && ValueOf(e).Length == 0, 10, stop))
                 return ActionResult.Unsure("could not start an empty note");
         }
-        return ActionResult.Success("an empty note is open");
+        return ActionResult.Success($"an empty note is open ({Describe(Editor(Root()))})");
     }
 
     private ActionResult OpenFolder(string folder, CancellationToken stop)
@@ -247,7 +247,7 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
         var expected = isNote ? before + text : text;
         if (before == expected) return ActionResult.Success("already there");
 
-        if (!Focus(window, stop) || !FocusOn(element, stop)) return ActionResult.NothingChanged("could not focus the field");
+        if (FocusOn(element, window, stop) is { } problem) return ActionResult.NothingChanged(problem);
         if (isNote) SafeInput.Chord(SafeInput.Control, SafeInput.End, stop);
         else SafeInput.Chord(SafeInput.Control, 'A', stop);
         var typed = SafeInput.Type(text, window, stop);
@@ -268,7 +268,7 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
         var element = _elements[target.Id];
         if (ValueOf(element) == text) return ActionResult.Success("already chosen");
         var window = TopWindow();
-        if (!Focus(window, stop) || !FocusOn(element, stop)) return ActionResult.NothingChanged("could not focus the list");
+        if (FocusOn(element, window, stop) is { } problem) return ActionResult.NothingChanged(problem);
         // A closed list jumps to the entry that matches what is typed.
         if (!SafeInput.Type(text, window, stop)) return ActionResult.Unsure("another window took the focus");
         return Wait(() => ValueOf(element) == text, 3, stop)
@@ -401,11 +401,40 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
         return Wait(() => Native.GetForegroundWindow() == window, 3, stop);
     }
 
-    private static bool FocusOn(AutomationElement element, CancellationToken stop)
+    /// <summary>Returns null when the field is ready for typing, or what went wrong.</summary>
+    private string? FocusOn(AutomationElement element, nint window, CancellationToken stop)
     {
+        if (!Focus(window, stop))
+        {
+            var front = Native.GetForegroundWindow();
+            return $"another window is in front ({ProcessName(front)}, {Native.ClassName(front)})";
+        }
         element.Focus();
-        return Wait(() => element.Properties.HasKeyboardFocus.ValueOrDefault, 3, stop);
+        if (Wait(() => HasFocus(element), 2, stop)) return null;
+
+        // Some apps ignore the request, so click the field. First make sure nothing covers it.
+        var box = element.BoundingRectangle;
+        var point = new System.Drawing.Point(box.Left + box.Width / 2, box.Top + box.Height / 2);
+        var under = _automation.FromPoint(point);
+        if (under is null || under.Properties.ProcessId.ValueOrDefault != element.Properties.ProcessId.ValueOrDefault)
+            return "something is covering the field";
+        SafeInput.Click(point.X, point.Y, stop);
+        return Wait(() => HasFocus(element), 2, stop) ? null : $"the field did not take the focus ({Describe(_automation.FocusedElement())} has it)";
     }
+
+    /// <summary>Newer apps report the focus on a control inside the field, not on the field itself.</summary>
+    private bool HasFocus(AutomationElement element)
+    {
+        if (element.Properties.HasKeyboardFocus.ValueOrDefault) return true;
+        var walker = _automation.TreeWalkerFactory.GetRawViewWalker();
+        var current = _automation.FocusedElement();
+        for (var depth = 0; current is not null && depth < 5; depth++, current = walker.GetParent(current))
+            if (current.Equals(element)) return true;
+        return false;
+    }
+
+    private static string Describe(AutomationElement? element) => element is null ? "nothing"
+        : $"{element.Properties.ControlType.ValueOrDefault} {element.Properties.ClassName.ValueOrDefault}";
 
     private AutomationElement? FocusedEdit()
     {

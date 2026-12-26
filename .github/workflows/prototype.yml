@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: prototype-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   unit:
@@ -49,6 +49,10 @@ jobs:
       - name: Run tasks 1, 2 and 5
         working-directory: prototype
         run: checker/localswim-checker.exe --agent app/localswim.exe --server standin/standin-model.exe --model standin --out results --runs 3 --seed 12 --timeout 180
+      - name: Show what LocalSwim did
+        if: always()
+        shell: pwsh
+        run: Get-ChildItem prototype/results -Recurse -Filter localswim.txt | ForEach-Object { "== $($_.Directory.Name)"; Get-Content $_ }
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "standin-results-${{ matrix.rid }}", path: prototype/results }
@@ -69,7 +73,6 @@ jobs:
   model:
     name: Windows with ${{ matrix.model }} model on the processor
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[real model]')
-    needs: windows
     strategy:
       fail-fast: false
       matrix:
@@ -88,6 +91,10 @@ jobs:
         shell: pwsh
         env: { GH_TOKEN: "${{ github.token }}" }
         run: prototype/phase0.ps1 -Model ${{ matrix.model }} -Backend cpu -Seed 12 -Results results
+      - name: Show what LocalSwim did
+        if: always()
+        shell: pwsh
+        run: Get-ChildItem results -Recurse -Filter localswim.txt | ForEach-Object { "== $($_.Directory.Name)"; Get-Content $_ }
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "model-results-${{ matrix.model }}", path: results }
