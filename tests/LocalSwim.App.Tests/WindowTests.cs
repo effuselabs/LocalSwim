@@ -170,6 +170,7 @@ public sealed class WindowTests : IDisposable
     private static void Save(Window window, string name)
     {
         if (Environment.GetEnvironmentVariable("LOCALSWIM_PICTURES") is not { } folder) return;
+        window.SetRenderScaling(2);
         Dispatcher.UIThread.RunJobs();
         window.CaptureRenderedFrame()?.Save(Path.Combine(folder, name + ".png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
     }
