@@ -14,6 +14,6 @@
   </ItemGroup>
   <ItemGroup Condition="!$(ForMac)">
     <Compile Remove="Host.Mac.cs;LeakTest.cs" />
-    <ProjectReference Include="../LocalSwim.Windows/LocalSwim.Windows.csproj" />
+    <ProjectReference Include="../../../src/LocalSwim.Windows/LocalSwim.Windows.csproj" />
   </ItemGroup>
 </Project>
