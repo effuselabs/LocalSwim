@@ -14,9 +14,9 @@ The core loop is right: read the window's controls, let the model pick from a nu
 *Change:* add Phase 1 tests for 100%, 150% and mixed scaling, two monitors, a window stealing focus, an admin window and a locked screen. Before every action, recheck that the target window and control are still there. If blocked, stop and say why.
 
 **4. Major: we don't know how many real apps expose usable controls.** The vision fallback could become the main path, and it is slower: 1.14 to 4.94 s per pointing step on an M3 Max (evidence.md).
-*Change:* in Phase 0, survey about 10 apps Jeremy uses. Record whether the needed controls appear and how long reading takes. Use this to choose the 12 tasks and place vision in Phase 1 or 2.
+*Change:* in Phase 0, survey about 10 apps the partners use. Record whether the needed controls appear and how long reading takes. Use this to choose the 12 tasks and place vision in Phase 1 or 2.
 
-**5. Minor: input rules need detail.** The app must tell its own mouse and keyboard activity from Jeremy's, or it will pause itself. Esc twice also sends Esc to the open app, which may close a dialog.
+**5. Minor: input rules need detail.** The app must tell its own mouse and keyboard activity from the person's, or it will pause itself. Esc twice also sends Esc to the open app, which may close a dialog.
 *Change:* tag our own input, prefer direct control commands over simulated clicks, and use a dedicated stop shortcut plus an always-visible Stop button.
 
 ## Must not be cut

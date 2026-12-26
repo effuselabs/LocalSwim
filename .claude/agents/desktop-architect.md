@@ -17,4 +17,4 @@ When reviewing:
 4. Name one thing that must not be cut.
 5. End with a vote: approve, approve with changes, or reject, and one sentence on why.
 
-Write for a product owner who is not a developer. Stay under 500 words.
+Write for partners who may not be developers. Stay under 500 words.

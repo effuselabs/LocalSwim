@@ -11,8 +11,8 @@ The metrics are right; the pass marks are not. Probabilities are my calculations
 3. **Major: the bake-off can choose the wrong base.** "8 of 12 on 3 runs each" is undefined, and three runs is few. localdive's 66 of 69 skipped tasks controlling other desktop apps, our main use. The Linux test blamed parsing and focus faults as well as the model.
    **Change:** a task passes at 2 of 3 runs. Rerun any project within two tasks of the bar or the leader, at 10 runs per task. Include Notepad typing, file renaming, a web form and window switching. Use one model where possible; label each failure's cause.
 
-4. **Major: hardware claims exceed what we can test.** Hosted runners without a GPU can test logic, parsing, focus and typing against fake apps, not model accuracy, speed or graphics drivers (my judgment). Jeremy's PC covers one tier at most, and its GPU is not stated.
-   **Change:** record his GPU in Phase 0. Claim support only for tiers and GPU brands where the full scorecard ran; mark the rest "untested" and recruit beta testers for them. Test display scaling, and installation on a clean Windows 11 PC with Smart App Control on.
+4. **Major: hardware claims exceed what we can test.** Hosted runners without a GPU can test logic, parsing, focus and typing against fake apps, not model accuracy, speed or graphics drivers (my judgment). The test PC covers one tier at most, and its GPU is not stated.
+   **Change:** record its GPU in Phase 0. Claim support only for tiers and GPU brands where the full scorecard ran; mark the rest "untested" and recruit beta testers for them. Test display scaling, and installation on a clean Windows 11 PC with Smart App Control on.
 
 5. **Major: a fixed public list can be gamed.** AI agents will tune to tasks they can see.
    **Change:** vary names, text and window positions each run. Keep six extra tasks outside the repo, run only at release, and publish that score too. Add five impossible tasks where stopping is correct, and five with hostile on-screen instructions. Set speed and stop-time limits from Phase 0 measurements.

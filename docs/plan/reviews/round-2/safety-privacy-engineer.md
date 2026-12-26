@@ -16,9 +16,9 @@ My judgment throughout.
 
 > "A typed request that names the exact action and target approves that one action. Spoken requests never do. Send, submit, delete, overwrite, buy, install, commands, addresses the user did not give and unknown actions always ask. Test with call audio playing."
 
-**2. Major: Jeremy's build comes in Phase 1, confirmations in Phase 2.** Add to Phase 1:
+**2. Major: The partners' build comes in Phase 1, confirmations in Phase 2.** Add to Phase 1:
 
-> "Before Jeremy receives a build, it has the confirm list, a block on password fields and the firewall rules. The setup downloader also handles updates, only on a click. Only the user's Windows account can read the log. Recordings use invented data. A typed marker phrase must not appear in LocalSwim's files."
+> "Before the partners receive a build, it has the confirm list, a block on password fields and the firewall rules. The setup downloader also handles updates, only on a click. Only the user's Windows account can read the log. Recordings use invented data. A typed marker phrase must not appear in LocalSwim's files."
 
 **3. Major: Phase 0 isolation.** Replace with:
 

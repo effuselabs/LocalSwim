@@ -20,7 +20,7 @@ It covers only tested tasks and could miss helper programs. Other programs, and 
 - Test idle, crash and update too. Plant a deliberate leak to prove the test catches it.
 - Protect the model server with a random per-session key.
 
-**3. Major: Phase 0 runs young third-party agents on Jeremy's PC before our protections exist.**
+**3. Major: Phase 0 runs young third-party agents on the test PC before our protections exist.**
 Opensky ships cloud modes, and DeskDive is only optionally local (evidence.md). Later, that PC also runs our tests.
 
 *Change:* Use a separate standard Windows account with dummy files, no signed-in accounts, cloud modes off and outbound traffic blocked. The runner accepts only reviewed code from the main branch.
