@@ -11,7 +11,7 @@ What we still need to find out or decide. This page is public, so leave out name
 | Which Mac will we test on? Chip (such as M2 or M4), memory and macOS version | Which AI model it can run, and the Mac speed targets | The partner testing on a Mac |
 | Are the [12 test tasks](plan/README.md#the-12-test-tasks) the right ones, on Windows and on Mac? | What "it works" means | The partners |
 | Which similar tools failed, and how? | Failures worth adding to our tests | Anyone who has tried them |
-| Which everyday apps matter most, and how well can LocalSwim read them? The [app survey](../prototype/README.md#run-it-on-your-pc) on about ten apps has not been run | Finishing Phase 0, and which apps we support first | The partner testing on Windows |
+| Which everyday apps matter most? In the [app survey](../prototype/README.md#app-survey), 3 of 11 apps showed no controls or few names | Which apps we support first, and how early we need to read the screen from pictures | The partners |
 | Who can read through the prototype's code? No person has reviewed it yet | How far we can trust its safety rules | A contributor who reads C# |
 | Which window took the focus in the one failed Windows 11 run? [What we know](../prototype/README.md#on-githubs-windows-machines) | Whether typing can be interrupted on a real PC | Whoever works on the prototype |
 | Is a larger model, such as 8B, worth the extra memory? The 4B model passed 9 of 9, and 8B has not been tried | The default model for PCs with more graphics memory | Whoever works on the prototype |
