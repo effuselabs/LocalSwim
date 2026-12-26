@@ -56,11 +56,12 @@ async Task<int> RunAsync()
     RunResult result;
     try
     {
+        // First, so a missing permission is reported before the model takes time to load.
+        var desktop = host.OpenDesktop(profile);
+        using var closing = desktop as IDisposable;
         server = await ModelServer.StartAsync(values["server"], values["model"], values.GetValueOrDefault("log"),
             values.GetValueOrDefault("server-socket"), values.GetValueOrDefault("gpu-layers", "99"), host.Stop);
         loadSeconds = clock.Elapsed.TotalSeconds;
-        var desktop = host.OpenDesktop(profile);
-        using var closing = desktop as IDisposable;
         using var picker = new LocalModelPicker(server.Address, server.Key, computer: desktop.Platform.Computer, socket: server.Socket);
         result = await new StepLoop(desktop, picker, new ConsoleApprover(unattended, host), Console.WriteLine)
             .RunAsync(request, host.Stop);

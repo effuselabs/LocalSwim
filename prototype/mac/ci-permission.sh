@@ -15,6 +15,7 @@ case "$1" in
     /usr/bin/openssl pkcs12 -export -inkey "$d/k.pem" -in "$d/c.pem" -out "$d/c.p12" -passout pass:ci
     security create-keychain -p ci ci.keychain
     security unlock-keychain -p ci ci.keychain
+    security set-keychain-settings ci.keychain # No time limit. A locked keychain would wait for a password.
     security import "$d/c.p12" -k ci.keychain -P ci -T /usr/bin/codesign
     security set-key-partition-list -S apple-tool:,apple: -s -k ci ci.keychain >/dev/null
     security list-keychains -d user -s ci.keychain login.keychain

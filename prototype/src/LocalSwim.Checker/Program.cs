@@ -30,6 +30,9 @@ if ((system is null ? "The full check needs Windows or a Mac." : system.NotReady
     return 2;
 }
 
+// Full paths, because a Mac app does not start in the folder it was started from.
+foreach (var name in new[] { "agent", "server", "model" })
+    if (Path.Exists(values[name])) values[name] = Path.GetFullPath(values[name]);
 var output = Path.GetFullPath(values["out"]);
 var tasks = values.GetValueOrDefault("tasks", "1,2,5").Split(',').Select(int.Parse).ToList();
 var runs = int.Parse(values.GetValueOrDefault("runs", "3"));

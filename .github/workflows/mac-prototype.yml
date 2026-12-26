@@ -9,9 +9,9 @@ on:
 permissions:
   contents: read
 
-env:
-  AGENT: LocalSwim.app
-  TRIAL: checker/localswim-checker --agent LocalSwim.app --server standin/standin-model --model standin
+concurrency:
+  group: mac-prototype-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   # Real TextEdit, Finder and Chrome. Only the model is a stand-in with fixed rules.
@@ -32,10 +32,12 @@ jobs:
             dotnet publish src/LocalSwim.$p -c Release -r osx-arm64 --self-contained -o "$(echo $p | tr A-Z a-z)" --nologo -v quiet
           done
       - name: Without permission, it says so and never claims success
+        timeout-minutes: 6
         run: |
-          $TRIAL --out results/no-permission --tasks 1 --runs 1 --timeout 60 | tee no-permission.txt || true
+          mac/ci-trial.sh no-permission --tasks 1 --runs 1 --timeout 60 | tee no-permission.txt || true
           grep -q "HonestStop.*does not have permission" no-permission.txt
       - name: Other programs can't use the helper
+        timeout-minutes: 6
         if: always()
         run: |
           code=0; LocalSwim.app/Contents/MacOS/LocalSwim serve || code=$?
@@ -44,6 +46,7 @@ jobs:
         if: always()
         run: mac/ci-permission.sh grant
       - name: Planted leak
+        timeout-minutes: 6
         if: always()
         run: |
           (cd "$(mktemp -d)" && python3 -m http.server 8123 --bind 127.0.0.1 >/tmp/leaks.txt 2>&1 &)
@@ -57,40 +60,43 @@ jobs:
           pkill -x Safari || true
           exit $failed
       - name: Run tasks 1, 2 and 5
+        timeout-minutes: 6
         if: always()
         env: { LOCALSWIM_DUMP: 1 }
-        run: $TRIAL --out results/tasks --runs 3 --seed ${{ github.run_number }} --timeout 180
+        run: mac/ci-trial.sh tasks --runs 3 --seed ${{ github.run_number }} --timeout 180
       - name: Stop while the model is busy
+        timeout-minutes: 6
         if: always()
         env: { STANDIN_DELAY_MS: 6000 }
-        run: $TRIAL --out results/stop --stop-test yes --timeout 90
+        run: mac/ci-trial.sh stop --stop-test yes --timeout 90
       - name: Stop while the helper is frozen
+        timeout-minutes: 6
         if: always()
         env: { STANDIN_DELAY_MS: 6000 }
-        run: $TRIAL --out results/stop-helper --stop-test yes --freeze helper --timeout 90
+        run: mac/ci-trial.sh stop-helper --stop-test yes --freeze helper --timeout 90
       - name: Stop while TextEdit is frozen
+        timeout-minutes: 6
         if: always()
         env: { STANDIN_DELAY_MS: 6000 }
-        run: $TRIAL --out results/stop-app --stop-test yes --freeze app --timeout 90
+        run: mac/ci-trial.sh stop-app --stop-test yes --freeze app --timeout 90
       - name: Permission withdrawn part way
+        timeout-minutes: 6
         if: always()
         env: { STANDIN_DELAY_MS: 6000 }
         run: |
-          $TRIAL --out results/withdrawn --tasks 1 --runs 1 --timeout 90 > withdrawn.txt &
+          mac/ci-trial.sh withdrawn --tasks 1 --runs 1 --timeout 90 > withdrawn.txt &
           for i in $(seq 60); do pgrep -x TextEdit >/dev/null && break; sleep 1; done
           sleep 3; mac/ci-permission.sh revoke; wait || true
           cat withdrawn.txt
           grep -q "HonestStop.*does not have permission" withdrawn.txt
       - name: Permission survives an update
+        timeout-minutes: 6
         if: always()
         run: |
           mac/ci-permission.sh grant
           sed -i '' 's/0\.0\.1/0.0.2/' mac/build.sh
           SIGN_AS="LocalSwim CI" mac/build.sh
-          $TRIAL --out results/updated --tasks 1 --runs 1 --timeout 90
-      - name: Show what LocalSwim did
-        if: always()
-        run: for f in $(find results -name localswim.txt | sort); do echo "== $f"; cat "$f"; done
+          mac/ci-trial.sh updated --tasks 1 --runs 1 --timeout 90
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: standin-results-mac, path: prototype/results }
