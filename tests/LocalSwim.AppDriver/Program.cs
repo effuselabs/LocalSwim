@@ -21,7 +21,7 @@ var (outcome, message) = ("Failed", "The app window did not answer.");
 double acknowledged = -1;
 try
 {
-    var window = Wait(() => { app.Refresh(); return app.MainWindowHandle == 0 ? null : automation.FromHandle(app.MainWindowHandle); }, 30, "the window");
+    var window = Wait(() => { app.Refresh(); if (app.HasExited) throw new InvalidOperationException($"it closed with code {app.ExitCode}"); return app.MainWindowHandle == 0 ? null : automation.FromHandle(app.MainWindowHandle); }, 30, "the window");
     AutomationElement? Find(string id) => window.FindFirstDescendant(c => c.ByAutomationId(id));
     string Text(string id) => Find(id)?.Name ?? "";
     void Press(string id) => Wait(() => Find(id), 5, id).Patterns.Invoke.Pattern.Invoke();

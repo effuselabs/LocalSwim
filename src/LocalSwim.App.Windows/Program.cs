@@ -8,6 +8,6 @@ internal static class Program
     public static int Main(string[] args)
     {
         var host = new WindowsHost(args);
-        return AppBuilder.Configure(() => new App(host)).UseWin32().UseSkia().StartWithClassicDesktopLifetime([]);
+        return AppBuilder.Configure(() => new App(host)).UseWin32().UseSkia().UseHarfBuzz().StartWithClassicDesktopLifetime([]);
     }
 }
