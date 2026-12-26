@@ -60,7 +60,7 @@ body:
     id: app
     attributes:
       label: Which app or website was it working in?
-      placeholder: Notepad, File Explorer, Edge
+      placeholder: Notepad, File Explorer, Finder, Safari
   - type: input
     id: version
     attributes:
@@ -72,8 +72,8 @@ body:
     id: computer
     attributes:
       label: Your computer
-      description: Windows version, graphics card and memory.
-      placeholder: Windows 11 Home, RTX 4060 8 GB, 16 GB RAM
+      description: Windows or macOS version, graphics card or Apple chip, and memory.
+      placeholder: Windows 11 Home, RTX 4060 8 GB, 16 GB RAM, or macOS on an M3 with 16 GB
     validations:
       required: true
   - type: textarea

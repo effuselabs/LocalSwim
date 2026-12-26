@@ -29,6 +29,7 @@ Everything you need is in this repo. If a decision was made in a private chat, i
 ## While you work
 
 - Stay inside the issue. Open a new issue for anything else you find.
+- LocalSwim is meant for Windows and Mac. Keep code for one system out of `LocalSwim.Core`, and say which systems you tested on.
 - Keep pull requests small enough for a person to read in one sitting.
 - Run the checks for the folder you changed. Never skip, delete or weaken a test to make it pass.
 - Report results as they are. Say what failed and what you did not test.

@@ -5,10 +5,10 @@
 
 **Talk to your computer. Only your computer.**
 
-LocalSwim is a planned desktop agent that you control by voice or text. You ask, and it clicks, types and moves between your apps. The goal is to run all of it on your own machine, with nothing sent to an AI vendor.
+LocalSwim is a planned desktop agent for Windows and Mac that you control by voice or text. You ask, and it clicks, types and moves between your apps. The goal is to run all of it on your own machine, with nothing sent to an AI vendor.
 
 > [!NOTE]
-> **Status: early prototype.** There is nothing to install yet, only a [throwaway trial](prototype/README.md). This page describes what we intend to build, and it will change as decisions are made.
+> **Status: early prototype.** There is nothing to install yet, only a [throwaway trial](prototype/README.md) that runs on Windows. Nothing runs on a Mac yet. This page describes what we intend to build, and it will change as decisions are made.
 
 ## Why
 
@@ -25,7 +25,7 @@ These are goals, not finished features.
 
 ## Not decided yet
 
-- Which operating systems come first, and what hardware is needed
+- When the Mac version arrives, and what hardware each system needs
 - Which AI models it will use
 
 ## How it is being built

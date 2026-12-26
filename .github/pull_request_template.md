@@ -6,7 +6,7 @@ Closes #
 
 ## How it was checked
 
-<!-- Commands run, results, screenshots. Say what was not tested. -->
+<!-- Commands run, results, screenshots. Say which systems you used (Windows, Mac) and what was not tested. -->
 
 
 
