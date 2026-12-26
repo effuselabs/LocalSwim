@@ -94,9 +94,20 @@ What changed between them was the software, not the models:
 - Save is offered only when there is something to save and the file has its name.
 - "Finished" reads the saved file back. In the first trial, the 2B model saved a note with the wrong text and said it was done. Only the separate checker noticed.
 
+**Requests without quotes.** The first step of Phase 1 lets a person leave the quotes out. In its last trial, 6 of each model's 15 requests had none:
+
+| Model | Where | Task 1, note | Task 2, rename | Task 5, form | False "finished" |
+| --- | --- | --- | --- | --- | --- |
+| 2B | Windows | 5 of 5 | 4 of 5 | 5 of 5 | 0 |
+| 4B | Windows | 5 of 5 | 5 of 5 | 5 of 5 | 0 |
+| 2B | Mac | 5 of 5 | 4 of 5 | 5 of 5 | 0 |
+| 4B | Mac | Not run | Not run | Not run | |
+
+Both misses were honest stops. GitHub had no free Mac for the 4B model. The 2B model's first trial passed only 6 of 15, until code took over recognising file names, folders and form labels.
+
 **Stopping.** Esc and moving the mouse each ended the program in about 0.1 s while the model was busy, on both kinds of machine. That is one try each per machine. A frozen target app has not been tried.
 
-**What this does not show.** Three simple tasks, with every value in quotes, and at most 5 runs of each per trial. On GitHub, the real models ran on Windows Server with the older Notepad. There, on Windows 11 with the newer Notepad, only the stand-in has run: 35 of 36, over its first four trials after the focus fix. In the miss, another window took the focus while a file name was being typed. LocalSwim stopped and said so, but we don't know yet which window it was.
+**What this does not show.** Three simple tasks, and at most 5 runs of each per trial. On GitHub, the real models ran on Windows Server with the older Notepad. There, on Windows 11 with the newer Notepad, only the stand-in has run: 35 of 36, over its first four trials after the focus fix. In the miss, another window took the focus while a file name was being typed. LocalSwim stopped and said so, but we don't know yet which window it was.
 
 ### On GitHub's Macs
 
@@ -131,7 +142,9 @@ The Mac's extra checks, all with the stand-in model:
 | Folder | What it is |
 | --- | --- |
 | [`../src/LocalSwim.Core`](../src/LocalSwim.Core) | Reads the request, options, safety rules, step loop, model client. No code for one system. The app will use it too, so it is no longer part of the prototype |
-| `src/LocalSwim.Windows` | Reads and operates windows on Windows, watches for a stop |
+| [`../src/LocalSwim.Windows`](../src/LocalSwim.Windows) | Reads and operates windows on Windows. The app uses it too |
+| [`../src/LocalSwim.Controller`](../src/LocalSwim.Controller), [`../src/LocalSwim.Watchdog`](../src/LocalSwim.Watchdog) | The Windows app's own programs: one does the work, one only watches for Stop |
+| [`../tests/LocalSwim.TestWindow`](../tests/LocalSwim.TestWindow) | Takes the place of the app window, so the checker can test those two |
 | `src/LocalSwim.Mac` | Passes the controller's requests to the Mac helper |
 | `mac` | The Mac app, in Swift: the launcher, the helper, the network block and its leak test |
 | `src/LocalSwim.Agent` | The program. Starts the model server and asks for approval |
