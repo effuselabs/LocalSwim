@@ -18,13 +18,13 @@ Leave out private information and personal screenshots. Report security problems
 ## What happens to an issue
 
 1. **New.** It starts with the `needs triage` label.
-2. **Sorted.** A maintainer checks it is clear and not a duplicate. If something is missing, it gets `needs info` and a question.
-3. **Accepted.** It gets `ready` and a milestone for the [plan phase](docs/plan/README.md#phases-and-gates) it belongs to. `ready` means the finish line is clear enough for a person or an AI agent to start.
+2. **Sorted.** A maintainer checks it is clear and not a duplicate. If something is missing, or a question still says "Choose one", it gets `needs info` and a question.
+3. **Accepted.** It gets `ready` and a milestone for the [plan phase](docs/plan/README.md#phases-and-gates) it belongs to. `ready` means the finish line is clear enough for a person or an AI agent to start. The maintainer also sets **Priority** and **Effort** in the sidebar.
 4. **Claimed.** Whoever takes it is assigned and comments with their branch and the files they expect to change. One issue, one owner.
 5. **In review.** A pull request links to it with `Closes #123`.
 6. **Closed.** Merging the pull request closes it. Anything we won't do is closed with a reason.
 
-Bugs that changed, sent or deleted something without approval, claimed false success, or ignored Stop get `safety` and go first.
+Bugs that changed, sent or deleted something without approval, claimed false success, or ignored Stop get `safety` and Urgent priority, and go first.
 
 Two labels can be added at any point: `needs decision` when Jeremy has to choose, and `blocked` when it is waiting on something else. Say what it is waiting on in a comment.
 

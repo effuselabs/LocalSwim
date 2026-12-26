@@ -33,7 +33,9 @@ body:
     id: impact
     attributes:
       label: How bad was it?
+      # GitHub preselects the first option, so it must not be a real answer.
       options:
+        - Choose one
         - It changed, sent or deleted something it should not have
         - It said it was done, but it was not
         - It would not stop when told to
@@ -46,7 +48,9 @@ body:
     id: frequency
     attributes:
       label: How often does it happen?
+      # GitHub preselects the first option, so it must not be a real answer.
       options:
+        - Choose one
         - Every time
         - Sometimes
         - Once so far
