@@ -13,7 +13,7 @@ They run separately, so one can fail without taking the others down.
 | **Model server** | llama.cpp. Picks one option from a numbered list | The controller stops and says so |
 | **Stop watchdog** | Watches the stop key and the mouse. Ends the controller if it does not stop in time | The controller refuses to act without it |
 
-The app window and controller talk over a named pipe that only the same Windows user can open. The model server listens on `127.0.0.1` only, with a new random key each session. A fifth program, the downloader, runs only when the user starts it, and is the only one the firewall lets out.
+The app window starts the controller, and the controller starts the watchdog. They talk over private pipes that only those programs hold, so no other program can join in. The model server listens on `127.0.0.1` only, with a new random key each session. A fifth program, the downloader, runs only when the user starts it, and is the only one the firewall lets out.
 
 ## On a Mac
 

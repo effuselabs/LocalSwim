@@ -105,7 +105,9 @@ What changed between them was the software, not the models:
 
 Both misses were honest stops. GitHub had no free Mac for the 4B model. The 2B model's first trial passed only 6 of 15, until code took over recognising file names, folders and form labels.
 
-**Stopping.** Esc and moving the mouse each ended the program in about 0.1 s while the model was busy, on both kinds of machine. That is one try each per machine. A frozen target app has not been tried.
+**Stopping.** Esc and moving the mouse each ended the program in about 0.1 s while the model was busy, on both kinds of machine. That is one try each per machine.
+
+**With the app's separate watchdog**, on both kinds of machine and with the stand-in model, all 18 stops worked: by mouse, by a tool that places the pointer, and by Esc. With nothing frozen or with Notepad frozen, they took 28 to 126 ms. With the controller itself frozen, they took 1.0 to 1.1 s, because the watchdog waits a second before it ends the controller.
 
 **What this does not show.** Three simple tasks, and at most 5 runs of each per trial. On GitHub, the real models ran on Windows Server with the older Notepad. There, on Windows 11 with the newer Notepad, only the stand-in has run: 35 of 36, over its first four trials after the focus fix. In the miss, another window took the focus while a file name was being typed. LocalSwim stopped and said so, but we don't know yet which window it was.
 
@@ -156,6 +158,8 @@ Unit tests run anywhere with the .NET 10 SDK: `dotnet test prototype`.
 
 ## Different from the design
 
+This is about the prototype. The Windows app in `../src` has its own window, controller and watchdog.
+
 On both systems:
 
 - There is no app window. Approvals are asked in the console, and are always No during a trial.
@@ -165,7 +169,7 @@ On both systems:
 
 On Windows:
 
-- The stop watcher is a thread, not a separate program. It ends the program if a stop takes over 3 seconds.
+- The prototype's stop watcher is a thread, not a separate program. It ends the program if a stop takes over 3 seconds. The app has a separate watchdog.
 - No firewall rules yet. The model client refuses any address off this PC, and llama.cpp runs in offline mode.
 
 On a Mac:
