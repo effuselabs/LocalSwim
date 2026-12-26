@@ -22,9 +22,25 @@ Results go in `results\`: `results.md` to read, `pc.json` with the PC's graphics
 
 To see how many controls your open apps expose, open about ten and run `.\app\localswim.exe survey`. It prints counts and app names, never titles or text.
 
-## Results so far
+## Results
 
-Run on GitHub's Windows machines on 26 December 2026. **Not yet run on Jeremy's PC,** which is where the plan's Phase 0 gate is decided. The machines have no graphics card, so the times are only a floor.
+**The prototype passed the plan's test: 9 of 9 runs on the test PC**, on 25 December 2026, Winnipeg time. The gate was 2 of 3 for each task. The app survey is still to do.
+
+| On the test PC, 4B model | Measured | Target |
+| --- | --- | --- |
+| Tasks 1, 2 and 5 | 3 of 3 each | 2 of 3 each |
+| Model time per step, median | 0.3 s | 3 s or less |
+| Model time per step, slowest 5% | above 1.4 s | 8 s or less |
+| Graphics memory left free | 4.7 GB | 1.5 GB |
+
+- **PC:** RTX 5080 (16 GB), Ryzen 7 9800X3D, 32 GB RAM, Windows 11 Home, llama.cpp b13718 on Vulkan.
+- **Whole jobs** took 6 to 11 s including loading the model, except the first, at 21 s.
+- **Memory:** the model used 3.7 GB, all on the RTX 5080. This was measured in a separate load with the same settings, with other apps using 7.8 GB.
+- **For the design:** llama.cpp reported 15.2 GB free when the driver showed about 8.5 GB. Don't rely on its figure to decide which model fits.
+
+### On GitHub's Windows machines
+
+These have no graphics card, so they show whether the model picks well, not how fast it is.
 
 | Trial | Model | Task 1, note | Task 2, rename | Task 5, form | False "finished" |
 | --- | --- | --- | --- | --- | --- |
@@ -44,7 +60,7 @@ What changed between them was the software, not the models:
 
 **Stopping.** Esc and moving the mouse each ended the program in about 0.1 s while the model was busy, on both kinds of machine. That is one try each per machine. A frozen target app has not been tried.
 
-**What this does not show.** Three simple tasks, with every value in quotes, one screen, and 5 runs each. The real models ran on Windows Server with the older Notepad. On Windows 11, with the newer Notepad, only the stand-in has run: 35 of 36, over four trials. In the miss, another window took the focus while a file name was being typed. LocalSwim stopped and said so, but we don't know yet which window it was.
+**What this does not show.** Three simple tasks, with every value in quotes, and at most 5 runs of each per trial. On GitHub, the real models ran on Windows Server with the older Notepad. There, on Windows 11 with the newer Notepad, only the stand-in has run: 35 of 36, over its first four trials after the focus fix. In the miss, another window took the focus while a file name was being typed. LocalSwim stopped and said so, but we don't know yet which window it was.
 
 ## What is in here
 
