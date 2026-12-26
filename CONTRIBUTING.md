@@ -12,6 +12,7 @@ Open an [issue](https://github.com/effuselabs/LocalSwim/issues/new/choose) and p
 | Idea | A task you would hand to it, or an improvement. Tell us about similar tools you tried and where they failed |
 | Task | A piece of project work with a clear finish line |
 | Question | How something works, or whether it is planned |
+| Question for a partner | One partner needs the other to choose, check or try something |
 
 Leave out private information and personal screenshots. Report security problems [privately](SECURITY.md).
 
@@ -46,6 +47,20 @@ Each person can use whatever AI tool they like. [AGENTS.md](AGENTS.md) holds the
 - **Claim before you start.** Two AIs can rewrite the same file in minutes.
 - **People approve, AI advises.** The person who did not write the change reviews it. An AI review can help, but does not count as approval.
 - **Quiet claims can move on.** After 7 days without news, someone else may ask to take it over.
+
+### Leaving updates and questions for each other
+
+| You want to | Do this |
+| --- | --- |
+| See what changed | Read the latest comments on [Partner updates](https://github.com/effuselabs/LocalSwim/issues/22) |
+| See what is waiting for you | Open your list: [Windows partner](https://github.com/effuselabs/LocalSwim/issues?q=is%3Aissue+is%3Aopen+label%3A%22for+Windows+partner%22) or [Mac partner](https://github.com/effuselabs/LocalSwim/issues?q=is%3Aissue+is%3Aopen+label%3A%22for+Mac+partner%22) |
+| Say what you did | Comment on [Partner updates](https://github.com/effuselabs/LocalSwim/issues/22) with Done, Next and Needs you |
+| Ask the other partner something | Open a [Question for a partner](https://github.com/effuselabs/LocalSwim/issues/new/choose) and add their label. One question per issue, with options and a recommendation |
+| Answer | Comment on the issue. A letter is enough |
+
+Your AI can do all of this for you. Try: "Read AGENTS.md, then tell me what changed and what is waiting for me."
+
+Once an answer settles a question, whoever acts on it records it on the [open questions](docs/open-questions.md) page or in [`docs/decisions/`](docs/decisions/), then closes the issue.
 
 ## Code and assets from elsewhere
 

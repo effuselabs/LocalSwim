@@ -1,0 +1,34 @@
+name: Question for a partner
+description: For people working on LocalSwim. Ask the other partner to choose, check or try something
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        After you submit, add the label **for Windows partner** or **for Mac partner** in the sidebar, and assign them if you can. That is how they find it.
+
+        This page is public, so leave out names and anything private.
+  - type: textarea
+    id: question
+    attributes:
+      label: What do you need from them?
+      description: One question or request, in plain words.
+    validations:
+      required: true
+  - type: textarea
+    id: waiting
+    attributes:
+      label: What waits for the answer?
+      description: Say what stops until they reply, and what carries on. Write "nothing" if it can wait.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options, and the one you recommend
+      description: Letter them A, B, C so the answer can be one letter. Say what is good and bad about each.
+  - type: textarea
+    id: links
+    attributes:
+      label: Links
+      description: The plan section, code or test results they or their AI should read first.

@@ -2,14 +2,14 @@
 
 What we still need to find out or decide. This page is public, so leave out names, contact details and anything else personal.
 
-**To answer one,** comment on its issue if it has one, or edit this page in a pull request. **When it is settled,** move it to "Answered" with the date and a link. Bigger choices also get a page in [`docs/decisions/`](decisions/).
+**To answer one,** comment on its issue if it has one, or edit this page in a pull request. **To put one in front of a partner,** open a [Question for a partner](https://github.com/effuselabs/LocalSwim/issues/new/choose) and link it here. **When it is settled,** move it to "Answered" with the date and a link. Bigger choices also get a page in [`docs/decisions/`](decisions/).
 
 ## Needed soon
 
 | Question | What it affects | Who can answer |
 | --- | --- | --- |
-| Which Mac will we test on? Chip (such as M2 or M4), memory and macOS version | Which AI model it can run, and the Mac speed targets | The partner testing on a Mac |
-| Is the Mac prototype's way of blocking the internet acceptable? It works, but Apple doesn't support it in other companies' apps. [The options](plan/README.md#what-is-different-on-a-mac) | Whether Mac Phase 1 can start, and how firmly we can promise that nothing leaves a Mac | The partners |
+| Which Mac will we test on? Chip (such as M2 or M4), memory and macOS version. [Issue 24](https://github.com/effuselabs/LocalSwim/issues/24) | Which AI model it can run, and the Mac speed targets | The partner testing on a Mac |
+| Is the Mac prototype's way of blocking the internet acceptable? It works, but Apple doesn't support it in other companies' apps. [Issue 23](https://github.com/effuselabs/LocalSwim/issues/23) has the options | Whether Mac Phase 1 can start, and how firmly we can promise that nothing leaves a Mac | The partner testing on a Mac |
 | Are the [12 test tasks](plan/README.md#the-12-test-tasks) the right ones, on Windows and on Mac? | What "it works" means | The partners |
 | Which similar tools failed, and how? | Failures worth adding to our tests | Anyone who has tried them |
 | Which everyday apps matter most? In the [app survey](../prototype/README.md#app-survey), 3 of 11 apps showed no controls or few names | Which apps we support first, and how early we need to read the screen from pictures | The partners |

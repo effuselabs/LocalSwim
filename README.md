@@ -42,6 +42,7 @@ LocalSwim is a collaboration between partners, with AI agents doing much of the 
 | [Prototype](prototype/README.md) | The Phase 0 trial, and how to run it |
 | [Open questions](docs/open-questions.md) | What is still undecided, and who can answer it |
 | [Contributing](CONTRIBUTING.md) | How to share ideas and propose changes |
+| [Partner updates](https://github.com/effuselabs/LocalSwim/issues/22) | What changed lately, and what is waiting for whom |
 | [Instructions for AI agents](AGENTS.md) | Shared rules for any AI tool working on the project |
 | [Security](SECURITY.md) | How to report a security problem |
 | [Licensing](docs/licensing.md) | What the license allows, and the rules for reusing other code and models |
