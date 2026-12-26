@@ -26,12 +26,12 @@ get() { # get <url> <file> <sha256>
   mv "$2.part" "$2"
 }
 
-server=$(find "$tools/llama" -name llama-server -type f 2>/dev/null | head -1)
+server=$(find "$tools/llama" -name llama-server -type f 2>/dev/null | head -1 || true)
 if [ -z "$server" ]; then
   # Not every release carries Mac builds, so take the newest one that does.
   curl -fsSL ${GH_TOKEN:+-H "Authorization: Bearer $GH_TOKEN"} 'https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=30' > "$tools/releases.json"
   read -r tag url digest < <(jq -r '[.[] | .tag_name as $t | .assets[] | select((.name | test("bin-macos-arm64\\.(tar\\.gz|zip)$")) and .digest)
-    | "\($t) \(.browser_download_url) \(.digest | ltrimstr("sha256:"))"][0] // empty' "$tools/releases.json")
+    | "\($t) \(.browser_download_url) \(.digest | ltrimstr("sha256:"))"][0] // empty' "$tools/releases.json") || true
   [ -n "${digest:-}" ] || { echo "No llama.cpp Mac build with a checksum in the last 30 releases."; exit 1; }
   get "$url" "$tools/$(basename "$url")" "$digest"
   mkdir -p "$tools/llama"
@@ -44,7 +44,7 @@ gguf=$tools/Qwen3VL-$model-Q4_K_M.gguf
 if [ ! -f "$gguf" ]; then
   repo=Qwen/Qwen3-VL-$model-Instruct-GGUF
   read -r file sha < <(curl -fsSL "https://huggingface.co/api/models/$repo/tree/main" |
-    jq -r '[.[] | select((.path | test("Q4_K_M\\.gguf$")) and (.path | test("mmproj") | not)) | "\(.path) \(.lfs.oid)"][0] // empty')
+    jq -r '[.[] | select((.path | test("Q4_K_M\\.gguf$")) and (.path | test("mmproj") | not)) | "\(.path) \(.lfs.oid)"][0] // empty') || true
   [ -n "${sha:-}" ] || { echo "No Q4_K_M file in $repo."; exit 1; }
   get "https://huggingface.co/$repo/resolve/main/$file" "$gguf" "$sha"
 fi
