@@ -139,7 +139,7 @@ public sealed class WordingTests : IDisposable
             Assert.DoesNotContain('"', plain);
             var read = await new Core.RequestReader(new StandInFinder(), Core.Places.OfThisUser()).ReadAsync(plain, default);
             Assert.Null(read.Problem);
-            Assert.Equal(Values(Request(plain: false)).Order(), Values(read.Request).Order());
+            Assert.Equal(Values(Request(plain: false)).Select(v => v.TrimEnd('.')).Order(), Values(read.Request).Order());
             Assert.True(read.NeedsConfirming);
         }
     }

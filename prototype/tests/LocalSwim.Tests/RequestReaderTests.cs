@@ -92,6 +92,30 @@ public class RequestReaderTests
     public async Task The_instruction_is_not_part_of_the_text(string request, string found, string expected) =>
         Assert.Equal(expected, (await Read(request, (found, FoundAs.Text))).Request);
 
+    // The next three came from the first trial with real models, mostly the 2B one.
+
+    [Fact]
+    public async Task A_file_name_is_a_file_name_whatever_the_model_says()
+    {
+        _places.Files["/work"] = ["a.txt"];
+        const string request = "In the folder \"/work\", rename \"a.txt\" to \"b.txt\".";
+        Assert.Equal(request, (await Read(request, ("a.txt", FoundAs.File), ("b.txt", FoundAs.Text))).Request);
+    }
+
+    [Fact]
+    public async Task Names_and_folders_the_model_overlooks_are_still_found()
+    {
+        _places.Files["/work/old jobs"] = ["a-1.txt"];
+        _places.Known.Add("/work/old jobs");
+        var read = await Read("rename a-1.txt to b-1.txt in /work/old jobs please");
+        Assert.Equal("rename \"a-1.txt\" to \"b-1.txt\" in \"/work/old jobs\" please", read.Request);
+        Assert.True(read.NeedsConfirming);
+    }
+
+    [Fact]
+    public async Task A_file_name_inside_the_text_stays_in_the_text() =>
+        Assert.Equal(["check a.txt today"], (await Read("Write check a.txt today", ("check a.txt today", FoundAs.Text))).Values.Select(v => v.Value));
+
     [Fact]
     public async Task Repeated_words_are_matched_in_order() =>
         Assert.Equal("Name is \"Ada\", nickname is \"Ada\"", (await Read("Name is Ada, nickname is Ada", ("Ada", FoundAs.Text), ("Ada", FoundAs.Text))).Request);
@@ -140,7 +164,8 @@ public class RequestReaderTests
         public Dictionary<string, string[]> Files { get; } = [];
         public IReadOnlyList<string> Usual => ["/home/sam/Documents", "/home/sam/Desktop", "/home/sam/Downloads"];
         public string? Named(string name) => Usual.FirstOrDefault(p => p.EndsWith("/" + name));
-        public bool FolderExists(string path) => true;
+            public List<string> Known { get; } = ["/work", "/home/sam/Documents", "/home/sam/Desktop", "/home/sam/Downloads"];
+        public bool FolderExists(string path) => Known.Contains(path);
         public IReadOnlyList<string> FilesIn(string folder) => Files.GetValueOrDefault(folder, []);
     }
 }

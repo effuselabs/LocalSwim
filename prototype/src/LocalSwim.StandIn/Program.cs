@@ -70,7 +70,7 @@ public static partial class StandIn
         return new() { ["folder"] = All("folder").FirstOrDefault() ?? "", ["files"] = Words("file"), ["text"] = Words("text") };
     }
 
-    [GeneratedRegex("""type the note (?<text>[^"]+?\.) Then save it as (?<file>[^"]+) in (?<folder>[^"]+)$|rename (?<file>[^" ]+) to (?<file>[^" ]+) in (?<folder>[^"]+)$|(?:[.,] )[A-Z][a-z ]+ is (?<text>[^"]+?)(?=, [A-Z]|\. Do not)""")]
+    [GeneratedRegex("""type the note (?<text>[^"]+?) and save it as (?<file>[^"]+) in (?<folder>[^"]+)$|rename (?<file>[^" ]+) to (?<file>[^" ]+) in (?<folder>[^"]+)$|(?:[.,] )[A-Z][a-z ]+ is (?<text>[^"]+?)(?=, [A-Z]|\. Do not)""")]
     private static partial Regex PlainWording();
     [GeneratedRegex(@"^(\d+)\. (.*)$")] private static partial Regex OptionLine();
     [GeneratedRegex("\"[^\"]+\"")] private static partial Regex QuotedPart();

@@ -28,10 +28,10 @@ public sealed class NoteTask : ITask
     {
         var name = $"{Pick.From(random, "note", "memo", "list", "reminder")}-{random.Next(1000, 9999)}.txt";
         _path = Path.Combine(work, name);
-        _note = $"{Pick.From(random, Openers)} {Pick.From(random, Things)} on {Pick.From(random, Days)} at {random.Next(1, 12)}:{random.Next(10, 59)}.";
+        _note = $"{Pick.From(random, Openers)} {Pick.From(random, Things)} on {Pick.From(random, Days)} at {random.Next(1, 12)}:{random.Next(10, 59)}{(plain ? "" : ".")}"; // Without quotes, nobody could tell whose full stop it is.
         File.WriteAllText(Path.Combine(work, "existing.txt"), "This file must not change.");
         _folder = new(work);
-        Request = plain ? $"Open {app}, type the note {_note} Then save it as {name} in {work}"
+        Request = plain ? $"Open {app}, type the note {_note} and save it as {name} in {work}"
             : $"Open {app}, type the note \"{_note}\" and save it as \"{_path}\".";
     }
 

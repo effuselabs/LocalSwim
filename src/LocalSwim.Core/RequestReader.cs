@@ -53,12 +53,21 @@ public sealed partial class RequestReader(IFinder finder, IPlaces places)
         catch (UnclearException e) { return new(text, [], true, e.Message); }
     }
 
-    /// <summary>Keeps only words that are really in the request. The person's own quotes always win.</summary>
-    private static List<Span> Locate(string text, IReadOnlyList<Found> found)
+    /// <summary>
+    /// Keeps only words that are really in the request. The person's own quotes always win, then folders that exist
+    /// on disk, then the model. File names the model overlooked are added last.
+    /// </summary>
+    private List<Span> Locate(string text, IReadOnlyList<Found> found)
     {
         var spans = QuotedPattern().Matches(text)
             .Select(m => new Span(m.Index, m.Index + m.Length, m.Groups[1].Value, GuessKind(m.Groups[1].Value), Quoted: true)).ToList();
         var addresses = AddressPattern().Matches(text).Select(m => (m.Index, End: m.Index + m.Length)).ToList();
+        bool Free(int start, int end) => !spans.Any(s => start < s.End && s.Start < end) && !addresses.Any(a => start < a.End && a.Index < end);
+
+        foreach (Match drive in DrivePattern().Matches(text))
+            if (LongestFolder(text, drive.Index) is { } folder && Free(drive.Index, folder))
+                spans.Add(new(drive.Index, folder, text[drive.Index..folder], FoundAs.Folder, Quoted: false));
+
         var from = 0;
         var kind = FoundAs.Text;
         foreach (var item in found)
@@ -79,11 +88,23 @@ public sealed partial class RequestReader(IFinder finder, IPlaces places)
             if (addresses.Any(a => start < a.End && a.Index < end)) continue;
 
             var clash = spans.FindIndex(s => start < s.End && s.Start < end);
-            if (clash < 0) spans.Add(new(start, end, text[start..end], item.As, Quoted: false));
-            else if (spans[clash].Quoted && spans[clash].Words == text[start..end] && !Request.LooksLikePath(spans[clash].Words))
+            if (clash < 0) spans.Add(new(start, end, text[start..end], FileName().Match(text, start, end - start).Length == end - start ? FoundAs.File : item.As, Quoted: false));
+            else if (spans[clash].Quoted && spans[clash].Words == text[start..end] && GuessKind(spans[clash].Words) == FoundAs.Text)
                 spans[clash] = spans[clash] with { As = item.As };
         }
+        foreach (Match name in FileName().Matches(text))
+            if (Free(name.Index, name.Index + name.Length))
+                spans.Add(new(name.Index, name.Index + name.Length, name.Value, FoundAs.File, Quoted: false));
         return [.. spans.OrderBy(s => s.Start)];
+    }
+
+    /// <summary>Where a folder's path ends in a sentence. Paths can hold spaces, so the disk decides.</summary>
+    private int? LongestFolder(string text, int start)
+    {
+        for (var end = text.Length; end > start + 3; end--)
+            if (IsEdge(text, end - 1, end) && !char.IsWhiteSpace(text[end - 1]) && text[start..end].IndexOf('"') < 0
+                && places.FolderExists(text[start..end].TrimEnd('.', ','))) return start + text[start..end].TrimEnd('.', ',').Length;
+        return null;
     }
 
     /// <summary>Looks onward from the last match first, because the model lists words in order. Whole words only.</summary>
@@ -100,7 +121,9 @@ public sealed partial class RequestReader(IFinder finder, IPlaces places)
     private static bool IsEdge(string text, int left, int right) =>
         left < 0 || right >= text.Length || !(char.IsLetterOrDigit(text[left]) && char.IsLetterOrDigit(text[right]));
 
-    private static FoundAs GuessKind(string value) => !Request.LooksLikePath(value) ? FoundAs.Text
+    /// <summary>What a value plainly is, whatever the model thinks. Text means that it could be anything.</summary>
+    private static FoundAs GuessKind(string value) => !Request.LooksLikePath(value)
+        ? FileName().Match(value).Length == value.Length ? FoundAs.File : FoundAs.Text
         : Path.HasExtension(value) ? FoundAs.File : FoundAs.Folder;
 
     private Understanding Write(string text, List<Span> spans)
@@ -217,6 +240,11 @@ public sealed partial class RequestReader(IFinder finder, IPlaces places)
     private sealed class UnclearException(string message) : Exception(message);
 
     [GeneratedRegex("\"([^\"]+)\"")] private static partial Regex QuotedPattern();
+    [GeneratedRegex(@"(?<![\w""])(?:[A-Za-z]:\\|/)(?=\w)")] private static partial Regex DrivePattern();
+
+    /// <summary>One word ending like a common document. Names with spaces are left to the model.</summary>
+    [GeneratedRegex(@"(?<![\w@.\\/-])[\w][\w.-]*\.(?:txt|md|csv|pdf|docx?|xlsx?|pptx?|rtf|odt|png|jpe?g|gif|html?|json|log|zip)\b(?![\\/@-])", RegexOptions.IgnoreCase)]
+    private static partial Regex FileName();
     [GeneratedRegex(@"https?://[^\s""]+")] private static partial Regex AddressPattern();
     [GeneratedRegex(@"^(please\s+)?(type|write|enter|jot down|note down|note that|note)\b[:\s]*", RegexOptions.IgnoreCase)] private static partial Regex Verb();
     [GeneratedRegex(@"^(my|the)\s+|\s+(folder|directory)$", RegexOptions.IgnoreCase)] private static partial Regex FolderWords();
