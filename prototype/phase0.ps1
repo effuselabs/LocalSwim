@@ -49,14 +49,20 @@ $serverDir = Join-Path $tools "llama-$Backend"
 $server = Get-ChildItem $serverDir -Recurse -Filter 'llama-server.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $server) {
   $headers = if ($env:GH_TOKEN) { @{ Authorization = "Bearer $env:GH_TOKEN" } } else { @{} }
-  $release = Invoke-RestMethod 'https://api.github.com/repos/ggml-org/llama.cpp/releases/latest' -Headers $headers
-  $asset = $release.assets | Where-Object name -Match "bin-win-$Backend-x64\.zip$" | Select-Object -First 1
-  if (-not $asset -or -not $asset.digest) { throw "No llama.cpp $Backend build with a checksum in release $($release.tag_name)." }
+  # Not every release carries Windows builds, so take the newest one that does.
+  $releases = Invoke-RestMethod 'https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=30' -Headers $headers
+  $found = foreach ($release in $releases) {
+    $asset = $release.assets | Where-Object { $_.name -match "bin-win-$Backend-x64\.zip$" -and $_.digest } | Select-Object -First 1
+    if ($asset) { @{ tag = $release.tag_name; asset = $asset }; break }
+  }
+  if (-not $found) { throw "No llama.cpp $Backend build with a checksum in the last 30 releases." }
+  $asset = $found.asset
+  Write-Host "llama.cpp $($found.tag), $($asset.name), $($asset.digest)"
   $zip = Join-Path $tools $asset.name
   Get-Verified $asset.browser_download_url $zip ($asset.digest -replace '^sha256:')
   Expand-Archive $zip $serverDir -Force
   Remove-Item $zip
-  $release.tag_name | Set-Content (Join-Path $serverDir 'version.txt')
+  $found.tag | Set-Content (Join-Path $serverDir 'version.txt')
   $server = Get-ChildItem $serverDir -Recurse -Filter 'llama-server.exe' | Select-Object -First 1
 }
 
