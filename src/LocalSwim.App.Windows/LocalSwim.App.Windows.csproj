@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>LocalSwim</AssemblyName>
+    <ApplicationManifest>../LocalSwim.Windows/app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Win32" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.2" />
+    <ProjectReference Include="../LocalSwim.App/LocalSwim.App.csproj" />
+    <ProjectReference Include="../LocalSwim.Windows/LocalSwim.Windows.csproj" />
+  </ItemGroup>
+</Project>

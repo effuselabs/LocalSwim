@@ -1,14 +1,13 @@
 # Third-party notices
 
-What LocalSwim's prototype uses from other projects. No model or model server is included in this repository or its builds. The trial script downloads them from their publishers.
+LocalSwim includes or is built with work from these projects. Each keeps its own license.
 
-| Item | Version | License | How it is used |
-| --- | --- | --- | --- |
-| [FlaUI](https://github.com/FlaUI/FlaUI) | 5.0.0 | MIT, Copyright (c) 2016-2024 | Library in the prototype build |
-| [Interop.UIAutomationClient](https://www.nuget.org/packages/Interop.UIAutomationClient) | 10.19041.0 | MIT, Copyright (c) 2019 Roman | Library that FlaUI depends on |
-| [.NET](https://github.com/dotnet/runtime) and ASP.NET Core | 10.0 | MIT, Copyright (c) .NET Foundation and Contributors | Runtime in the prototype build |
-| [xUnit.net](https://github.com/xunit/xunit) | 2.9.3 | Apache-2.0 | Tests only |
-| [llama.cpp](https://github.com/ggml-org/llama.cpp) | latest at download | MIT | Downloaded by the trial script |
-| [Qwen3-VL 2B and 4B Instruct GGUF](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF) | Q4_K_M | Apache-2.0 | Downloaded by the trial script |
+| Project | Used for | License |
+| --- | --- | --- |
+| [Avalonia](https://github.com/AvaloniaUI/Avalonia) | The app window | MIT |
+| [SkiaSharp](https://github.com/mono/SkiaSharp) and [Skia](https://skia.org) | Drawing the window | MIT and BSD-3-Clause |
+| [HarfBuzz](https://github.com/harfbuzz/harfbuzz) | Text layout in the window | Old MIT |
+| [FlaUI](https://github.com/FlaUI/FlaUI) | Reading and using windows on Windows | MIT |
+| [Barlow Semi Condensed](https://github.com/jpt/barlow) | The window's font | [SIL Open Font License 1.1](src/LocalSwim.App/Assets/BarlowSemiCondensed-OFL.txt) |
 
-The MIT items above are covered by the same permission text as [our own license](LICENSE), under their own copyright lines.
+llama.cpp and the model are downloaded separately and are not in this repository. The installer will need the full license texts of everything it ships.

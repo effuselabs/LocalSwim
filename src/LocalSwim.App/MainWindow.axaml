@@ -1,0 +1,58 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:LocalSwim.App"
+        x:Class="LocalSwim.App.MainWindow"
+        Title="LocalSwim"
+        Width="400" Height="520" MinWidth="340" MinHeight="460"
+        Topmost="True"
+        WindowStartupLocation="Manual"
+        Background="{StaticResource DeepEnd}">
+  <Grid RowDefinitions="*,Auto,Auto">
+
+    <!-- Above the water: the request, and what is happening now. -->
+    <Border Background="{StaticResource PoolTile}">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,22,24,10" Spacing="12">
+          <TextBlock x:Name="Heading" Classes="heading" AutomationProperties.LiveSetting="Assertive" AutomationProperties.HeadingLevel="1" />
+
+          <StackPanel x:Name="AskPanel" Spacing="10">
+            <TextBox x:Name="RequestBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120" MaxHeight="220" MaxLength="2000"
+                     FontSize="18" CornerRadius="6" Padding="12,10" AutomationProperties.LabeledBy="{Binding #Heading}" />
+            <TextBlock x:Name="Hint" />
+          </StackPanel>
+
+          <StackPanel x:Name="QuestionPanel" Spacing="12" />
+
+          <TextBlock x:Name="Waiting" Classes="fact" AutomationProperties.LiveSetting="Polite" />
+          <TextBlock x:Name="Detail" AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <!-- The pointer sits on the edge between the two. -->
+    <Border Grid.Row="1" Background="{StaticResource PoolTile}">
+      <app:Waterline />
+    </Border>
+
+    <!-- Below it: what has been done, and the buttons. -->
+    <StackPanel Grid.Row="2" Margin="24,4,24,22" Spacing="14">
+      <StackPanel x:Name="DonePanel" Spacing="6">
+        <TextBlock Text="Done so far" Foreground="{StaticResource PoolTile}" />
+        <ScrollViewer x:Name="DoneScroll" MaxHeight="130" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel x:Name="DoneList" Spacing="4" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="Done so far" />
+        </ScrollViewer>
+      </StackPanel>
+
+      <Grid x:Name="AnswerButtons" ColumnDefinitions="*,12,*">
+        <Button x:Name="NoButton" Classes="main" HorizontalAlignment="Stretch" Content="_No" IsCancel="True" />
+        <Button x:Name="YesButton" Grid.Column="2" Classes="quiet" HorizontalAlignment="Stretch" Content="_Yes" />
+      </Grid>
+      <Button x:Name="StartButton" Classes="main" HorizontalAlignment="Stretch" Content="Start" />
+      <Button x:Name="AgainButton" Classes="main" HorizontalAlignment="Stretch" />
+      <StackPanel x:Name="StopPanel" Spacing="8">
+        <Button x:Name="StopButton" Classes="stop" HorizontalAlignment="Stretch" Content="Stop" />
+        <TextBlock x:Name="StopHint" Foreground="{StaticResource PoolTile}" TextAlignment="Center" />
+      </StackPanel>
+    </StackPanel>
+  </Grid>
+</Window>

@@ -144,7 +144,8 @@ The Mac's extra checks, all with the stand-in model:
 | [`../src/LocalSwim.Core`](../src/LocalSwim.Core) | Reads the request, options, safety rules, step loop, model client. No code for one system. The app will use it too, so it is no longer part of the prototype |
 | [`../src/LocalSwim.Windows`](../src/LocalSwim.Windows) | Reads and operates windows on Windows. The app uses it too |
 | [`../src/LocalSwim.Controller`](../src/LocalSwim.Controller), [`../src/LocalSwim.Watchdog`](../src/LocalSwim.Watchdog) | The Windows app's own programs: one does the work, one only watches for Stop |
-| [`../tests/LocalSwim.TestWindow`](../tests/LocalSwim.TestWindow) | Takes the place of the app window, so the checker can test those two |
+| [`../src/LocalSwim.App`](../src/LocalSwim.App), [`../src/LocalSwim.App.Windows`](../src/LocalSwim.App.Windows) | The app window, for both systems, and what starts it on Windows |
+| [`../tests/LocalSwim.AppDriver`](../tests/LocalSwim.AppDriver) | Uses the app window the way a screen reader does, so the checker can test the whole app |
 | `src/LocalSwim.Mac` | Passes the controller's requests to the Mac helper |
 | `mac` | The Mac app, in Swift: the launcher, the helper, the network block and its leak test |
 | `src/LocalSwim.Agent` | The program. Starts the model server and asks for approval |
