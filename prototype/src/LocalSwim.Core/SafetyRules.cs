@@ -17,7 +17,7 @@ public static partial class SafetyRules
         if (option.Target?.IsPassword == true)
             return new(Ruling.Block, "LocalSwim never types in password fields");
 
-        if (option.NeedsText && !request.Contains(text))
+        if (option.Kind is ActionKind.Type or ActionKind.Choose or ActionKind.Rename && !request.Contains(text))
             return new(Ruling.Block, "That text is not in the request, so LocalSwim will not type it");
 
         switch (option.Kind)

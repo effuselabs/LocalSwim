@@ -61,7 +61,7 @@ jobs:
           Get-AppxPackage *Notepad* | Select-Object Name, Version
       - name: Run tasks 1, 2 and 5
         working-directory: prototype
-        run: checker/localswim-checker.exe --agent app/localswim.exe --server standin/standin-model.exe --model standin --out results --runs 3 --seed 12 --timeout 180
+        run: checker/localswim-checker.exe --agent app/localswim.exe --server standin/standin-model.exe --model standin --out results --runs 3 --seed ${{ github.run_number }} --timeout 180
       - name: Show what LocalSwim did
         if: always()
         shell: pwsh
@@ -103,7 +103,7 @@ jobs:
       - name: Run the Phase 0 trial
         shell: pwsh
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: prototype/phase0.ps1 -Model ${{ matrix.model }} -Backend cpu -Seed 12 -Results results
+        run: prototype/phase0.ps1 -Model ${{ matrix.model }} -Backend cpu -Seed ${{ github.run_number }} -Results results
       - name: Show what LocalSwim did
         if: always()
         shell: pwsh

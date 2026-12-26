@@ -18,10 +18,10 @@ public sealed record Screen(string App, string Title, IReadOnlyList<UiItem> Item
 public enum ActionKind { OpenApp, OpenFolder, OpenUrl, Click, Type, Choose, Rename, Save, Done, AskUser, NoneOfThese }
 
 /// <summary>One line in the numbered list the model picks from.</summary>
-public sealed record Option(int Number, ActionKind Kind, string Label, UiItem? Target = null, string Argument = "")
-{
-    public bool NeedsText => Kind is ActionKind.Type or ActionKind.Choose or ActionKind.Rename;
-}
+/// <param name="Text">What will be typed, copied from the request by code. Null when the model must write it.</param>
+/// <param name="Hint">Shown to the model only, such as what a field holds now.</param>
+public sealed record Option(
+    int Number, ActionKind Kind, string Label, UiItem? Target = null, string Argument = "", string? Text = "", string Hint = "");
 
 /// <param name="Ok">The desktop confirmed the effect.</param>
 /// <param name="MayHaveHappened">False only when it is certain nothing changed, so a retry is safe.</param>
@@ -38,6 +38,9 @@ public interface IDesktop
     bool StillThere(UiItem target);
     ActionResult Act(Option option, string text, CancellationToken stop);
     bool FileExists(string path);
+
+    /// <summary>The text saved in a file, or null when it can't be read.</summary>
+    string? ReadFile(string path);
 }
 
 public sealed record Choice(int Number, string Text);

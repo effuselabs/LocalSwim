@@ -70,9 +70,48 @@ public class StepLoopTests
     [Fact]
     public async Task Text_that_is_not_in_the_request_is_never_typed()
     {
-        var result = await Run(FormRequest, new ScriptedPicker(Label("Open the web"), Label("Type into", "my own idea")));
+        var result = await Run("Open http://127.0.0.1:5000/form/a and put Ada in the name field.",
+            new ScriptedPicker(Label("Open the web"), Label("Type ...", "my own idea")));
         Assert.Equal(Outcome.Failed, result.Outcome);
         Assert.Single(_desktop.Actions);
+    }
+
+    [Fact]
+    public async Task Without_quotes_the_model_can_copy_words_from_the_request()
+    {
+        await Run("Open http://127.0.0.1:5000/form/a and put Ada in the name field.",
+            new ScriptedPicker(Label("Open the web"), Label("Type ...", "Ada"), Label("Ask")));
+        Assert.Equal("Ada", _desktop.Form["Full name"]);
+    }
+
+    // The next three came from the first trial with a real model, where the 2B model did each of these.
+
+    [Fact]
+    public async Task An_empty_note_can_not_be_saved()
+    {
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Run(NoteRequest, new ScriptedPicker(Label("Open Notepad"), Label("Save"))));
+    }
+
+    [Fact]
+    public async Task Text_missing_from_the_saved_file_is_not_a_success()
+    {
+        var result = await Run(NoteRequest, new ScriptedPicker(
+            Label("Open Notepad"), Label("Type \"Buy"), Label("Save"), Label("Type \"/work"), Label("Click the button \"Save"),
+            options => { _desktop.Files["/work/note.txt"] = ""; return Label("Everything")(options); }));
+        Assert.Equal(Outcome.Failed, result.Outcome);
+        Assert.Contains("after it was saved", result.Message);
+    }
+
+    [Fact]
+    public async Task Each_value_is_used_only_once()
+    {
+        var result = await Run(FormRequest, new ScriptedPicker(Label("Open the web"), Label("Type \"Ada Tran\" into \"Email\""),
+            options =>
+            {
+                Assert.DoesNotContain(options, o => o.Text == "Ada Tran");
+                return Label("Ask")(options);
+            }));
+        Assert.Equal(Outcome.NeedsUser, result.Outcome);
     }
 
     [Theory]
@@ -130,7 +169,7 @@ public class RuleTests
     {
         var secret = new UiItem("p", "Edit", "Password", IsPassword: true);
         var screen = new Screen("browser", "Sign in", [secret]);
-        Assert.DoesNotContain(OptionBuilder.Build(Rename, screen, new HashSet<string>()), o => o.Target == secret);
+        Assert.DoesNotContain(OptionBuilder.Build(Rename, screen, Rename.Quoted, new HashSet<string>(), _ => false), o => o.Target == secret);
         Assert.Equal(Ruling.Block, SafetyRules.Check(new(1, ActionKind.Type, "", secret), "a.txt", Rename, screen, _ => false).Ruling);
     }
 
@@ -167,5 +206,5 @@ public class RuleTests
     [InlineData("{}")]
     [InlineData("[1]")]
     [InlineData("{\"number\":\"two\"}")]
-    public void Unreadable_replies_pick_nothing(string reply) => Assert.Equal(new Choice(0, ""), LocalModelPicker.Parse(reply, []));
+    public void Unreadable_replies_pick_nothing(string reply) => Assert.Equal(new Choice(0, ""), LocalModelPicker.Parse(reply));
 }

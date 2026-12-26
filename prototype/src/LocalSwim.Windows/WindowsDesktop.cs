@@ -29,6 +29,12 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
 
     public bool FileExists(string path) => File.Exists(path);
 
+    public string? ReadFile(string path)
+    {
+        try { return Clean(File.ReadAllText(path)); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
+    }
+
     public Screen Observe(CancellationToken stop)
     {
         stop.ThrowIfCancellationRequested();
@@ -396,7 +402,15 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
         var active = Native.GetWindowThreadProcessId(Native.GetForegroundWindow(), out _);
         var mine = Native.GetCurrentThreadId();
         var attached = active != 0 && active != mine && Native.AttachThreadInput(mine, active, true);
-        try { Native.SetForegroundWindow(window); }
+        try
+        {
+            if (!Native.SetForegroundWindow(window))
+            {
+                // It also has to be the program that last sent input. An empty mouse event counts and does nothing.
+                SafeInput.Nudge();
+                Native.SetForegroundWindow(window);
+            }
+        }
         finally { if (attached) Native.AttachThreadInput(mine, active, false); }
         return Wait(() => Native.GetForegroundWindow() == window, 3, stop);
     }

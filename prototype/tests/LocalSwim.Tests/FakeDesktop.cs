@@ -15,6 +15,7 @@ internal sealed class FakeDesktop : IDesktop
     private bool _saveBox;
 
     public bool FileExists(string path) => Files.ContainsKey(path);
+    public string? ReadFile(string path) => Files.GetValueOrDefault(path);
     public bool StillThere(UiItem target) => !TargetsVanish;
 
     public Screen Observe(CancellationToken stop) => _app switch
@@ -66,8 +67,8 @@ internal sealed class StandInPicker : IPicker
 {
     public Task<Choice> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, CancellationToken stop)
     {
-        var (number, value) = StandIn.Pick(LocalModelPicker.BuildPrompt(request, screen, options, history));
-        return Task.FromResult(LocalModelPicker.Parse($"{{\"number\":{number},\"value\":{value}}}", new Request(request).Quoted));
+        var number = StandIn.Pick(LocalModelPicker.BuildPrompt(request, screen, options, history));
+        return Task.FromResult(LocalModelPicker.Parse($"{{\"number\":{number}}}"));
     }
 }
 

@@ -20,7 +20,8 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
         var steps = new List<StepRecord>();
         var history = new List<string>();
         var finished = new HashSet<string>();
-        var used = new HashSet<string>();
+        var unused = request.Quoted.ToList();
+        var note = "";
         var badPicks = 0;
 
         RunResult End(Outcome outcome, string message)
@@ -37,7 +38,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
             {
                 stop.ThrowIfCancellationRequested();
                 var screen = desktop.Observe(stop);
-                var options = OptionBuilder.Build(request, screen, finished);
+                var options = OptionBuilder.Build(request, screen, unused, finished, desktop.FileExists);
 
                 var clock = Stopwatch.StartNew();
                 var choice = await picker.PickAsync(request.Text, screen, options, history, stop);
@@ -45,6 +46,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                 stop.ThrowIfCancellationRequested();
 
                 var option = options.FirstOrDefault(o => o.Number == choice.Number);
+                var text = option?.Text ?? choice.Text;
                 void Record(string result, double actMs = 0)
                 {
                     steps.Add(new(number, option?.Label ?? $"#{choice.Number}", result, modelMs, actMs, options.Count));
@@ -78,7 +80,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                 }
                 if (option.Kind == ActionKind.Done)
                 {
-                    var missing = Missing(request, used);
+                    var missing = Missing(request, unused, note);
                     if (missing is null)
                     {
                         Record("ok, checked");
@@ -89,7 +91,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                     continue;
                 }
 
-                var decision = SafetyRules.Check(option, choice.Text, request, screen, desktop.FileExists);
+                var decision = SafetyRules.Check(option, text, request, screen, desktop.FileExists);
                 if (decision.Ruling == Ruling.Block)
                 {
                     if (BadPick(decision.Reason))
@@ -117,11 +119,11 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                 ActionResult result;
                 try
                 {
-                    result = desktop.Act(option, choice.Text, stop);
+                    result = desktop.Act(option, text, stop);
                     if (!result.Ok && !result.MayHaveHappened)
                     {
                         log($"   nothing changed ({result.Detail}), trying once more");
-                        result = desktop.Act(option, choice.Text, stop);
+                        result = desktop.Act(option, text, stop);
                     }
                 }
                 catch (OperationCanceledException)
@@ -137,15 +139,20 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
 
                 badPicks = 0;
                 finished.Add(OptionBuilder.Key(option.Kind, option.Target, option.Argument));
-                if (choice.Text.Length > 0 && option.NeedsText) used.Add(choice.Text);
+                if (text.Length > 0) unused.Remove(text);
+                if (option.Argument.Length > 0) unused.Remove(option.Argument);
                 if (option.Kind == ActionKind.Rename)
                 {
-                    used.Add(option.Target!.Name);
+                    unused.Remove(option.Target!.Name);
                     // Both names are in the request, so without this the model could rename it straight back.
-                    finished.Add(OptionBuilder.Key(option.Kind, option.Target with { Name = choice.Text }, option.Argument));
+                    finished.Add(OptionBuilder.Key(option.Kind, option.Target with { Name = text }, option.Argument));
                 }
-                if (option.Argument.Length > 0) used.Add(option.Argument);
-                history.Add(option.NeedsText ? $"{option.Label}: \"{choice.Text}\"" : option.Label);
+                if (option.Kind == ActionKind.Type && screen.App == "notepad" && !screen.IsDialog)
+                {
+                    note += text;
+                    finished.Remove(OptionBuilder.Key(ActionKind.Save, null, "")); // The note changed, so it can be saved again.
+                }
+                history.Add(option.Text is null ? $"{option.Label} (\"{text}\")" : option.Label);
             }
             return End(Outcome.Failed, $"Not finished after {MaxSteps} steps.");
         }
@@ -159,13 +166,17 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
         }
     }
 
-    /// <summary>"Done" is only accepted when every quoted value was used and every named file is on disk.</summary>
-    private string? Missing(Request request, HashSet<string> used)
+    /// <summary>
+    /// "Done" is only accepted when every quoted value was used, every named file is on disk,
+    /// and the last thing typed in a note is really in its file.
+    /// </summary>
+    private string? Missing(Request request, List<string> unused, string note)
     {
-        var unused = request.Quoted.FirstOrDefault(q => !used.Contains(q));
-        if (unused is not null) return $"\"{unused}\" has not been used yet";
-        var file = request.Quoted.FirstOrDefault(q => Request.LooksLikePath(q) && Path.HasExtension(q) && !desktop.FileExists(q));
-        return file is null ? null : $"the file \"{file}\" is not there yet";
+        if (unused.Count > 0) return $"\"{unused[0]}\" has not been used yet";
+        var files = request.Quoted.Where(q => Request.LooksLikePath(q) && Path.HasExtension(q)).ToList();
+        if (files.FirstOrDefault(f => !desktop.FileExists(f)) is { } missing) return $"the file \"{missing}\" is not there yet";
+        return note.Length > 0 && files.Count > 0 && !files.Any(f => desktop.ReadFile(f)?.Contains(note) == true)
+            ? "the note was changed after it was saved" : null;
     }
 }
 

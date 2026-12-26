@@ -58,6 +58,8 @@ internal static class SafeInput
         Send(Mouse(LeftDown), Mouse(LeftUp));
     }
 
+    public static void Nudge() => Send(Mouse(0));
+
     private static Native.Input Key(ushort vk, char character, uint flags) => new()
     {
         Type = 1,
