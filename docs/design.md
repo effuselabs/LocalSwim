@@ -1,0 +1,43 @@
+# Design
+
+One page on how LocalSwim is put together. It covers v0.1 on Windows 11. The [prototype](../prototype/README.md) tries the risky parts of it.
+
+## Four programs
+
+They run separately, so one can fail without taking the others down.
+
+| Program | What it does | If it fails |
+| --- | --- | --- |
+| **App window** | Takes the request, shows the next action, asks for approval, always shows Stop | The controller stops at the next step |
+| **Controller** | Reads the target window, applies the safety rules, acts, checks the result | The watchdog releases keys, and the app window says what had already changed |
+| **Model server** | llama.cpp. Picks one option from a numbered list | The controller stops and says so |
+| **Stop watchdog** | Watches the stop key and the mouse. Ends the controller if it does not stop in time | The controller refuses to act without it |
+
+The app window and controller talk over a named pipe that only the same Windows user can open. The model server listens on `127.0.0.1` only, with a new random key each session. A fifth program, the downloader, runs only when the user starts it, and is the only one the firewall lets out.
+
+## One step
+
+1. **Read** the window through Windows UI Automation. Only the window LocalSwim opened, and its own dialogs, are ever read or touched.
+2. **List** what can be done as numbered options, always including "ask the user" and "none of these fits". Password fields are never listed.
+3. **Pick.** The model answers with one number. If the action needs text, a second question asks which of the values the user put in quotes belongs there, or none. Code copies the value, so the model can't mistype a name or path. A used value leaves the list.
+4. **Check the rules**, in code. The model's reasoning is never an input. Result: allow, ask the user, or block.
+5. **Check the target** is still there, then act. Keys are sent one at a time, each pressed and released together, so a stop never leaves one held.
+6. **Read again** and confirm the effect: the field holds the text, the file is on disk. If nothing happened, try once more. If it may have worked, don't repeat it.
+
+"Finished" is only accepted when every quoted value was used, every named file exists, and the file holds what was typed.
+
+## Choices
+
+| Choice | Why | Cost |
+| --- | --- | --- |
+| C# on .NET 10 | Direct access to UI Automation and accessible windows, and one self-contained download | A Mac version needs its own window and control code. The rules and step loop don't depend on Windows and would carry over |
+| FlaUI for UI Automation | MIT, and saves writing the Windows interface code ourselves | One dependency to watch |
+| Numbered options, not free-form commands | Other projects lost many steps to replies they could not read | The model can only do what the list offers |
+| Edge with its own empty profile | None of the user's sign-ins are exposed to a mistake | Tasks that need a signed-in site don't work yet |
+| Separate checker | LocalSwim can't mark its own work | Each new task needs its own check |
+
+## Not settled
+
+- **Requests without quotes.** The prototype's trials put each value in quotes. People won't. Phase 1 needs a step that finds the values in ordinary wording, and shows them to the user.
+- **Apps that don't expose their controls.** The survey on the test PC decides how soon vision is needed.
+- **Speed.** Needs the test PC.

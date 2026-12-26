@@ -1,0 +1,8 @@
+bin/
+obj/
+.tools/
+app/
+checker/
+results/
+TestResults/
+stop-results/

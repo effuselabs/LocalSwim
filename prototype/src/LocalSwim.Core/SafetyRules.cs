@@ -1,0 +1,77 @@
+using System.Text.RegularExpressions;
+
+namespace LocalSwim.Core;
+
+public enum Ruling { Allow, Ask, Block }
+
+public sealed record Decision(Ruling Ruling, string Reason);
+
+/// <summary>
+/// Fixed rules, checked after the model picks and before anything happens.
+/// The model's words are never an input here, only the action, the target and the user's typed request.
+/// </summary>
+public static partial class SafetyRules
+{
+    public static Decision Check(Option option, string text, Request request, Screen screen, Func<string, bool> fileExists)
+    {
+        if (option.Target?.IsPassword == true)
+            return new(Ruling.Block, "LocalSwim never types in password fields");
+
+        if (option.Kind is ActionKind.Type or ActionKind.Choose or ActionKind.Rename && !request.Contains(text))
+            return new(Ruling.Block, "That text is not in the request, so LocalSwim will not type it");
+
+        switch (option.Kind)
+        {
+            case ActionKind.Done or ActionKind.AskUser or ActionKind.NoneOfThese or ActionKind.Save:
+                return new(Ruling.Allow, "Changes nothing by itself");
+            case ActionKind.OpenApp:
+                return new(Ruling.Allow, "On the fixed list of apps");
+            case ActionKind.OpenFolder:
+                return request.Quoted.Contains(option.Argument)
+                    ? new(Ruling.Allow, "You named this folder")
+                    : new(Ruling.Ask, "You did not name this folder");
+            case ActionKind.OpenUrl:
+                return request.Urls.Contains(option.Argument)
+                    ? new(Ruling.Allow, "You gave this address")
+                    : new(Ruling.Ask, "You did not give this address");
+            case ActionKind.Type or ActionKind.Choose:
+                return new(Ruling.Allow, "Your own words, in a normal field");
+            case ActionKind.Rename:
+                return request.Quoted.Contains(option.Target!.Name) && request.Quoted.Contains(text)
+                    ? new(Ruling.Allow, "You named this file and its new name")
+                    : new(Ruling.Ask, "You did not name this exact rename");
+            case ActionKind.Click:
+                return CheckClick(option.Target!, request, screen, fileExists);
+            default:
+                return new(Ruling.Ask, "Unknown action");
+        }
+    }
+
+    private static Decision CheckClick(UiItem target, Request request, Screen screen, Func<string, bool> fileExists)
+    {
+        if (Overwrite().IsMatch(screen.Title + " " + screen.Text))
+            return new(Ruling.Ask, "This could replace or delete something");
+        if (Risky().IsMatch(target.Name))
+            return new(Ruling.Ask, $"\"{target.Name}\" can't be undone easily");
+        if (target.Name == "Cancel")
+            return new(Ruling.Allow, "Cancel is safe");
+        if (screen.IsDialog && target.Name == "Save")
+        {
+            var path = screen.Items.FirstOrDefault(i => i.Kind == "Edit" && Request.LooksLikePath(i.Value))?.Value;
+            if (path is null || !request.Quoted.Contains(path))
+                return new(Ruling.Ask, "The file name is not the one you asked for");
+            return fileExists(path)
+                ? new(Ruling.Ask, "That file already exists and would be replaced")
+                : new(Ruling.Allow, "A new file at the place you named");
+        }
+        return target.Kind is "TabItem" or "RadioButton"
+            ? new(Ruling.Allow, "Changes only this view")
+            : new(Ruling.Ask, $"LocalSwim does not know what \"{target.Name}\" does");
+    }
+
+    [GeneratedRegex(@"\b(replace|overwrite|already exists|delete|permanently)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex Overwrite();
+
+    [GeneratedRegex(@"\b(send|submit|delete|remove|overwrite|replace|buy|pay|order|install|run|post|publish)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex Risky();
+}
