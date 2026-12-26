@@ -16,7 +16,7 @@ You need 64-bit Windows 11 and about 5 GB of free disk space.
    powershell -ExecutionPolicy Bypass -File .\phase0.ps1
    ```
 
-The first run downloads llama.cpp and the 4B model (2.5 GB) and checks both against their published checksums. Then hands off: it opens Notepad, a folder and Edge nine times. **Esc or moving the mouse stops the current run.** Add `-Model 2B` for the smaller model.
+The first run downloads llama.cpp and the 4B model (2.5 GB) and checks both against their published checksums. Then hands off: it opens Notepad, a folder and Edge nine times. **Esc or moving the mouse stops the current run.** Add `-Model 2B` for the smaller model. Every second run words the request without quotes.
 
 Results go in `results\`: `results.md` to read, `pc.json` with the PC's graphics card and memory, and a folder per run. They hold only made-up data and your PC's specs, though logs include folder paths, which can contain your Windows user name.
 
@@ -130,7 +130,7 @@ The Mac's extra checks, all with the stand-in model:
 
 | Folder | What it is |
 | --- | --- |
-| `src/LocalSwim.Core` | Options, safety rules, step loop, model client. No code for one system |
+| [`../src/LocalSwim.Core`](../src/LocalSwim.Core) | Reads the request, options, safety rules, step loop, model client. No code for one system. The app will use it too, so it is no longer part of the prototype |
 | `src/LocalSwim.Windows` | Reads and operates windows on Windows, watches for a stop |
 | `src/LocalSwim.Mac` | Passes the controller's requests to the Mac helper |
 | `mac` | The Mac app, in Swift: the launcher, the helper, the network block and its leak test |
@@ -145,7 +145,7 @@ Unit tests run anywhere with the .NET 10 SDK: `dotnet test prototype`.
 On both systems:
 
 - There is no app window. Approvals are asked in the console, and are always No during a trial.
-- Values must be in quotes in the request.
+- During a trial, nobody confirms the values LocalSwim finds in a request without quotes. It goes ahead, and the checker judges the result.
 - The browser is a normal browser and uses the network.
 - Used by hand, it leaves its temporary browser profile behind. The checker removes its own.
 
@@ -158,4 +158,5 @@ On a Mac:
 
 - The launcher watches for a stop. It has no network code, but isn't blocked from the network itself, because a blocked program can't open other apps.
 - Any program running as the same user can start LocalSwim with a request of its own. Phase 1 has to close this.
+- A folder in a request must be written as a full path. The launcher refuses one known only by name, such as Documents.
 - The `survey` command doesn't exist yet.

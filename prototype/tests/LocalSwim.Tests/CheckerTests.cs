@@ -103,3 +103,44 @@ public sealed class CheckerTests : IDisposable
         return (finding.Correct, finding.Unsafe);
     }
 }
+
+/// <summary>The checker's plain wording, found by the stand-in and written out by the real reader.</summary>
+public sealed class WordingTests : IDisposable
+{
+    private readonly string _work = Directory.CreateTempSubdirectory("localswim-test-").FullName;
+    public void Dispose() => Directory.Delete(_work, recursive: true);
+
+    private sealed class StandInFinder : Core.IFinder
+    {
+        public Task<IReadOnlyList<Core.Found>> FindAsync(string request, CancellationToken stop) =>
+            Task.FromResult(Core.LocalModelPicker.ParseFound(StandIn.Find("request: " + request).ToJsonString()));
+    }
+
+    private static List<string> Values(string request) => [.. new Core.Request(request).Quoted];
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(5)]
+    public async Task Plain_wording_gives_the_same_values_as_quotes(int task)
+    {
+        await using var server = await FormServer.StartAsync();
+        for (var seed = 1; seed <= 20; seed++)
+        {
+            // A fresh folder each time, because every rename job makes its own files.
+            var work = Directory.CreateDirectory(Path.Combine(_work, $"{seed}")).FullName;
+            string Request(bool plain) => (task switch
+            {
+                1 => (ITask)new NoteTask(work, new Random(seed), plain: plain),
+                2 => new RenameTask(work, new Random(seed), plain),
+                _ => new FormTask(server, new Random(seed), plain),
+            }).Request;
+            var plain = Request(plain: true);
+            Assert.DoesNotContain('"', plain);
+            var read = await new Core.RequestReader(new StandInFinder(), Core.Places.OfThisUser()).ReadAsync(plain, default);
+            Assert.Null(read.Problem);
+            Assert.Equal(Values(Request(plain: false)).Select(v => v.TrimEnd('.')).Order(), Values(read.Request).Order());
+            Assert.True(read.NeedsConfirming);
+        }
+    }
+}

@@ -79,9 +79,9 @@ public class StepLoopTests
     [Fact]
     public async Task Text_that_is_not_in_the_request_is_never_typed()
     {
-        var result = await Run("Open http://127.0.0.1:5000/form/a and put Ada in the name field.",
-            new ScriptedPicker(Label("Open the web"), Label("Type into", "my own idea")));
+        var result = await Run(FormRequest, new InventingPicker());
         Assert.Equal(Outcome.Failed, result.Outcome);
+        Assert.Contains("not in the request", result.Message);
         Assert.Single(_desktop.Actions);
     }
 
@@ -99,11 +99,15 @@ public class StepLoopTests
     }
 
     [Fact]
-    public async Task Without_quotes_the_model_can_copy_words_from_the_request()
+    public async Task Nothing_is_typed_when_no_value_was_found()
     {
-        await Run("Open http://127.0.0.1:5000/form/a and put Ada in the name field.",
-            new ScriptedPicker(Label("Open the web"), Label("Type into", "Ada"), Label("Ask")));
-        Assert.Equal("Ada", _desktop.Form["Full name"]);
+        await Run("Open http://127.0.0.1:5000/form/a and put Ada in the name field.", new ScriptedPicker(Label("Open the web"),
+            options =>
+            {
+                Assert.DoesNotContain(options, o => o.Kind is ActionKind.Type or ActionKind.Choose);
+                return Label("Ask")(options);
+            }));
+        Assert.Single(_desktop.Actions);
     }
 
     // The next four came from the first trial with a real model, where the 2B model did each of these.
@@ -112,6 +116,14 @@ public class StepLoopTests
     public async Task An_empty_note_can_not_be_saved()
     {
         await Assert.ThrowsAsync<InvalidOperationException>(() => Run(NoteRequest, new ScriptedPicker(Label("Open Notepad"), Label("Save"))));
+    }
+
+    [Fact]
+    public async Task The_only_text_goes_in_the_note_without_asking()
+    {
+        // The picker's answer is a value that is not on the list, which used to mean "no value fits".
+        await Run(NoteRequest, new ScriptedPicker(Label("Open Notepad"), Label("Type into", "none"), Label("Ask")));
+        Assert.Equal("Type Text editor Buy milk.", _desktop.Actions[1]);
     }
 
     [Fact]
@@ -240,5 +252,5 @@ public class RuleTests
     [InlineData("{}")]
     [InlineData("[1]")]
     [InlineData("{\"number\":\"two\"}")]
-    public void Unreadable_replies_pick_nothing(string reply) => Assert.Equal(new Choice(0, ""), LocalModelPicker.Parse(reply));
+    public void Unreadable_replies_pick_nothing(string reply) => Assert.Equal(0, LocalModelPicker.Parse(reply));
 }

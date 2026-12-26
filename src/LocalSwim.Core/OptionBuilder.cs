@@ -34,12 +34,11 @@ public static class OptionBuilder
                 Add(ActionKind.OpenUrl, $"Open the web page {url}", argument: url);
         }
 
-        // Once every value is used, fields are no longer offered. Without quotes in the request the model
-        // writes the text, and SafetyRules checks it word for word.
+        // Only values from the request can go in a field. Once every value is used, fields are no longer offered.
         void AddWithValues(ActionKind kind, string label, UiItem item, IEnumerable<string> usable, string hint = "")
         {
             var values = usable.Distinct().ToList();
-            if (values.Count > 0 || request.Quoted.Count == 0) Add(kind, label, item, values: values, hint: hint);
+            if (values.Count > 0) Add(kind, label, item, values: values, hint: hint);
         }
 
         // The Save button waits until the file name from the request is in its box.
@@ -53,7 +52,8 @@ public static class OptionBuilder
             var name = item.Name.Length > 0 ? item.Name : "unnamed";
             if (item.Kind is Kinds.Edit or Kinds.Document)
                 // A Save As box needs a full path. Anything else would save somewhere unexpected.
-                AddWithValues(ActionKind.Type, $"Type into \"{name}\"", item, unused.Where(v => !screen.IsDialog || Request.LooksLikePath(v)), Now(item));
+                // A path is where a note goes, not what it says.
+                AddWithValues(ActionKind.Type, $"Type into \"{name}\"", item, unused.Where(v => screen.IsDialog ? Request.LooksLikePath(v) : !screen.IsNote || !Request.LooksLikePath(v)), Now(item));
             else if (item.Kind == Kinds.ComboBox)
                 AddWithValues(ActionKind.Choose, $"Choose from the list \"{name}\"", item, unused, Now(item));
             else if (item.Kind == Kinds.File)

@@ -11,6 +11,7 @@ internal sealed class Host(Action forceQuit) : IDisposable
     private readonly StopWatcher _watcher = new(forceQuit);
 
     public CancellationToken Stop => _watcher.Token;
+    public static IPlaces Places() => Core.Places.OfThisUser(KnownFolders.Downloads());
     public IDesktop OpenDesktop(string browserProfile) => new WindowsDesktop(browserProfile);
 
     /// <summary>Asks in the console. The default is No, and LocalSwim sends no input while it waits.</summary>
