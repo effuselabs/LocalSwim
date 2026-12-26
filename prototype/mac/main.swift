@@ -28,6 +28,6 @@ case "leak-test":
 case "run":
     Launcher(arguments: arguments).run()
 default:
-    say("LocalSwim run --server <llama-server> --model <file.gguf> [--request-file <file>] [--result <file>] [--log <file>] [--browser-profile <folder>] [--unattended]")
+    say("LocalSwim run --server <llama-server> --model <file.gguf> [--request <text> | --request-file <file>] [--result <file>] [--log <file>] [--browser-profile <folder>] [--unattended]")
     exit(2)
 }

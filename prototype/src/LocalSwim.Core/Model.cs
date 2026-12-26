@@ -12,8 +12,14 @@ public static class Kinds
 /// <param name="NoteApp">The app that notes are written in.</param>
 public sealed record Platform(string Computer, string NoteApp)
 {
-    public static readonly Platform Windows = new("a Windows PC", "Notepad");
-    public static readonly Platform Mac = new("a Mac", "TextEdit");
+    /// <summary>Apps that "open ..." can start without the model. Each platform's layer knows how to open them.</summary>
+    public IReadOnlyList<string> Apps { get; init; } = [];
+
+    public static readonly Platform Windows = new("a Windows PC", "Notepad") { Apps = ["Notepad", "Calculator", "File Explorer", "Settings", "Paint"] };
+    public static readonly Platform Mac = new("a Mac", "TextEdit")
+    {
+        Apps = ["TextEdit", "Calculator", "Finder", "System Settings", "Mail", "Calendar", "Notes", "Safari"],
+    };
 }
 
 /// <summary>One control on screen. Id is only meaningful to the desktop that produced it.</summary>

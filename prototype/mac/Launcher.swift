@@ -14,7 +14,8 @@ final class Launcher {
 
     init(arguments: [String]) {
         self.arguments = arguments
-        request = Launcher.value("--request-file", arguments).flatMap { try? String(contentsOfFile: $0, encoding: .utf8) } ?? ""
+        request = Launcher.value("--request", arguments)
+            ?? Launcher.value("--request-file", arguments).flatMap { try? String(contentsOfFile: $0, encoding: .utf8) } ?? ""
         var template = Array("/private/tmp/localswim.XXXXXX".utf8CString)
         folder = String(cString: mkdtemp(&template)) // Only this user can open it. It holds the way in to the model.
     }
@@ -34,7 +35,7 @@ final class Launcher {
         (toHelper, fromHelper) = (opened.write, opens.read)
         // The helper gets its four pipe ends as 3 to 6, the controller its two as 3 and 4. Nothing else can reach them.
         helper = spawn(me, ["serve"], [asks.read, replies.write, opened.read, opens.write])
-        controller = spawn(me, ["sealed", Seal.controller(programs: [program, server], socket: socket), program] + arguments + ["--server-socket", socket],
+        controller = spawn(me, ["sealed", Seal.controller(programs: [program, server].filter { !$0.isEmpty }, socket: socket), program] + arguments + ["--server-socket", socket],
                            [replies.read, asks.write])
         for end in [asks.read, asks.write, replies.read, replies.write, opens.write, opened.read] { close(end) }
 
@@ -106,6 +107,13 @@ final class Launcher {
             options.arguments = ["-NSShowAppCentricOpenPanelInsteadOfUntitledFile", "NO", "-RichText", "0", "-ApplePersistenceIgnoreState", "YES",
                                  "-SmartQuotes", "NO", "-SmartDashes", "NO", "-TextReplacement", "NO", "-CorrectSpellingAutomatically", "NO"]
             return openApp("com.apple.TextEdit", options)
+        case "app":
+            // The same names as Platform.Mac.Apps in LocalSwim.Core.
+            let listed = ["Calculator": "com.apple.calculator", "Finder": "com.apple.finder", "System Settings": "com.apple.systempreferences",
+                          "Mail": "com.apple.mail", "Calendar": "com.apple.iCal", "Notes": "com.apple.Notes", "Safari": "com.apple.Safari"]
+            guard let id = listed[ask.argument], request.localizedCaseInsensitiveContains(ask.argument)
+            else { return Launched(problem: "that app is not on the list, or not in the request") }
+            return openApp(id, options)
         case "folder":
             guard request.contains("\"\(ask.argument)\"") else { return Launched(problem: "that folder is not in the request") }
             var isFolder: ObjCBool = false
@@ -133,7 +141,8 @@ final class Launcher {
             return Launched()
         case "page":
             let addresses = request.split(whereSeparator: { " \"\n\t".contains($0) }).map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ".,)")) }
-            guard ask.argument.hasPrefix("http"), addresses.contains(ask.argument) else { return Launched(problem: "that address is not in the request") }
+            guard ask.argument.hasPrefix("http"), addresses.contains(ask.argument) || addresses.contains(where: { "https://" + $0 == ask.argument })
+                    || isSearchForTypedWords(ask.argument) else { return Launched(problem: "that address is not in the request") }
             // Safari can't be opened with an empty profile, and would bring the person's sign-ins.
             guard let browser = ["com.google.Chrome", "com.microsoft.edgemac"].first(where: { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) != nil })
             else { return Launched(problem: "Chrome or Edge is needed for web pages, and neither was found") }
@@ -143,6 +152,13 @@ final class Launcher {
             return openApp(browser, options)
         default: return Launched(problem: "unknown app")
         }
+    }
+
+    /// A search sends words to a website, so they must be the person's own. The same two addresses as QuickCommand in LocalSwim.Core.
+    private func isSearchForTypedWords(_ address: String) -> Bool {
+        guard ["https://duckduckgo.com/?q=", "https://www.youtube.com/results?search_query="].contains(where: address.hasPrefix),
+              let items = URLComponents(string: address)?.queryItems, items.count == 1, let words = items[0].value, !words.isEmpty else { return false }
+        return request.contains(words)
     }
 
     private func openApp(_ id: String, _ options: NSWorkspace.OpenConfiguration) -> Launched {

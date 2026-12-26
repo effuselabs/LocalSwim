@@ -17,13 +17,14 @@ for (var i = 1; i < args.Length; i++)
 }
 
 if (Host.RunExtra(args.FirstOrDefault(), values, json) is { } code) return code;
-return args.FirstOrDefault() == "run" && values.ContainsKey("server") && values.ContainsKey("model") ? await RunAsync() : Usage();
+return args.FirstOrDefault() == "run" ? await RunAsync() : Usage();
 
 int Usage()
 {
     Console.Error.WriteLine("""
-        localswim run --server <llama-server.exe> --model <file.gguf> [--request-file <file>] [--result <file>] [--log <file>] [--browser-profile <folder>] [--unattended]
+        localswim run --server <llama-server.exe> --model <file.gguf> [--request <text> | --request-file <file>] [--result <file>] [--log <file>] [--browser-profile <folder>] [--unattended]
         localswim survey [--out <file>]
+        Simple requests, such as --request "open Calculator", need no server or model.
         """);
     return 2;
 }
@@ -32,7 +33,8 @@ async Task<int> RunAsync()
 {
     var unattended = values.ContainsKey("unattended");
     string request;
-    if (values.TryGetValue("request-file", out var requestFile)) request = File.ReadAllText(requestFile).Trim();
+    if (values.TryGetValue("request", out var typed)) request = typed.Trim();
+    else if (values.TryGetValue("request-file", out var requestFile)) request = File.ReadAllText(requestFile).Trim();
     else
     {
         Console.Write("What should LocalSwim do? ");
@@ -59,12 +61,18 @@ async Task<int> RunAsync()
         // First, so a missing permission is reported before the model takes time to load.
         var desktop = host.OpenDesktop(profile);
         using var closing = desktop as IDisposable;
-        server = await ModelServer.StartAsync(values["server"], values["model"], values.GetValueOrDefault("log"),
-            values.GetValueOrDefault("server-socket"), values.GetValueOrDefault("gpu-layers", "99"), host.Stop);
-        loadSeconds = clock.Elapsed.TotalSeconds;
-        using var picker = new LocalModelPicker(server.Address, server.Key, computer: desktop.Platform.Computer, socket: server.Socket);
-        result = await new StepLoop(desktop, picker, new ConsoleApprover(unattended, host), Console.WriteLine)
-            .RunAsync(request, host.Stop);
+        if (QuickCommand.Parse(request, desktop.Platform) is { } quick) result = quick.Run(desktop, Console.WriteLine, host.Stop);
+        else if (!values.ContainsKey("server") || !values.ContainsKey("model"))
+            result = new(Outcome.Failed, "This request needs the model. Add --server and --model.", []);
+        else
+        {
+            server = await ModelServer.StartAsync(values["server"], values["model"], values.GetValueOrDefault("log"),
+                values.GetValueOrDefault("server-socket"), values.GetValueOrDefault("gpu-layers", "99"), host.Stop);
+            loadSeconds = clock.Elapsed.TotalSeconds;
+            using var picker = new LocalModelPicker(server.Address, server.Key, computer: desktop.Platform.Computer, socket: server.Socket);
+            result = await new StepLoop(desktop, picker, new ConsoleApprover(unattended, host), Console.WriteLine)
+                .RunAsync(request, host.Stop);
+        }
     }
     catch (OperationCanceledException) { result = new(Outcome.Stopped, "Stopped by you. Nothing was changed.", []); }
     catch (Exception e) { result = new(Outcome.Failed, $"LocalSwim hit a problem: {e.Message}", []); }

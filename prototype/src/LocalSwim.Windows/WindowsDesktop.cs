@@ -168,6 +168,7 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
             return option.Kind switch
             {
                 ActionKind.OpenApp when option.Argument == Platform.NoteApp => OpenNotepad(stop),
+                ActionKind.OpenApp => OpenListedApp(option.Argument, stop),
                 ActionKind.OpenFolder => OpenFolder(option.Argument, stop),
                 ActionKind.OpenUrl => OpenPage(option.Argument, stop),
                 ActionKind.Type => TypeInto(option.Target!, text, stop),
@@ -199,6 +200,29 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
                 return ActionResult.Unsure("could not start an empty note");
         }
         return ActionResult.Success($"an empty note is open ({Describe(Editor(Root()))})");
+    }
+
+    /// <summary>
+    /// Only starts the app and checks that it is in front. It does not become the window LocalSwim works in.
+    /// Store apps, such as Calculator, show their window through ApplicationFrameHost.
+    /// </summary>
+    private static ActionResult OpenListedApp(string name, CancellationToken stop)
+    {
+        (string File, string[] Processes)? app = name switch
+        {
+            "Calculator" => ("calc.exe", ["applicationframehost", "calculatorapp"]),
+            "Settings" => ("ms-settings:", ["applicationframehost", "systemsettings"]),
+            "File Explorer" => ("explorer.exe", ["explorer"]),
+            "Paint" => ("mspaint.exe", ["mspaint"]),
+            _ => null,
+        };
+        if (app is not { } found) return ActionResult.NothingChanged("LocalSwim can't open that app yet");
+        var before = Native.GetForegroundWindow();
+        try { using var process = Process.Start(new ProcessStartInfo(found.File) { UseShellExecute = true }); }
+        catch (System.ComponentModel.Win32Exception) { return ActionResult.NothingChanged("the app was not found"); }
+        return Wait(() => Native.GetForegroundWindow() is var front && front != 0 && front != before && found.Processes.Contains(ProcessName(front)), 15, stop)
+            ? ActionResult.Success("the app is open and in front")
+            : ActionResult.Unsure("the app did not come to the front");
     }
 
     private ActionResult OpenFolder(string folder, CancellationToken stop)

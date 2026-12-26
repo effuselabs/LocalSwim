@@ -159,6 +159,7 @@ final class Helper {
         try checkStop()
         switch request.kind {
         case "OpenApp" where request.argument == "TextEdit": return try openNote()
+        case "OpenApp": return try openListed(request.argument)
         case "OpenFolder": return try openFolder(request.argument)
         case "OpenUrl": return try openPage(request.argument, request.profile)
         case "Save": return try openSaveBox()
@@ -179,6 +180,14 @@ final class Helper {
         try open(Launch(what: "note"))
         guard try wait(15, { self.editor() != nil }), let editor = editor() else { return unsure("TextEdit has no text area") }
         return contents(editor).isEmpty ? done("an empty note is open") : unsure("the new note is not empty")
+    }
+
+    /// Only opens the app and checks that it is in front. It does not become the window LocalSwim works in.
+    private func openListed(_ name: String) throws -> Reply {
+        let opened = try ask(Launch(what: "app", argument: name))
+        guard opened.problem.isEmpty else { return unsure(opened.problem) }
+        let opening = AXUIElementCreateApplication(opened.pid)
+        return try wait(15) { opening.isTrue(kAXFrontmostAttribute) } ? done("the app is open and in front") : unsure("the app did not come to the front")
     }
 
     private func openFolder(_ path: String) throws -> Reply {

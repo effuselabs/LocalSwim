@@ -44,6 +44,25 @@ macOS also asks once whether the checker may control Finder. It needs that to cl
 
 **Afterwards,** remove LocalSwim from the Accessibility list and delete the folder.
 
+## Instant commands
+
+Four kinds of request need no model, so they work without the model download. The whole request must match:
+
+| Type | What it does |
+| --- | --- |
+| `open Calculator` | Opens an app from a short list: Notepad, Calculator, File Explorer, Settings and Paint on Windows. TextEdit, Calculator, Finder, System Settings, Mail, Calendar, Notes and Safari on a Mac |
+| `go to example.com` | Opens that address |
+| `search YouTube for jazz` | Opens YouTube's results |
+| `search the web for jazz` | Opens DuckDuckGo's results |
+
+```bash
+LocalSwim.app/Contents/MacOS/LocalSwim run --request "open Calculator"
+```
+
+On Windows, use `app\localswim.exe run --request "open Calculator"`. A search sends the words you typed to that website. "Search for my tax return" could mean files, so it is not treated as a web search.
+
+**Not tried on a real Mac or PC yet.** Only the shared code has been tested.
+
 ## Results
 
 **The prototype passed the plan's test: 9 of 9 runs on the test PC**, on 25 December 2026, Winnipeg time. The gate was 2 of 3 for each task.
