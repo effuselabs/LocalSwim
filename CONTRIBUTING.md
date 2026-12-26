@@ -1,6 +1,6 @@
 # Contributing
 
-LocalSwim is in planning, so ideas and real-world experience help more than code right now.
+LocalSwim is an early prototype, so ideas and real-world experience help as much as code right now.
 
 ## Good things to share
 
@@ -53,4 +53,6 @@ Name the source and its license in the pull request. Check the [licensing rules]
 
 By contributing, you agree that your work is released under the project's [MIT license](LICENSE).
 
-Build and test instructions will be added when there is code to build.
+## Checks
+
+**Build and unit tests** runs on every pull request. Run it yourself first with the .NET 10 SDK: `dotnet test prototype`. Changes to the prototype also get slower trials on real Windows.
