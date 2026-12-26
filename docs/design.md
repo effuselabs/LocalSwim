@@ -39,5 +39,5 @@ The app window and controller talk over a named pipe that only the same Windows 
 ## Not settled
 
 - **Requests without quotes.** The prototype's trials put each value in quotes. People won't. Phase 1 needs a step that finds the values in ordinary wording, and shows them to the user.
-- **Apps that don't expose their controls.** The survey on the test PC decides how soon vision is needed.
+- **Apps that don't expose their controls.** In the [survey on the test PC](../prototype/README.md#app-survey), 8 of 11 apps named nearly all their controls, so vision stays the fallback. Some apps show their controls only after being asked twice, so ask again before giving up on one.
 - **Speed.** Needs the test PC.
