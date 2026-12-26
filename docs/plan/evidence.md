@@ -50,3 +50,15 @@ An [index of clones](https://github.com/manuelpaulo/awesome-skydive-alternatives
 
 - Ollama can run cloud models and downloads its own updates on Windows and macOS. Cloud can be switched off with `OLLAMA_NO_CLOUD=1`. [Ollama FAQ](https://docs.ollama.com/faq)
 - Windows code signing through Azure Artifact Signing is about US$9.99 a month and open to individuals and organizations in Canada. It does not remove the SmartScreen warning at once; reputation builds over releases. SignPath Foundation signs qualifying open source projects free. [Microsoft](https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options)
+
+## Mac
+
+Checked 26 December 2026.
+
+- A sandboxed app can't manage other apps' windows, even with Accessibility permission, according to an Apple engineer. Direct distribution with Developer ID signing is the suggested route. [Apple forums](https://developer.apple.com/forums/thread/854711)
+- The Apple Developer Program costs US$99 a year. Organizations need a legal entity and a D-U-N-S number. [Apple](https://developer.apple.com/support/enrollment/)
+- Avalonia, an app window toolkit for .NET, fully supports macOS 26 and gives best effort on 14 and 15. It lists full accessibility support on Windows and macOS. [Platforms](https://docs.avaloniaui.net/docs/supported-platforms), [accessibility](https://docs.avaloniaui.net/docs/app-development/accessibility)
+- GitHub's standard Apple silicon machines have 3 processor cores and 7 GB of memory, and are free for public projects. [GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+- Another project grants Accessibility permission on those machines from its setup script. Without permission, reads come back empty and simulated input is dropped with no error, so results must be read back. [xa11y](https://xa11y.dev/guides/ci/)
+- Prototype code on main: about 600 lines of shared core, which already builds and passes tests on Linux, and about 730 lines of Windows code that a Mac needs its own version of. This is our own count.
+- Not checked: that the built-in Mac firewall controls incoming connections only, and how best to block an app's outgoing ones. Phase 0 settles this.
