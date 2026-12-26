@@ -128,11 +128,11 @@ The Phase 0 week starts once the collaborator's Mac is available. AI agents writ
 
 ### When does the Mac version ship?
 
-Jeremy decides this. The table above assumes the first option.
+Jeremy chose the first option on 26 December 2026. The table above is based on it.
 
 | Option | Windows v0.1 | Mac v0.1 | Trade-off |
 | --- | --- | --- | --- |
-| **Build both, release each when it passes** (recommended) | 13 to 21 weeks | 15 to 26 weeks | The collaborator has a Mac build from Phase 1. Windows ships about 2 to 3 weeks later than if built alone, but a failed Mac gate after Phase 1 starts doesn't delay it |
+| **Build both, release each when it passes** (chosen) | 13 to 21 weeks | 15 to 26 weeks | The collaborator has a Mac build from Phase 1. Windows ships about 2 to 3 weeks later than if built alone, but a failed Mac gate after Phase 1 starts doesn't delay it |
 | Release both on the same day | 15 to 26 weeks | 15 to 26 weeks | One launch, but Windows waits for the Mac |
 | Finish Windows, then start the Mac | 11 to 18 weeks | 19 to 31 weeks | Windows ships soonest, but the collaborator waits months, and Windows habits get built into the core |
 

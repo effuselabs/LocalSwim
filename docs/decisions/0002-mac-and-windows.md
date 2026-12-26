@@ -6,8 +6,8 @@
 
 **What follows**
 
-- Both platforms are built from Phase 1, on one shared core. Each passes its own tests.
+- Both platforms are built from Phase 1, on one shared core. Each passes its own tests, and each is released when it passes.
 - The same three-task prototype runs on a Mac before Phase 1 starts.
 - Estimates rise. See the [plan](../plan/README.md#effort).
 
-**Still open:** whether both versions are released together, or each when it is ready. The plan recommends the second.
+**Options we passed on:** releasing both on the same day, which makes Windows wait for the Mac, and finishing Windows first, which makes the collaborator wait months.
