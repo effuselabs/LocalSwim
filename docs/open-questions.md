@@ -22,7 +22,7 @@ What we still need to find out or decide. This page is public, so leave out name
 | --- | --- | --- |
 | When does a change need a second person's approval? | The merge rule on `main`. Suggested: as soon as a second person can merge | Jeremy |
 | Which AI tools will contributors use? | Whether [AGENTS.md](../AGENTS.md) reaches all of them, or needs a pointer file for one | Each contributor |
-| Which older Macs do we support, and do Intel Macs count? Proposed in [PR 15](https://github.com/effuselabs/LocalSwim/pull/15): Apple silicon only, 16 GB of memory, macOS 26 or later | Which models we test, and who can use it | Jeremy |
+| Which older Macs do we support, and do Intel Macs count? Proposed in [the plan](plan/README.md): Apple silicon only, 16 GB of memory, macOS 26 or later | Which models we test, and who can use it | Jeremy |
 | Who sets up app signing for Windows and Mac, and pays for it? | Whether people can open the app without security warnings | Jeremy |
 
 ## Needed before a public launch
@@ -41,4 +41,4 @@ What we still need to find out or decide. This page is public, so leave out name
 | Do we build on an existing project? | No, [we build our own](decisions/0001-build-our-own.md) | 26 December 2026 |
 | Which license? | [MIT](../LICENSE) | 26 December 2026 |
 | Windows only, or Mac too? | Both. Only a Windows prototype exists so far | 26 December 2026 |
-| Does Mac ship together with Windows, or after? | We build both together, and release each when it is ready ([PR 15](https://github.com/effuselabs/LocalSwim/pull/15)) | 26 December 2026 |
+| Does Mac ship together with Windows, or after? | We build both together, and release each when it is ready ([decision](decisions/0002-mac-and-windows.md)) | 26 December 2026 |
