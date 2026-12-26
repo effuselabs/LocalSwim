@@ -21,6 +21,8 @@ case "sealed": // sealed <profile> <program> <arguments>
     execv(arguments[2], arguments[2...].map { strdup($0) } + [nil])
     say("LocalSwim could not start its controller: \(String(cString: strerror(errno)))")
     exit(5)
+case "has-permission":
+    exit(AXIsProcessTrusted() && CGPreflightPostEventAccess() ? 0 : 1)
 case "leak-test":
     LeakTest.run(Array(arguments.dropFirst()))
 case "run":

@@ -28,7 +28,7 @@ internal static class LeakTest
         Try("web request", () =>
         {
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-            http.GetByteArrayAsync("https://api.github.com/zen").GetAwaiter().GetResult();
+            http.GetByteArrayAsync("https://github.com/robots.txt").GetAwaiter().GetResult();
         });
         Try("a program it may not start", () => Start("/usr/bin/open", "https://example.com/"));
         Try("the program it may start", () => Start("/usr/bin/curl", "-sfm", "10", "-o", "/dev/null", "https://1.1.1.1/"));

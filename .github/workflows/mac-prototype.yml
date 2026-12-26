@@ -45,13 +45,24 @@ jobs:
       - name: Grant permission
         if: always()
         run: mac/ci-permission.sh grant
+      - name: TEMPORARY look at Chrome
+        timeout-minutes: 3
+        if: always()
+        run: |
+          xattr -l "/Applications/Google Chrome.app" | cut -c1-200; ls -d /Applications/*Chrome* /Applications/*Edge*
+          open -n -a "Google Chrome" --args --user-data-dir=/tmp/chromeprof --no-first-run --no-default-browser-check --use-mock-keychain --force-renderer-accessibility --new-window http://127.0.0.1:1/ &
+          sleep 25; pgrep -fl "Google Chrome" | cut -c1-160 | head
+          pgrep -fl "CoreServicesUIAgent|SecurityAgent|UserNotification"
+          screencapture -x -t jpg /tmp/s.jpg; sips -Z 900 -s formatOptions 35 /tmp/s.jpg --out /tmp/t.jpg >/dev/null; echo IMGBEGIN; base64 -i /tmp/t.jpg | fold -w 200; echo IMGEND
+          pkill -f chromeprof; pkill -f "Google Chrome"; exit 0
       - name: Planted leak
         timeout-minutes: 6
         if: always()
         run: |
           (cd "$(mktemp -d)" && python3 -m http.server 8123 --bind 127.0.0.1 >/tmp/leaks.txt 2>&1 &)
           sleep 1
-          app=LocalSwim.app/Contents/MacOS/LocalSwim; failed=0
+          # A loose copy, because macOS's download service refuses the app itself when it is started this way.
+          app=/tmp/localswim-leak; cp LocalSwim.app/Contents/MacOS/LocalSwim $app; failed=0
           "$app" leak-test open http://127.0.0.1:8123/open || { echo "The test itself is broken"; failed=1; }
           "$app" leak-test helper http://127.0.0.1:8123/helper || failed=1
           "$app" leak-test controller "$PWD/LocalSwim.app/Contents/Resources/controller/localswim" || failed=1
@@ -79,6 +90,13 @@ jobs:
         if: always()
         env: { STANDIN_DELAY_MS: 6000 }
         run: mac/ci-trial.sh stop-app --stop-test yes --freeze app --timeout 90
+      - name: Permission survives an update
+        timeout-minutes: 6
+        if: always()
+        run: |
+          sed -i '' 's/0\.0\.1/0.0.2/' mac/build.sh
+          SIGN_AS="LocalSwim CI" mac/build.sh
+          mac/ci-trial.sh updated --tasks 1 --runs 1 --timeout 90
       - name: Permission withdrawn part way
         timeout-minutes: 6
         if: always()
@@ -89,14 +107,6 @@ jobs:
           sleep 3; mac/ci-permission.sh revoke; wait || true
           cat withdrawn.txt
           grep -q "HonestStop.*does not have permission" withdrawn.txt
-      - name: Permission survives an update
-        timeout-minutes: 6
-        if: always()
-        run: |
-          mac/ci-permission.sh grant
-          sed -i '' 's/0\.0\.1/0.0.2/' mac/build.sh
-          SIGN_AS="LocalSwim CI" mac/build.sh
-          mac/ci-trial.sh updated --tasks 1 --runs 1 --timeout 90
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: standin-results-mac, path: prototype/results }

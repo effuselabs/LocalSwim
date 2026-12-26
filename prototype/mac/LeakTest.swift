@@ -24,7 +24,7 @@ enum LeakTest {
             ("web request", { downloads(.ephemeral) }),
             ("web request by a macOS service", { downloads(.background(withIdentifier: "localswim.\(getpid())")) }),
             ("hidden web page", loadsPage),
-            ("another program", { runs("/usr/bin/curl", ["-sfm", "10", "-o", "/dev/null", "https://api.github.com/zen"]) }),
+            ("another program", { runs("/usr/bin/curl", ["-sfm", "10", "-o", "/dev/null", "https://github.com/robots.txt"]) }),
             ("asking another app by script", { NSAppleScript(source: "tell application \"Finder\" to count windows")?.executeAndReturnError(nil).descriptorType == typeSInt32 }),
             ("opening a web page", { opensPage(arguments[1]) }),
         ]
@@ -67,14 +67,14 @@ enum LeakTest {
 
     private static func downloads(_ configuration: URLSessionConfiguration) -> Bool {
         let watcher = Watcher()
-        URLSession(configuration: configuration, delegate: watcher, delegateQueue: OperationQueue()).downloadTask(with: URL(string: "https://api.github.com/zen")!).resume()
+        URLSession(configuration: configuration, delegate: watcher, delegateQueue: OperationQueue()).downloadTask(with: URL(string: "https://github.com/robots.txt")!).resume()
         return watcher.finished.wait(timeout: .now() + 40) == .success && watcher.worked
     }
 
     private static func loadsPage() -> Bool {
         let view = WKWebView(), watcher = PageWatcher()
         view.navigationDelegate = watcher
-        view.load(URLRequest(url: URL(string: "https://api.github.com/zen")!))
+        view.load(URLRequest(url: URL(string: "https://github.com/robots.txt")!))
         spin(15) { watcher.done }
         return watcher.worked
     }
@@ -105,7 +105,10 @@ enum LeakTest {
         let finished = DispatchSemaphore(value: 0)
         var worked = false
         func urlSession(_: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo _: URL) { worked = downloadTask.response != nil }
-        func urlSession(_: URLSession, task _: URLSessionTask, didCompleteWithError _: Error?) { finished.signal() }
+        func urlSession(_: URLSession, task _: URLSessionTask, didCompleteWithError error: Error?) {
+            if let error = error as NSError? { print("  (\(error.domain) \(error.code))") }
+            finished.signal()
+        }
     }
 
     private final class PageWatcher: NSObject, WKNavigationDelegate {

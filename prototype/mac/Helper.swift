@@ -38,8 +38,9 @@ final class Helper {
     }
 
     private func answer(_ request: Request) -> Reply {
-        // Without permission, reads come back empty and keys vanish without any error, so ask every time.
-        guard AXIsProcessTrusted() else {
+        // Without permission, keys vanish without any error, so ask before every action. A running program keeps being told
+        // that it has permission after losing it, so the launcher asks with a fresh one.
+        if request.op == "hello" || request.op == "act", (try? ask(Launch(what: "permission")))?.problem != "" {
             return Reply(error: "LocalSwim does not have permission to use other apps. Open System Settings, Privacy & Security, Accessibility, and turn on LocalSwim.")
         }
         do {
@@ -375,6 +376,7 @@ final class Helper {
 
     private func press(_ key: CGKeyCode, _ flags: CGEventFlags = []) throws {
         try checkStop()
+        guard isInFront() else { throw Problem("another window took the focus (\(frontApp()))") }
         post(key, flags, nil)
         usleep(60_000)
     }
@@ -391,13 +393,15 @@ final class Helper {
     }
 
     /// Down and up go together, so a stop can't leave a key held. They go to the one app LocalSwim is working in,
-    /// not to whatever is in front, so a window that pops up can't receive them.
+    /// not to whatever is in front, so a window that pops up can't receive them. The save box is the exception. macOS runs
+    /// it as a separate program that ignores such keys, so they go to whatever is in front, checked before every key.
     private func post(_ key: CGKeyCode, _ flags: CGEventFlags, _ text: [UInt16]?) {
+        let toSaveBox = window?.children.contains { $0.role == kAXSheetRole } ?? false
         for down in [true, false] {
             guard let event = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: down) else { return }
             event.flags = flags
             if let text { event.keyboardSetUnicodeString(stringLength: text.count, unicodeString: text) }
-            event.postToPid(pid)
+            if toSaveBox { event.post(tap: .cghidEventTap) } else { event.postToPid(pid) }
         }
     }
 
