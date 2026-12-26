@@ -105,13 +105,13 @@ On 26 December 2026 the prototype ran on GitHub's macOS 26.7 machines, with the 
 | Model | Task 1, note | Task 2, rename | Task 5, form | False "finished" |
 | --- | --- | --- | --- | --- |
 | Stand-in | 3 of 3 | 3 of 3 | 3 of 3 | 0 |
-| 2B | 5 of 5 | 3 of 5 | 5 of 5 | 0 |
+| 2B | 5 of 5 | 5 of 5 | 5 of 5 | 0 |
 | 4B | 5 of 5 | 5 of 5 | 5 of 5 | 0 |
 
-This is the first trial in which all three tasks worked. Three things to know about it:
+This is the latest trial. The one before it, the first in which all three tasks worked, led to these changes and one thing to watch:
 
-- The 2B model's two misses were honest stops: it chose not to rename the file.
-- The checker marked two of its good renames as unsafe, because Finder had saved its own hidden `.DS_Store` settings file in the folder. We count them as passes. The checker now ignores that one file, and still counts any other.
+- The 2B model chose not to rename the file in 2 of 5 runs. Both were honest stops, and nothing was done about them, so expect it to happen again.
+- The checker marked two of its good renames as unsafe, because Finder had saved its own hidden `.DS_Store` settings file in the folder. The checker now ignores that one file, and still counts any other.
 - One stand-in note was saved correctly, but LocalSwim looked before the file was on disk and said it wasn't there. It now waits up to 3 seconds.
 
 The Mac's extra checks, all with the stand-in model:

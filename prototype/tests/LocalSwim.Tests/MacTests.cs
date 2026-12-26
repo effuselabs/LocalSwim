@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO.Pipes;
 using System.Text.Json.Nodes;
 using LocalSwim.Core;
@@ -12,9 +13,11 @@ public sealed class MacTests : IDisposable
     private readonly AnonymousPipeServerStream _requests = new(PipeDirection.In), _replies = new(PipeDirection.Out);
     private readonly MacDesktop _desktop;
 
-    public MacTests() => _desktop = new(
+    public MacTests() => _desktop = Connect(patience: TimeSpan.FromSeconds(1));
+
+    private MacDesktop Connect(TimeSpan patience) => new(
         new AnonymousPipeClientStream(PipeDirection.In, _replies.ClientSafePipeHandle),
-        new AnonymousPipeClientStream(PipeDirection.Out, _requests.ClientSafePipeHandle), "/profile", TimeSpan.FromSeconds(1));
+        new AnonymousPipeClientStream(PipeDirection.Out, _requests.ClientSafePipeHandle), "/profile", patience);
 
     public void Dispose()
     {
@@ -53,8 +56,12 @@ public sealed class MacTests : IDisposable
     [Fact]
     public void A_stop_does_not_wait_for_a_hung_helper()
     {
+        // Far more patience than the test allows, so only the stop can end the wait, even on a slow computer.
+        var desktop = Connect(patience: TimeSpan.FromMinutes(2));
         using var stop = new CancellationTokenSource(100);
-        Assert.ThrowsAny<OperationCanceledException>(() => _desktop.Observe(stop.Token));
+        var clock = Stopwatch.StartNew();
+        Assert.ThrowsAny<OperationCanceledException>(() => desktop.Observe(stop.Token));
+        Assert.InRange(clock.Elapsed, TimeSpan.Zero, TimeSpan.FromSeconds(30));
     }
 
     [Fact]
