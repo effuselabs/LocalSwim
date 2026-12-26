@@ -94,7 +94,7 @@ async Task<bool> StopTestAsync()
         var clock = new Stopwatch();
         var pressing = Task.Run(async () =>
         {
-            for (var i = 0; i < 300 && !Cleanup.NotepadIsOpen(); i++) await Task.Delay(100);
+            for (var i = 0; i < 300 && OperatingSystem.IsWindows() && !Cleanup.NotepadIsOpen(); i++) await Task.Delay(100);
             await Task.Delay(2500);
             clock.Start();
             press();
