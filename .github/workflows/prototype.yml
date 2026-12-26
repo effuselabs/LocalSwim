@@ -57,7 +57,7 @@ jobs:
         timeout-minutes: 5
         run: |
           Get-AppxPackage *Notepad* | Select-Object Name, Version
-          winget install --id 9MSMLRH6LZF3 --source msstore --accept-package-agreements --accept-source-agreements --disable-interactivity
+          Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.WindowsNotepad_8wekyb3d8bbwe
           Get-AppxPackage *Notepad* | Select-Object Name, Version
       - name: Run tasks 1, 2 and 5
         working-directory: prototype

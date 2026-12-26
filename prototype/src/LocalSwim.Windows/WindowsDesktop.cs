@@ -398,18 +398,17 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
     {
         if (Native.GetForegroundWindow() == window) return true;
         if (Native.IsIconic(window)) Native.ShowWindow(window, 9);
+        // An open Start menu or search box holds the focus and ignores the request below. Esc closes it.
+        if (ProcessName(Native.GetForegroundWindow()) is "searchhost" or "startmenuexperiencehost") SafeEscape.Press(stop);
         // Windows only lets the active program change the active window, so share its input queue for a moment.
         var active = Native.GetWindowThreadProcessId(Native.GetForegroundWindow(), out _);
         var mine = Native.GetCurrentThreadId();
         var attached = active != 0 && active != mine && Native.AttachThreadInput(mine, active, true);
         try
         {
-            if (!Native.SetForegroundWindow(window))
-            {
-                // It also has to be the program that last sent input. An empty mouse event counts and does nothing.
-                SafeInput.Nudge();
-                Native.SetForegroundWindow(window);
-            }
+            // It also has to be the program that last sent input. An empty mouse event counts and does nothing.
+            SafeInput.Nudge();
+            Native.SetForegroundWindow(window);
         }
         finally { if (attached) Native.AttachThreadInput(mine, active, false); }
         return Wait(() => Native.GetForegroundWindow() == window, 3, stop);
