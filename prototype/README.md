@@ -42,7 +42,9 @@ What changed between them was the software, not the models:
 - Save is offered only when there is something to save and the file has its name.
 - "Finished" reads the saved file back. In the first trial, the 2B model saved a note with the wrong text and said it was done. Only the separate checker noticed.
 
-**What this does not show.** Three simple tasks, with every value in quotes, one screen, and 5 runs each. The real models ran on Windows Server with the older Notepad. On Windows 11, only the stand-in has run (9 of 9, with the newer Notepad).
+**Stopping.** Esc and moving the mouse each ended the program in about 0.1 s while the model was busy, on both kinds of machine. That is one try each per machine. A frozen target app has not been tried.
+
+**What this does not show.** Three simple tasks, with every value in quotes, one screen, and 5 runs each. The real models ran on Windows Server with the older Notepad. On Windows 11, with the newer Notepad, only the stand-in has run: 35 of 36, over four trials. In the miss, another window took the focus while a file name was being typed. LocalSwim stopped and said so, but we don't know yet which window it was.
 
 ## What is in here
 

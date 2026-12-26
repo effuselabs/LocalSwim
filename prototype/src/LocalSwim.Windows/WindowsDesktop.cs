@@ -257,7 +257,7 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
         if (isNote) SafeInput.Chord(SafeInput.Control, SafeInput.End, stop);
         else SafeInput.Chord(SafeInput.Control, 'A', stop);
         var typed = SafeInput.Type(text, window, stop);
-        if (!typed) return ActionResult.Unsure("another window took the focus while typing");
+        if (!typed) return ActionResult.Unsure($"another window took the focus while typing ({FrontWindow()})");
         if (Wait(() => ValueOf(element) == expected, 2, stop)) return ActionResult.Success("typed and read back");
 
         // Autocorrect or dropped keys. Setting the whole value is safe to do after a partial attempt.
@@ -276,7 +276,7 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
         var window = TopWindow();
         if (FocusOn(element, window, stop) is { } problem) return ActionResult.NothingChanged(problem);
         // A closed list jumps to the entry that matches what is typed.
-        if (!SafeInput.Type(text, window, stop)) return ActionResult.Unsure("another window took the focus");
+        if (!SafeInput.Type(text, window, stop)) return ActionResult.Unsure($"another window took the focus ({FrontWindow()})");
         return Wait(() => ValueOf(element) == text, 3, stop)
             ? ActionResult.Success("chosen and read back")
             : ActionResult.Unsure($"the list shows \"{ValueOf(element)}\"");
@@ -310,7 +310,7 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
         }
 
         SafeInput.Chord(SafeInput.Control, 'A', stop);
-        if (!SafeInput.Type(typedName, _window, stop)) return ActionResult.Unsure("another window took the focus while typing");
+        if (!SafeInput.Type(typedName, _window, stop)) return ActionResult.Unsure($"another window took the focus while typing ({FrontWindow()})");
         if (!Wait(() => ValueOf(box!) == typedName, 2, stop))
         {
             SafeEscape.Press(stop);
@@ -414,14 +414,17 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
         return Wait(() => Native.GetForegroundWindow() == window, 3, stop);
     }
 
+    private static string FrontWindow()
+    {
+        var front = Native.GetForegroundWindow();
+        return $"{ProcessName(front)}, {Native.ClassName(front)}";
+    }
+
     /// <summary>Returns null when the field is ready for typing, or what went wrong.</summary>
     private string? FocusOn(AutomationElement element, nint window, CancellationToken stop)
     {
         if (!Focus(window, stop))
-        {
-            var front = Native.GetForegroundWindow();
-            return $"another window is in front ({ProcessName(front)}, {Native.ClassName(front)})";
-        }
+            return $"another window is in front ({FrontWindow()})";
         element.Focus();
         if (Wait(() => HasFocus(element), 2, stop)) return null;
 
