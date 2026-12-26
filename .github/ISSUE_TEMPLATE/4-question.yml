@@ -1,0 +1,15 @@
+name: Question
+description: Ask how something works, or whether it is planned
+labels: ["question", "needs triage"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: The README, plan and licensing pages may already answer it.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything that helps us answer

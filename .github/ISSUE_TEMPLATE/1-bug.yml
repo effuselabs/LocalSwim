@@ -1,0 +1,89 @@
+name: Bug
+description: LocalSwim did the wrong thing, stopped, or crashed
+type: Bug
+labels: ["needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Please remove names, messages, file contents and anything else private from text and screenshots.
+        If data left your computer, or LocalSwim was tricked or skipped an approval, [report it privately](https://github.com/effuselabs/LocalSwim/security/advisories/new) instead.
+  - type: textarea
+    id: request
+    attributes:
+      label: What did you ask it to do?
+      description: Your words, as close as you remember, and whether you typed or spoke.
+      placeholder: 'Typed: "Rename report.docx to report-final.docx"'
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: What it did, what it said, and where it stopped.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened?
+    validations:
+      required: true
+  - type: dropdown
+    id: impact
+    attributes:
+      label: How bad was it?
+      options:
+        - It changed, sent or deleted something it should not have
+        - It said it was done, but it was not
+        - It would not stop when told to
+        - It crashed or froze
+        - It could not finish the task
+        - Something looked or read wrong
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does it happen?
+      options:
+        - Every time
+        - Sometimes
+        - Once so far
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: Which app or website was it working in?
+      placeholder: Notepad, File Explorer, Edge
+  - type: input
+    id: version
+    attributes:
+      label: LocalSwim version
+      description: The version number, or the download or commit you used.
+    validations:
+      required: true
+  - type: input
+    id: computer
+    attributes:
+      label: Your computer
+      description: Windows version, graphics card and memory.
+      placeholder: Windows 11 Home, RTX 4060 8 GB, 16 GB RAM
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Optional. Read it before you paste it, and remove anything private.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I removed private information
+          required: true
+        - label: I looked for an existing issue about this
+          required: true

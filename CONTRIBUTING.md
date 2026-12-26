@@ -4,13 +4,28 @@ LocalSwim is in planning, so ideas and real-world experience help more than code
 
 ## Good things to share
 
-Open an [issue](https://github.com/effuselabs/LocalSwim/issues) if you want to tell us about:
+Open an [issue](https://github.com/effuselabs/LocalSwim/issues/new/choose) and pick the form that fits:
 
-- A task you would hand to an agent like this
-- A similar tool you tried, and where it failed
-- Your setup (operating system, graphics card, memory), if you would like to test later
+| Form | Use it for |
+| --- | --- |
+| Bug | LocalSwim did the wrong thing, stopped or crashed |
+| Idea | A task you would hand to it, or an improvement. Tell us about similar tools you tried and where they failed |
+| Task | A piece of project work with a clear finish line |
+| Question | How something works, or whether it is planned |
 
-Leave out passwords, private screenshots and anything else you would not post in public.
+Leave out private information and personal screenshots. Report security problems [privately](SECURITY.md).
+
+## What happens to an issue
+
+1. **New.** It starts with the `needs triage` label.
+2. **Sorted.** A maintainer checks it is clear and not a duplicate. If something is missing, it gets `needs info` and a question.
+3. **Accepted.** It gets `ready` and a milestone for the [plan phase](docs/plan/README.md#phases-and-gates) it belongs to. `ready` means the finish line is clear enough for a person or an AI agent to start.
+4. **Being worked on.** Someone is assigned, and a pull request links to it with `Closes #123`.
+5. **Closed.** Merging the pull request closes it. Anything we won't do is closed with a reason.
+
+Bugs that changed, sent or deleted something without approval, claimed false success, or ignored Stop get `safety` and go first.
+
+If we ask for details and hear nothing for 30 days, we may close the issue. You can always reply to have it reopened.
 
 ## Proposing a change
 
