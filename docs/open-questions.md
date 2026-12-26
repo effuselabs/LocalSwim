@@ -9,7 +9,6 @@ What we still need to find out or decide. This page is public, so leave out name
 | Question | What it affects | Who can answer |
 | --- | --- | --- |
 | Which Mac will we test on? Chip (such as M2 or M4), memory and macOS version | Which AI model it can run, and the Mac speed targets | The Mac contributor |
-| Does Mac ship together with Windows in v0.1, or right after? | Schedule, effort and what each phase must prove | Jeremy, once the planning recommendation is ready |
 | Are the [12 test tasks](plan/README.md#the-12-test-tasks) the right ones, on Windows and on Mac? | What "it works" means | Jeremy and the Mac contributor |
 | Which similar tools failed, and how? | Failures worth adding to our tests | Anyone who has tried them |
 
@@ -19,7 +18,7 @@ What we still need to find out or decide. This page is public, so leave out name
 | --- | --- | --- |
 | When does a change need a second person's approval? | The merge rule on `main`. Suggested: as soon as a second person can merge | Jeremy |
 | Which AI tools will contributors use? | Whether [AGENTS.md](../AGENTS.md) reaches all of them, or needs a pointer file for one | Each contributor |
-| Which older Macs do we support, and do Intel Macs count? | Which models we test, and who can use it | Jeremy, with advice from planning |
+| Which older Macs do we support, and do Intel Macs count? Proposed in [PR 15](https://github.com/effuselabs/LocalSwim/pull/15): Apple silicon only, 16 GB of memory, macOS 26 or later | Which models we test, and who can use it | Jeremy |
 | Who sets up app signing for Windows and Mac, and pays for it? | Whether people can open the app without security warnings | Jeremy |
 
 ## Needed before a public launch
@@ -38,3 +37,4 @@ What we still need to find out or decide. This page is public, so leave out name
 | Do we build on an existing project? | No, [we build our own](decisions/0001-build-our-own.md) | 26 December 2026 |
 | Which license? | [MIT](../LICENSE) | 26 December 2026 |
 | Windows only, or Mac too? | Both. Only a Windows prototype exists so far | 26 December 2026 |
+| Does Mac ship together with Windows, or after? | We build both together, and release each when it is ready ([PR 15](https://github.com/effuselabs/LocalSwim/pull/15)) | 26 December 2026 |

@@ -25,7 +25,7 @@ These are goals, not finished features.
 
 ## Not decided yet
 
-- When the Mac version arrives, and what hardware each system needs
+- What hardware each system needs
 - Which AI models it will use
 
 ## How it is being built
