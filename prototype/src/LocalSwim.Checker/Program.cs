@@ -84,13 +84,13 @@ return passed ? 0 : 1;
 // The same seed gives the same jobs on every machine.
 static int MixSeed(int seed, int task, int run) => unchecked((seed * 397 ^ task) * 397 ^ run);
 
-// Presses stop while the model is busy, once with the mouse and once with Esc. Needs a stand-in with a delay.
+// Presses stop while the model is busy, once in each way. Needs a stand-in with a delay.
 async Task<bool> StopTestAsync()
 {
     var allStopped = true;
-    foreach (var (name, press) in new (string, Action)[] { ("mouse", system!.MoveMouse), ("esc", system.TapEscape) })
+    foreach (var (name, press) in system!.Stops)
     {
-        var folder = Path.Combine(output, $"stop-{name}");
+        var folder = Path.Combine(output, $"stop-{name.Replace(' ', '-')}");
         var work = Path.Combine(folder, "files");
         Directory.CreateDirectory(work);
         var clock = new Stopwatch();

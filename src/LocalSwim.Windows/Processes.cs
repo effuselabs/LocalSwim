@@ -31,9 +31,9 @@ public static class Processes
         if (_job == 0)
         {
             const int extendedLimits = 9;
-            const uint killOnClose = 0x2000;
+            const uint killOnClose = 0x2000, notWhatItStarts = 0x1000; // The apps LocalSwim opens must stay open.
             _job = CreateJobObjectW(0, null);
-            var limits = new ExtendedLimits { Basic = new() { Flags = killOnClose } };
+            var limits = new ExtendedLimits { Basic = new() { Flags = killOnClose | notWhatItStarts } };
             if (_job == 0 || !SetInformationJobObject(_job, extendedLimits, ref limits, Marshal.SizeOf<ExtendedLimits>()))
                 throw new InvalidOperationException("Windows could not tie LocalSwim's programs together.");
         }

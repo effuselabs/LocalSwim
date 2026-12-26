@@ -18,8 +18,8 @@ internal interface ISystemChecks
     void CloseNew(string work, string profile);
 
     bool NoteIsOpen();
-    void MoveMouse();
-    void TapEscape();
+    /// <summary>The ways a person can stop LocalSwim, with a name for each.</summary>
+    IReadOnlyList<(string Name, Action Press)> Stops { get; }
 
     /// <summary>Stands in for a crash or hang. The part is "app" for the app LocalSwim is using, or one of its own programs.</summary>
     void Freeze(string part);

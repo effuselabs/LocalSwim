@@ -55,7 +55,9 @@ internal sealed class MacChecks : ISystemChecks
         Thread.Sleep(1500);
     }
 
-    public void MoveMouse()
+    public IReadOnlyList<(string, Action)> Stops => [("mouse", MoveMouse), ("esc", TapEscape)];
+
+    private static void MoveMouse()
     {
         var now = CGEventCreate(0);
         var at = CGEventGetLocation(now);
@@ -66,7 +68,7 @@ internal sealed class MacChecks : ISystemChecks
     public void Freeze(string part) => Run("/usr/bin/pkill", "-STOP", "-n", "-f",
         part == "helper" ? "LocalSwim.app/Contents/MacOS/LocalSwim serve" : "TextEdit.app/Contents/MacOS/TextEdit");
 
-    public void TapEscape()
+    private static void TapEscape()
     {
         foreach (var down in new[] { true, false })
         {

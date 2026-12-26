@@ -19,6 +19,7 @@ var info = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "localswi
 foreach (var name in new[] { "server", "model", "log", "browser-profile", "gpu-layers" })
     if (values.TryGetValue(name, out var value)) { info.ArgumentList.Add("--" + name); info.ArgumentList.Add(value); }
 using var controller = Process.Start(info)!;
+Processes.EndWithUs(controller);
 
 var client = new ControllerClient(new Link(controller.StandardOutput, controller.StandardInput),
     () => Processes.End(controller, 1), TimeSpan.FromSeconds(1),
