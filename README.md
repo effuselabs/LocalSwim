@@ -27,9 +27,10 @@ These are goals, not finished features.
 
 - Which operating systems come first, and what hardware is needed
 - Which AI models it will use
-- Whether it builds on an existing open source project or starts fresh
 
 ## How it is being built
+
+LocalSwim is being built from scratch, not on top of an existing project.
 
 LocalSwim is an [Effuse Labs](https://github.com/effuselabs) project. Jeremy Shields sets the direction, and AI agents do much of the planning, writing and code. Changes go through pull requests, so the history is open for anyone to read.
 
