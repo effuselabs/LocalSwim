@@ -8,10 +8,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: prototype-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   unit:
     name: Unit tests
@@ -46,6 +42,23 @@ jobs:
             dotnet publish "src/LocalSwim.$($p.Key)" -c Release -r ${{ matrix.rid }} --self-contained -o $p.Value
             if ($LASTEXITCODE) { exit 1 }
           }
+      # A new Windows 11 machine shows a full-screen "finish setting up your PC" window. LocalSwim rightly
+      # refuses to type while it is in front, so put the machine in the state a set-up PC would be in.
+      - name: Close Windows setup screen
+        shell: pwsh
+        run: |
+          Get-Process WWAHost -ErrorAction SilentlyContinue | Tee-Object -Variable found | Stop-Process -Force
+          "Closed $(@($found).Count)"
+      # These machines have the old Notepad. Windows 11 PCs have the newer one with tabs, so try to add it.
+      - name: Install the newer Notepad
+        if: matrix.os == 'windows-11-arm'
+        continue-on-error: true
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          Get-AppxPackage *Notepad* | Select-Object Name, Version
+          winget install --id 9MSMLRH6LZF3 --source msstore --accept-package-agreements --accept-source-agreements --disable-interactivity
+          Get-AppxPackage *Notepad* | Select-Object Name, Version
       - name: Run tasks 1, 2 and 5
         working-directory: prototype
         run: checker/localswim-checker.exe --agent app/localswim.exe --server standin/standin-model.exe --model standin --out results --runs 3 --seed 12 --timeout 180
