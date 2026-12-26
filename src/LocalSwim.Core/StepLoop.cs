@@ -49,7 +49,9 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                 var noValueFits = false;
                 if (option?.Values is not null)
                 {
-                    text = await picker.PickValueAsync(request.Text, option, history, stop) ?? "";
+                    // A new note with one text to write leaves nothing to ask, and small models sometimes answer "none".
+                    text = screen.IsNote && option.Values.Count == 1 ? option.Values[0]
+                        : await picker.PickValueAsync(request.Text, option, history, stop) ?? "";
                     noValueFits = text.Length == 0;
                     stop.ThrowIfCancellationRequested();
                 }

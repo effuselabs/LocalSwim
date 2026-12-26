@@ -52,7 +52,8 @@ public static class OptionBuilder
             var name = item.Name.Length > 0 ? item.Name : "unnamed";
             if (item.Kind is Kinds.Edit or Kinds.Document)
                 // A Save As box needs a full path. Anything else would save somewhere unexpected.
-                AddWithValues(ActionKind.Type, $"Type into \"{name}\"", item, unused.Where(v => !screen.IsDialog || Request.LooksLikePath(v)), Now(item));
+                // A path is where a note goes, not what it says.
+                AddWithValues(ActionKind.Type, $"Type into \"{name}\"", item, unused.Where(v => screen.IsDialog ? Request.LooksLikePath(v) : !screen.IsNote || !Request.LooksLikePath(v)), Now(item));
             else if (item.Kind == Kinds.ComboBox)
                 AddWithValues(ActionKind.Choose, $"Choose from the list \"{name}\"", item, unused, Now(item));
             else if (item.Kind == Kinds.File)

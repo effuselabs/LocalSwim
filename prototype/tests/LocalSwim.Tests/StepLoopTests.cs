@@ -119,6 +119,14 @@ public class StepLoopTests
     }
 
     [Fact]
+    public async Task The_only_text_goes_in_the_note_without_asking()
+    {
+        // The picker's answer is a value that is not on the list, which used to mean "no value fits".
+        await Run(NoteRequest, new ScriptedPicker(Label("Open Notepad"), Label("Type into", "none"), Label("Ask")));
+        Assert.Equal("Type Text editor Buy milk.", _desktop.Actions[1]);
+    }
+
+    [Fact]
     public async Task Save_is_not_offered_before_the_file_has_its_name()
     {
         var result = await Run(NoteRequest, new ScriptedPicker(Label("Open Notepad"), Label("Type into", "Buy milk."), Label("Save"),
