@@ -97,12 +97,24 @@ public class StepLoopTests
         Assert.Equal("Ada", _desktop.Form["Full name"]);
     }
 
-    // The next three came from the first trial with a real model, where the 2B model did each of these.
+    // The next four came from the first trial with a real model, where the 2B model did each of these.
 
     [Fact]
     public async Task An_empty_note_can_not_be_saved()
     {
         await Assert.ThrowsAsync<InvalidOperationException>(() => Run(NoteRequest, new ScriptedPicker(Label("Open Notepad"), Label("Save"))));
+    }
+
+    [Fact]
+    public async Task Save_is_not_offered_before_the_file_has_its_name()
+    {
+        var result = await Run(NoteRequest, new ScriptedPicker(Label("Open Notepad"), Label("Type into", "Buy milk."), Label("Save"),
+            options =>
+            {
+                Assert.DoesNotContain(options, o => o.Target?.Name == "Save");
+                return Label("Ask")(options);
+            }));
+        Assert.Equal(Outcome.NeedsUser, result.Outcome);
     }
 
     [Fact]

@@ -42,9 +42,13 @@ public static class OptionBuilder
             if (values.Count > 0 || request.Quoted.Count == 0) Add(kind, label, item, values: values, hint: hint);
         }
 
+        // The Save button waits until the file name from the request is in its box.
+        var nameIsWaiting = screen.IsDialog && unused.Any(Request.LooksLikePath) && screen.Items.Any(i => i.Kind == "Edit");
+
         foreach (var item in screen.Items)
         {
             if (item.IsPassword) continue; // Never offered, so it can't be picked.
+            if (nameIsWaiting && item is { Kind: "Button", Name: "Save" }) continue;
 
             var name = item.Name.Length > 0 ? item.Name : "unnamed";
             if (item.Kind is "Edit" or "Document")

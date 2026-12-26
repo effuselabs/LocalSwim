@@ -103,7 +103,7 @@ jobs:
       - name: Run the Phase 0 trial
         shell: pwsh
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: prototype/phase0.ps1 -Model ${{ matrix.model }} -Backend cpu -Seed ${{ github.run_number }} -Results results
+        run: prototype/phase0.ps1 -Model ${{ matrix.model }} -Backend cpu -Runs 5 -Seed ${{ github.run_number }} -Results results
       - name: Show what LocalSwim did
         if: always()
         shell: pwsh
