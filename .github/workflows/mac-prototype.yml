@@ -3,7 +3,7 @@ name: Mac prototype
 
 on:
   push:
-    paths: ["prototype/**", ".github/workflows/mac-prototype.yml"]
+    paths: ["prototype/**", "src/LocalSwim.Core/**", "Directory.Build.props", ".github/workflows/mac-prototype.yml"]
   workflow_dispatch:
 
 permissions:

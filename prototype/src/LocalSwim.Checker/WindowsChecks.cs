@@ -20,19 +20,42 @@ internal sealed class WindowsChecks : ISystemChecks
     [StructLayout(LayoutKind.Sequential)] private struct Point { public int X, Y; }
     [DllImport("user32.dll")] private static extern bool GetCursorPos(out Point point);
     [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] private static extern void mouse_event(uint flags, int x, int y, uint data, nint extra);
     [DllImport("user32.dll")] private static extern void keybd_event(byte key, byte scan, uint flags, nint extra);
 
-    public void MoveMouse()
+    public IReadOnlyList<(string, Action)> Stops => [("mouse", MoveMouse), ("placing the pointer", PlacePointer), ("esc", TapEscape)];
+
+    /// <summary>What a real mouse sends: small movements, not a position.</summary>
+    private static void MoveMouse()
+    {
+        GetCursorPos(out var at);
+        for (var i = 0; i < 10; i++)
+        {
+            mouse_event(1, at.X > 300 ? -20 : 20, 0, 0, 0);
+            Thread.Sleep(5);
+        }
+    }
+
+    /// <summary>What some assistive tools do. Windows doesn't report it as mouse input.</summary>
+    private static void PlacePointer()
     {
         GetCursorPos(out var at);
         SetCursorPos(at.X > 300 ? at.X - 200 : at.X + 200, at.Y);
     }
 
-    public void TapEscape()
+    private static void TapEscape()
     {
         keybd_event(0x1B, 0, 0, 0);
         Thread.Sleep(80);
         keybd_event(0x1B, 0, 2, 0);
+    }
+
+    [DllImport("ntdll.dll")] private static extern int NtSuspendProcess(nint process);
+
+    public void Freeze(string part)
+    {
+        foreach (var process in Process.GetProcessesByName(part == "app" ? "notepad" : "localswim-" + part))
+            Console.WriteLine($"  Froze {process.ProcessName}: {(NtSuspendProcess(process.Handle) == 0 ? "yes" : "NO")}");
     }
 
     public string NoteApp => "Notepad";

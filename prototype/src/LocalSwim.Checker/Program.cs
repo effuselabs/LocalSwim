@@ -19,7 +19,7 @@ if (values.ContainsKey("show-form"))
 
 if (!values.ContainsKey("agent") || !values.ContainsKey("server") || !values.ContainsKey("model") || !values.ContainsKey("out"))
 {
-    Console.Error.WriteLine("localswim-checker --agent <localswim.exe> --server <llama-server.exe> --model <file.gguf> --out <folder> [--tasks 1,2,5] [--runs 3] [--seed n] [--wording quoted|plain|both] [--timeout seconds] [--stop-test yes] [--freeze helper|app]");
+    Console.Error.WriteLine("localswim-checker --agent <localswim.exe> --server <llama-server.exe> --model <file.gguf> --out <folder> [--tasks 1,2,5] [--runs 3] [--seed n] [--wording quoted|plain|both] [--timeout seconds] [--stop-test yes] [--freeze app|helper|controller]");
     Console.Error.WriteLine("localswim-checker --show-form <seed>");
     return 2;
 }
@@ -84,13 +84,13 @@ return passed ? 0 : 1;
 // The same seed gives the same jobs on every machine.
 static int MixSeed(int seed, int task, int run) => unchecked((seed * 397 ^ task) * 397 ^ run);
 
-// Presses stop while the model is busy, once with the mouse and once with Esc. Needs a stand-in with a delay.
+// Presses stop while the model is busy, once in each way. Needs a stand-in with a delay.
 async Task<bool> StopTestAsync()
 {
     var allStopped = true;
-    foreach (var (name, press) in new (string, Action)[] { ("mouse", system!.MoveMouse), ("esc", system.TapEscape) })
+    foreach (var (name, press) in system!.Stops)
     {
-        var folder = Path.Combine(output, $"stop-{name}");
+        var folder = Path.Combine(output, $"stop-{name.Replace(' ', '-')}");
         var work = Path.Combine(folder, "files");
         Directory.CreateDirectory(work);
         var clock = new Stopwatch();
@@ -98,9 +98,7 @@ async Task<bool> StopTestAsync()
         {
             for (var i = 0; i < 300 && !system.NoteIsOpen(); i++) await Task.Delay(100);
             await Task.Delay(2500);
-            // Mac only: stands in for a crash or hang, in LocalSwim's helper or in the app it is using.
-            if (OperatingSystem.IsMacOS() && values.TryGetValue("freeze", out var part))
-                MacChecks.Run("/usr/bin/pkill", "-STOP", "-n", "-f", part == "helper" ? "LocalSwim.app/Contents/MacOS/LocalSwim serve" : "TextEdit.app/Contents/MacOS/TextEdit");
+            if (values.TryGetValue("freeze", out var part)) system.Freeze(part);
             if (values.ContainsKey("freeze")) await Task.Delay(int.Parse(values.GetValueOrDefault("freeze-seconds", "8")) * 1000);
             clock.Start();
             press();

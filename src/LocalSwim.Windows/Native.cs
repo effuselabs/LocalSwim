@@ -47,7 +47,7 @@ internal static partial class Native
     [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint from, uint to, bool attach);
     [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
     [DllImport("user32.dll")] public static extern bool GetCursorPos(out Point point);
-    [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] public static extern int GetSystemMetrics(int index);
     [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int key);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
