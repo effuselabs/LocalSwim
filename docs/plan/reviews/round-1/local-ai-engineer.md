@@ -22,7 +22,7 @@ A numbered list prevents unreadable replies, not mistakes. Even Deixis 4B hits i
 
 **5. Major: AMD support is assumed.**
 None of our evidence is from an AMD card.
-*Change:* confirm Jeremy's graphics card and memory first. Test llama.cpp's Vulkan version on one AMD and one NVIDIA card before Phase 1 ends. Until AMD passes, label it "experimental". Don't promise Holo4-35B at 24 GB: its 21.3 GB file leaves under 3 GB for everything else.
+*Change:* confirm the test PC's graphics card and memory first. Test llama.cpp's Vulkan version on one AMD and one NVIDIA card before Phase 1 ends. Until AMD passes, label it "experimental". Don't promise Holo4-35B at 24 GB: its 21.3 GB file leaves under 3 GB for everything else.
 
 ## Must not be cut
 

@@ -23,7 +23,7 @@ Probabilities are my calculations, assuming independent runs. New marks are my j
 
 ## Cut
 
-Tiers B and C from v0.1. Test only the tier Jeremy's PC fits.
+Tiers B and C from v0.1. Test only the tier the test PC fits.
 
 ## Vote
 

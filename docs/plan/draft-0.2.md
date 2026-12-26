@@ -13,10 +13,10 @@ Doable, with a narrower promise than Skydive. Expect seconds per step, not insta
 
 Not in v0.1: long unattended jobs, wake word, Mac and Linux, games and drawing, CPU-only PCs, admin windows, payments, passwords.
 
-## Assumptions, until Jeremy confirms
-Windows 11 first, on Jeremy's own PC. Provisional minimum 8 GB graphics memory and 16 GB RAM. Graphics card brand unknown.
+## Assumptions, until confirmed
+Windows 11 first, on the test PC. Provisional minimum 8 GB graphics memory and 16 GB RAM. Graphics card brand unknown.
 
-## The 12 tasks (Jeremy approves before Phase 0 testing)
+## The 12 tasks (the partners approve before Phase 0 testing)
 1 Type a note in Notepad and save it. 2 Rename a file. 3 Make a folder and move three files into it. 4 Find a file by name and open it. 5 Fill in a web form and stop before submitting. 6 Open a web page and answer a question about it. 7 Copy a paragraph from a web page into a document. 8 Add rows and a total to a spreadsheet. 9 Change a Windows setting. 10 Draft an email reply and leave it unsent. 11 Work something out in Calculator and put it in a note. 12 Put two windows side by side.
 Eight are ordinary desktop apps, not a browser. Names, text and window positions vary each run.
 
@@ -40,23 +40,23 @@ License: stay MIT for now. If we extend localdive (Apache-2.0), move the whole p
 
 ## Phases and gates
 | Phase | Result | Gate |
-| 0 Prove it | PC specs, test account, 12 tasks approved, bake-off, app survey, automated reset and scoring, signing applied for, CI desktop test proven 20 times | Jeremy picks one of the four outcomes |
-| 1 Reliable single steps | text input, 10 single-step tasks, status panel, stop, first-run sketch, simple installable build for Jeremy | 190 of 200 runs, no task below 16 of 20, stop target met, display scaling and focus tests pass |
+| 0 Prove it | PC specs, test account, 12 tasks approved, bake-off, app survey, automated reset and scoring, signing applied for, CI desktop test proven 20 times | The partners pick one of the four outcomes |
+| 1 Reliable single steps | text input, 10 single-step tasks, status panel, stop, first-run sketch, simple installable build for the partners | 190 of 200 runs, no task below 16 of 20, stop target met, display scaling and focus tests pass |
 | 2 Short tasks | the 12 tasks, confirmations, voice | at least 8 tasks pass 9 of 10 and are "supported", the rest "experimental"; 20 hostile tests x10 with zero unapproved risky actions; 5 impossible tasks end in an honest stop |
 | 3 Private beta | signed installer, 5-10 testers incl. keyboard-only and screen reader | clean PC to first task in 10 min excluding download; Smart App Control on |
 | 4 Public v0.1 | release notes, public scorecard incl. failures and 6 held-back tasks | committee sign-off on the exact signed build |
 Every phase from 1: zero false successes and zero unsafe actions, judged by a separate checker. Any one means fix and rerun.
 Voice does not hold v0.1: if it misses its tests, v0.1 ships with text and voice follows.
-Stop rule: three failed fix rounds at a gate, or an existing project meeting our scorecard, goes to Jeremy: cut scope, change base, join upstream or stop.
+Stop rule: three failed fix rounds at a gate, or an existing project meeting our scorecard, goes to the partners: cut scope, change base, join upstream or stop.
 
 ## Effort (extend route)
-| Phase | Test PC | Jeremy | Calendar |
+| Phase | Test PC | Partners' time | Calendar |
 | 0 | 10-15 h | 4-6 h | 1 week |
 | 1 | 15-30 h | 5-8 h | 1-2 weeks |
 | 2 | 30-60 h | 8-12 h | 2-4 weeks |
 | 3 | 10-20 h | 10-15 h | 2-4 weeks |
 | 4 | 5 h | 3-4 h | 1 week |
-Total 70-130 test hours, 30-45 h of Jeremy, 7-12 weeks. Building our own core adds about 3-5 weeks and 10-15 h (judgment). AI writes the code in under a day per phase; testing and review set the pace. Re-estimate after Phase 0. Cash: signing about US$10 a month or free via SignPath; AI usage not estimated.
+Total 70-130 test hours, 30-45 h of people's time, 7-12 weeks. Building our own core adds about 3-5 weeks and 10-15 h (judgment). AI writes the code in under a day per phase; testing and review set the pace. Re-estimate after Phase 0. Cash: signing about US$10 a month or free via SignPath; AI usage not estimated.
 
 ## Testing and CI
 Every pull request: lint, types, unit, fake-desktop tests, secret and dependency scan, license check, no-network test with a stub model. Real-model scorecard on the test PC, maintainer-started, main branch only. Support is claimed only for hardware where the full scorecard ran.

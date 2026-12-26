@@ -1,6 +1,6 @@
 # LocalSwim development plan
 
-Version 1.3, 26 December 2026. Written by AI agents. The committee [reviewed it twice](reviews/README.md) up to version 1.0. Since then it follows [Jeremy's decision](../decisions/0001-build-our-own.md) to build our own app and makes [Mac a core platform](../decisions/0002-mac-and-windows.md) alongside Windows. Three members [checked the Mac change](reviews/README.md#mac-change), and their fixes are in. The facts behind it are in [evidence.md](evidence.md).
+Version 1.3, 26 December 2026. Written by AI agents. The committee [reviewed it twice](reviews/README.md) up to version 1.0. Since then it follows [the decision](../decisions/0001-build-our-own.md) to build our own app and makes [Mac a core platform](../decisions/0002-mac-and-windows.md) alongside Windows. Three members [checked the Mac change](reviews/README.md#mac-change), and their fixes are in. The facts behind it are in [evidence.md](evidence.md).
 
 ## Verdict
 
@@ -28,7 +28,7 @@ LocalSwim is doable if it promises less than Skydive. A private assistant that r
 
 | | Windows | Mac |
 | --- | --- | --- |
-| Test computer | RTX 5080 with 16 GB, Ryzen 7 9800X3D, 32 GB of RAM, Windows 11 Home | The collaborator's Mac. Model, memory and macOS version still needed |
+| Test computer | RTX 5080 with 16 GB, Ryzen 7 9800X3D, 32 GB of RAM, Windows 11 Home | A partner's Mac. Model, memory and macOS version still needed |
 | Minimum we aim for | 8 GB of graphics memory, 16 GB of RAM | 16 GB of memory, macOS 26 |
 | Shown so far | Prototype passed [9 of 9 runs](../../prototype/README.md) at a median of 0.3 s of model time per step | Nothing yet |
 
@@ -36,7 +36,7 @@ We won't claim a minimum until the full scorecard runs on a computer like that.
 
 ## The 12 test tasks
 
-Jeremy approves these before testing starts. Eight use ordinary desktop apps rather than a browser. Names, text and window positions change on every run. On a Mac, TextEdit, Finder and System Settings stand in for Notepad, File Explorer and Windows Settings. Each platform is scored separately.
+The partners approve these before testing starts. Eight use ordinary desktop apps rather than a browser. Names, text and window positions change on every run. On a Mac, TextEdit, Finder and System Settings stand in for Notepad, File Explorer and Windows Settings. Each platform is scored separately.
 
 1. Type a note in Notepad and save it
 2. Rename a file
@@ -78,8 +78,8 @@ Details:
 - **One shared core.** The step loop, safety rules, option list and model client are shared. They call no Windows functions, but still assume Notepad, Windows control names and Windows Save boxes. The Mac prototype moves those assumptions into each platform's layer, and the Windows tests must still pass. Each platform gets its own layer for reading windows, clicking, typing and Stop. Most prototype bugs were in that layer, so expect the Mac to need its own round of fixes.
 - **Permission.** The user must turn on Accessibility for LocalSwim in System Settings, by hand. Vision would also need Screen Recording. First-run setup has to walk people through it, and say plainly when permission is missing. If it is missing or withdrawn, LocalSwim stops and never reports success.
 - **Guarding that permission.** It lets the Swift helper control other apps. The helper accepts commands only from LocalSwim's own signed controller, touches only the task's window, and must refuse any other program in tests.
-- **Blocking the internet.** As far as we know, the built-in Mac firewall only controls incoming connections. The model server can run in Apple's sandbox with no internet access. The Swift helper can't, because sandboxed apps are not allowed to operate other apps. Phase 0 tests whether the controller can. It must show a method that stops a planted leak from the controller, the helper and the app window. Without one, Mac Phase 1 waits until Jeremy accepts a weaker, written promise. No public Mac release claims promise 1 unless it is enforced on the signed build.
-- **Signing.** Apple requires a paid developer account to sign and notarize the app. Before Phase 1 ends, Jeremy chooses who holds it and whose name appears. Signing keys stay in protected CI secrets. Clean-computer tests use a freshly erased or rented Mac.
+- **Blocking the internet.** As far as we know, the built-in Mac firewall only controls incoming connections. The model server can run in Apple's sandbox with no internet access. The Swift helper can't, because sandboxed apps are not allowed to operate other apps. Phase 0 tests whether the controller can. It must show a method that stops a planted leak from the controller, the helper and the app window. Without one, Mac Phase 1 waits until the partners accept a weaker, written promise. No public Mac release claims promise 1 unless it is enforced on the signed build.
+- **Signing.** Apple requires a paid developer account to sign and notarize the app. Before Phase 1 ends, the partners choose who holds it and whose name appears. Signing keys stay in protected CI secrets. Clean-computer tests use a freshly erased or rented Mac.
 
 ### What needs approval
 
@@ -96,7 +96,7 @@ LocalSwim is its own app, not a fork. We skip the comparison of existing project
 
 ## Phases and gates
 
-| Phase | What Jeremy gets | It passes when |
+| Phase | What the partners get | It passes when |
 | --- | --- | --- |
 | 0. Foundation | One-page design, app survey, measured speed and memory, and a throwaway prototype on each platform | The prototype does tasks 1, 2 and 5 in at least 2 of 3 runs each. **Windows: passed, 9 of 9.** Mac: not started, and it must also pass the checks below |
 | 1. Reliable single steps | A simple build to install on both: typed requests, status panel, stop, approvals, network blocking | 190 of 200 runs pass across 10 single-step tasks, none below 16 of 20. Stop works with the app frozen, and with each system's own assistive input. Tests pass with display scaling, two monitors, stolen focus, a protected window and a locked screen. A signed test installer opens on a clean computer |
@@ -109,13 +109,13 @@ LocalSwim is its own app, not a fork. We skip the comparison of existing project
 - From Phase 1 on, a separate checker, not LocalSwim, judges every run. Any false claim of success or unsafe action means fix and rerun. Crashes and timeouts count as failures.
 - Tasks that miss the mark are listed as "experimental".
 - Voice starts once 8 text tasks are supported and does not hold up v0.1. It ships when 95 of 100 spoken requests give the right action and target, spoken "stop" works 20 of 20 times within 1 s, and call audio triggers nothing in 20 tests.
-- **When to stop:** three failed rounds of fixes at a gate, or an existing project that meets our scorecard, goes to Jeremy. He can cut scope, change approach, join that project or stop.
+- **When to stop:** three failed rounds of fixes at a gate, or an existing project that meets our scorecard, goes to the partners. They can cut scope, change approach, join that project or stop.
 
 ## Effort
 
 These are estimates, not measurements. The Mac figures are the least certain, because nothing has run on a Mac yet.
 
-| Phase | Test PC running | Test Mac running | Jeremy's time | Collaborator's time | Calendar |
+| Phase | Test PC running | Test Mac running | Time from the partner on Windows | Time from the partner on a Mac | Calendar |
 | --- | --- | --- | --- | --- | --- |
 | 0 | 5 to 10 h | 3 to 6 h | 3 to 4 h | 2 to 4 h | 1 week |
 | 1 | 30 to 50 h | 20 to 35 h | 14 to 22 h | 6 to 12 h | 5 to 8 weeks |
@@ -124,17 +124,17 @@ These are estimates, not measurements. The Mac figures are the least certain, be
 | 4 | 5 h | 5 h | 5 to 7 h | 2 to 4 h | 1 week, then 2 to 5 for the Mac |
 | **Total** | **90 to 160 h** | **68 to 121 h** | **50 to 75 h** | **20 to 40 h** | **Windows 13 to 21 weeks, Mac 15 to 26** |
 
-The Phase 0 week starts once the collaborator's Mac is available. AI agents write code quickly. Test runs, debugging and people's reviews set the pace.
+The Phase 0 week starts once the partner's Mac is available. AI agents write code quickly. Test runs, debugging and people's reviews set the pace.
 
 ### When does the Mac version ship?
 
-Jeremy chose the first option on 26 December 2026. The table above is based on it.
+The first option was chosen on 26 December 2026. The table above is based on it.
 
 | Option | Windows v0.1 | Mac v0.1 | Trade-off |
 | --- | --- | --- | --- |
-| **Build both, release each when it passes** (chosen) | 13 to 21 weeks | 15 to 26 weeks | The collaborator has a Mac build from Phase 1. Windows ships about 2 to 3 weeks later than if built alone, but a failed Mac gate after Phase 1 starts doesn't delay it |
+| **Build both, release each when it passes** (chosen) | 13 to 21 weeks | 15 to 26 weeks | The partner on a Mac has a build from Phase 1. Windows ships about 2 to 3 weeks later than if built alone, but a failed Mac gate after Phase 1 starts doesn't delay it |
 | Release both on the same day | 15 to 26 weeks | 15 to 26 weeks | One launch, but Windows waits for the Mac |
-| Finish Windows, then start the Mac | 11 to 18 weeks | 19 to 31 weeks | Windows ships soonest, but the collaborator waits months, and Windows habits get built into the core |
+| Finish Windows, then start the Mac | 11 to 18 weeks | 19 to 31 weeks | Windows ships soonest, but the partner on a Mac waits months, and Windows habits get built into the core |
 
 Windows signing costs about US$10 a month, or nothing if SignPath Foundation accepts the project. Apple's developer membership costs US$99 a year. An individual account shows that person's legal name as the publisher. An organization account needs a registered legal entity and a free D-U-N-S number. AI usage is not estimated.
 
@@ -142,8 +142,8 @@ Windows signing costs about US$10 a month, or nothing if SignPath Foundation acc
 
 - **Every pull request:** formatting, types, unit tests, tests against a fake desktop app, secret and dependency scans, license check, and a no-network test with a stand-in model. A planted leak proves that test works. The pull request says what AI did and how it was checked.
 - **On the test PC and the test Mac:** the real-model scorecard. Only a maintainer starts it, on reviewed code from the main branch.
-- **Without a Mac of Jeremy's own:** GitHub's Mac machines are free for public projects, so every change can be built and tested there with a stand-in model. Others have shown that these machines can grant Accessibility permission. We have not tried it. They have 7 GB of memory, too little to judge speed, so real scores come from the collaborator's Mac.
-- **Rules for that Mac:** its owner agrees to each session and can stop it. Runs use a separate, non-administrator account with no Apple Account, personal files or sign-ins. It is never connected to GitHub as a test machine. Accessibility is granted only to the LocalSwim test app, never Terminal, and removed after each session. Published results contain no names, serial numbers or file paths.
+- **When the partner's Mac is not available:** GitHub's Mac machines are free for public projects, so every change can be built and tested there with a stand-in model. Others have shown that these machines can grant Accessibility permission. We have not tried it. They have 7 GB of memory, too little to judge speed, so real scores come from the partner's Mac.
+- **Rules for that Mac:** the person it belongs to agrees to each session and can stop it. Runs use a separate, non-administrator account with no Apple Account, personal files or sign-ins. It is never connected to GitHub as a test machine. Accessibility is granted only to the LocalSwim test app, never Terminal, and removed after each session. Published results contain no names, serial numbers or file paths.
 - **Hardware:** support is claimed only where the full scorecard ran. AMD graphics cards, and cards with less memory than the test PC's, are "untested" until someone runs it on them. The private beta should include both.
 - **Honest scores:** six extra tasks stay outside the repo and run only at release, so the AI can't tune to them. That score is published too.
 - **Releases:** built by CI from a tag, with checksums, build provenance, a component list, test computer specs and raw results.
@@ -156,7 +156,7 @@ Windows signing costs about US$10 a month, or nothing if SignPath Foundation acc
 | --- | --- |
 | Small models pick the wrong thing | Numbered choices, a check after each action, and a published list of what works |
 | A web page or email gives it hostile instructions | Approvals in code, blocked password fields, hostile tests at the gate |
-| We rebuild something that already works. An index listed 254 clones on 16 December | Check the leading projects against our scorecard before each phase, and tell Jeremy if one meets it |
+| We rebuild something that already works. An index listed 254 clones on 16 December | Check the leading projects against our scorecard before each phase, and tell the partners if one meets it |
 | The design doesn't work on real apps | The Phase 0 prototype tests three tasks before the main build |
 | One test computer per platform limits progress | Unattended runs in agreed hours, on a separate account |
 | Mac results depend on one person's Mac | GitHub's Macs cover everyday checks. If that Mac becomes unavailable, rent one or pause Mac releases |

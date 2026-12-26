@@ -20,11 +20,11 @@ The first run downloads llama.cpp and the 4B model (2.5 GB) and checks both agai
 
 Results go in `results\`: `results.md` to read, `pc.json` with the PC's graphics card and memory, and a folder per run. They hold only made-up data and your PC's specs, though logs include folder paths, which can contain your Windows user name.
 
-To see how many controls your open apps expose, open about ten and run `.\app\localswim.exe survey`. It prints counts and app names, never titles or text.
+To see how many controls your open apps expose, open about ten and run `.\app\localswim.exe survey`. It prints counts and app names, never titles or text. Run it twice, with the windows open and not minimized, because some apps show their controls only the second time.
 
 ## Results
 
-**The prototype passed the plan's test: 9 of 9 runs on the test PC**, on 25 December 2026, Winnipeg time. The gate was 2 of 3 for each task. The app survey is still to do.
+**The prototype passed the plan's test: 9 of 9 runs on the test PC**, on 25 December 2026, Winnipeg time. The gate was 2 of 3 for each task.
 
 | On the test PC, 4B model | Measured | Target |
 | --- | --- | --- |
@@ -37,6 +37,20 @@ To see how many controls your open apps expose, open about ten and run `.\app\lo
 - **Whole jobs** took 6 to 11 s including loading the model, except the first, at 21 s.
 - **Memory:** the model used 3.7 GB, all on the RTX 5080. This was measured in a separate load with the same settings, with other apps using 7.8 GB.
 - **For the design:** llama.cpp reported 15.2 GB free when the driver showed about 8.5 GB. Don't rely on its figure to decide which model fits.
+
+### App survey
+
+On 26 December 2026, Winnipeg time, the survey counted the buttons, fields and links it could see in 11 everyday apps on the test PC. This only shows whether LocalSwim can see the controls, not whether it can use them.
+
+| What it saw | Apps |
+| --- | --- |
+| At least 88% of controls have a name | 8 |
+| It sees controls, but only about 1 in 10 has a name | 1 |
+| No controls | 2 |
+
+- **Asking once is not enough.** Five of the 8 showed 0 to 5 controls the first time, and 63 to 297 a few minutes later. Either the first survey prompted them to show their controls, or their windows were minimized. We didn't record which.
+- **"No controls" is not proof.** The survey also prints 0 when reading a window fails.
+- **For the design:** ask again before deciding that an app can't be read. Pictures of the screen are still needed, but as the fallback the plan describes, not the main way to see.
 
 ### On GitHub's Windows machines
 

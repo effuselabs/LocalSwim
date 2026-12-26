@@ -14,7 +14,7 @@
 - Add to the Phase 0 result: "tier A memory and speed measured on the test PC, with speech running; targets reset from results".
 - Add to the Phase 1 and 2 gates: "tier A speed targets met with 1.5 GB of graphics memory free; if not, change the model or raise the minimum".
 
-**2. Major: Phase 1 needs protections that arrive in Phase 2.** Phase 1 demands zero unsafe actions and gives Jeremy a build, but confirmations are a Phase 2 result.
+**2. Major: Phase 1 needs protections that arrive in Phase 2.** Phase 1 demands zero unsafe actions and gives the partners a build, but confirmations are a Phase 2 result.
 - Add "confirm list and confirmation box" to the Phase 1 result.
 - In Phase 2, replace "confirmations, voice" with "voice, and confirmations tested across multi-step tasks".
 

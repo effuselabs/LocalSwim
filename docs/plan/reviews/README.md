@@ -1,6 +1,6 @@
 # Committee reviews
 
-Eight AI agents with different priorities reviewed the plan twice. Their instructions are in [`.claude/agents/`](../../../.claude/agents), so the same committee can review designs and releases later. They are roles played by an AI model, not outside experts, and they share its blind spots.
+Eight AI agents with different priorities reviewed the plan twice. Their instructions are in [`.claude/agents/`](../../../.claude/agents), so the same committee can review designs and releases later. They are roles played by an AI model, not outside experts, and they share its blind spots. People's names in the reviews and drafts were later replaced with roles. The findings are unchanged.
 
 | Role | Watches for | Round 1 | Round 2 |
 | --- | --- | --- | --- |
@@ -21,24 +21,24 @@ Every member voted "approve with changes" in both rounds. There was no third vot
 - Added "join an existing project" and "stop" as real outcomes, and dropped the early favourite
 - Made any false claim of success fail a gate
 - Added an approval list in code, firewall rules and a stop watchdog
-- Isolated the bake-off from Jeremy's own files and accounts
-- Replaced "AI working time" with test PC hours and Jeremy's hours
+- Isolated the bake-off from the partners' own files and accounts
+- Replaced "AI working time" with test PC hours and people's hours
 
 ## What round 2 changed (draft 0.2 to 1.0)
 
 - Closed a hole where a spoken request could count as approval
-- Moved approvals and privacy protections into Phase 1, before Jeremy gets a build
+- Moved approvals and privacy protections into Phase 1, before the partners get a build
 - Raised the release mark to 18 of 20 on the exact signed build
 - Cut the larger model setups from v0.1
 - Gave Phase 0 two weeks instead of one
 
 ## After the reviews
 
-Jeremy chose to [build our own app](../../decisions/0001-build-our-own.md) instead of the committee's recommended test of existing projects. The [current plan](../README.md) reflects that. The committee has not reviewed the change.
+The decision was to [build our own app](../../decisions/0001-build-our-own.md) instead of the committee's recommended test of existing projects. The [current plan](../README.md) reflects that. The committee has not reviewed the change.
 
 ## Mac change
 
-After Jeremy made [Mac a core platform](../../decisions/0002-mac-and-windows.md), three members checked version 1.3: the [architect](mac/desktop-architect.md), [safety and privacy](mac/safety-privacy-engineer.md) and [delivery](mac/delivery-engineer.md). All three approved with changes, and the changes went in without another vote. The main ones:
+After [Mac became a core platform](../../decisions/0002-mac-and-windows.md), three members checked version 1.3: the [architect](mac/desktop-architect.md), [safety and privacy](mac/safety-privacy-engineer.md) and [delivery](mac/delivery-engineer.md). All three approved with changes, and the changes went in without another vote. The main ones:
 
 - A Mac release can't claim the privacy promise until it is enforced there
 - The Mac prototype must prove Stop, permissions and the Swift helper, not only the three tasks

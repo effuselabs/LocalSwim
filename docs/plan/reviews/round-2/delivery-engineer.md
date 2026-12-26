@@ -10,10 +10,10 @@
 ## Remaining changes
 **1. Major: Phase 0 no longer fits one week.** Three projects, two models, 12 tasks and 3 runs make 216 runs. The fix rerun adds 36; two close projects at 10 runs add 240. At an assumed minute each, that is 8 hours before setup or debugging. Two days of fixes sit inside that week too. Blocked internet conflicts with web tasks.
 
-*Phase 0 row:* "15-25 h | 4-6 h | 2 weeks". *Total:* "75-140 test hours, 30-45 h of Jeremy, 8-13 weeks."
+*Phase 0 row:* "15-25 h | 4-6 h | 2 weeks". *Total:* "75-140 test hours, 30-45 h of people's time, 8-13 weeks."
 *Add to the bake-off:* "Models are downloaded first. Web tasks use test pages hosted on the PC."
 
-**2. Major: Jeremy gets a Phase 1 build before confirmations exist (Phase 2).** This contradicts promise 4. Phase 1's stop target also includes spoken stop, but voice arrives in Phase 2.
+**2. Major: The partners get a Phase 1 build before confirmations exist (Phase 2).** This contradicts promise 4. Phase 1's stop target also includes spoken stop, but voice arrives in Phase 2.
 
 *Add to Phase 1's result:* "confirm list enforced in code". *Replace "confirmations, voice" in Phase 2 with:* "voice, including spoken stop". *Phase 1 gate:* "key, button and mouse stop targets met".
 

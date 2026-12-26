@@ -17,11 +17,11 @@
    **Change:** list every bundled item with its version, source, license and redistribution terms. Block a release if an entry is missing or bars commercial use. Exclude DiveMakeup while its license is disputed. Choose our license after the base: if we extend localdive, use Apache-2.0 throughout, which is simpler than mixing in MIT.
 
 5. **Minor: no response to upstream churn, and no stop rule.**
-   **Change:** pin the base to one version, review upstream every two weeks, and offer general fixes back. If Phase 1 misses 95% after one extra week, or an existing project meets our scorecard, pause and ask Jeremy whether to continue.
+   **Change:** pin the base to one version, review upstream every two weeks, and offer general fixes back. If Phase 1 misses 95% after one extra week, or an existing project meets our scorecard, pause and ask the partners whether to continue.
 
 ## Must not be cut
 
-The Phase 0 bake-off on Jeremy's own PC, with failures published. It is the cheapest way to learn whether this product should exist.
+The Phase 0 bake-off on the test PC, with failures published. It is the cheapest way to learn whether this product should exist.
 
 ## Vote
 
