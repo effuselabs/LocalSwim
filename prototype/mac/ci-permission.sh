@@ -21,6 +21,7 @@ case "$1" in
     security list-keychains -d user -s ci.keychain login.keychain
     rm -r "$d" ;;
   grant)
+    pkill -x universalAccessAuthWarn || true # The request from the test without permission may still be open.
     d=$(mktemp -d)
     codesign -d -r- LocalSwim.app 2>/dev/null | sed 's/^# //; s/^designated => //' > "$d/r.txt"
     csreq -r "$d/r.txt" -b "$d/r.bin"

@@ -121,7 +121,10 @@ final class Launcher {
             check.arguments = ["has-permission"]
             guard (try? check.run()) != nil else { return Launched(problem: "could not check") }
             check.waitUntilExit()
-            return Launched(problem: check.terminationStatus == 0 ? "" : "no permission")
+            if check.terminationStatus == 0 { return Launched() }
+            // Puts LocalSwim in the list in System Settings, and shows the person where that is.
+            _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+            return Launched(problem: "no permission")
         case "select":
             let file = URL(fileURLWithPath: ask.argument)
             guard request.contains("\"\(file.deletingLastPathComponent().path)\""), FileManager.default.fileExists(atPath: file.path)

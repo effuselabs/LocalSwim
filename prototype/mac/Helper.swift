@@ -34,7 +34,7 @@ final class Helper {
     private func dump(_ e: AXUIElement, _ d: Int) { // TEMPORARY
         let s = ["AXRole","AXSubrole","AXIdentifier","AXTitle","AXDescription","AXValue","AXFocused","AXMain"].compactMap { k -> String? in guard let v = e.value(k) else { return nil }; let t = "\(v)".prefix(60); return t.isEmpty ? nil : "\(k.dropFirst(2))=\(t)" }.joined(separator: " ")
         say(String(repeating: " ", count: d) + s)
-        if d < 14, e.role != kAXMenuBarRole, e.identifier != "_NS:8" { for c in e.children.prefix(25) { dump(c, d + 1) } }
+        if d < 24, e.role != kAXMenuBarRole, e.identifier != "_NS:8" { for c in e.children.prefix(25) { dump(c, d + 1) } }
     }
 
     private func answer(_ request: Request) -> Reply {
