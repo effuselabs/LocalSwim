@@ -1,5 +1,1 @@
 blank_issues_enabled: false
-contact_links:
-  - name: Report a security problem
-    url: https://github.com/effuselabs/LocalSwim/security/advisories/new
-    about: Privately report data leaving the computer, or a way to trick or bypass LocalSwim. Please don't open a public issue.

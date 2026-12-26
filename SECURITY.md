@@ -8,7 +8,7 @@ Security matters more than usual here, because the finished app is meant to see 
 
 Please do not post the details of a security problem in a public issue.
 
-If the [Security tab](https://github.com/effuselabs/LocalSwim/security) shows a **Report a vulnerability** button, use it. If it does not, open an issue that says only that you have a security concern, and we will arrange a private way to talk.
+[Report it privately](https://github.com/effuselabs/LocalSwim/security/advisories/new) instead, so the details stay out of public view.
 
 ## What we especially want to hear about
 
