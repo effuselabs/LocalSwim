@@ -2,24 +2,29 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
+using LocalSwim.Core;
 
 namespace LocalSwim.Agent;
 
-/// <summary>Runs the model as a separate program that only this PC can reach, with a new random key each time.</summary>
+/// <summary>
+/// Runs the model as a separate program that only this computer can reach, with a new random key each time.
+/// On a Mac it is reached through a private file instead of a network port, so the network can be blocked completely.
+/// </summary>
 internal sealed class ModelServer : IDisposable
 {
     private readonly Process _process;
     private readonly StreamWriter? _log;
 
-    private ModelServer(Process process, Uri address, string key, StreamWriter? log)
-        => (_process, Address, Key, _log) = (process, address, key, log);
+    private ModelServer(Process process, Uri address, string key, string? socket, StreamWriter? log)
+        => (_process, Address, Key, Socket, _log) = (process, address, key, socket, log);
 
     public Uri Address { get; }
     public string Key { get; }
+    public string? Socket { get; }
 
-    public static async Task<ModelServer> StartAsync(string program, string model, string? logPath, CancellationToken stop)
+    public static async Task<ModelServer> StartAsync(string program, string model, string? logPath, string? socket, string gpuLayers, CancellationToken stop)
     {
-        var port = FreePort();
+        var port = socket is null ? FreePort() : 80;
         var key = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         var info = new ProcessStartInfo(program)
         {
@@ -27,8 +32,8 @@ internal sealed class ModelServer : IDisposable
         };
         foreach (var argument in new[]
         {
-            "--model", model, "--host", "127.0.0.1", "--port", $"{port}", "--ctx-size", "8192", "--parallel", "1",
-            "--n-gpu-layers", "99", "--offline", "--no-webui",
+            "--model", model, "--host", socket ?? "127.0.0.1", "--port", $"{port}", "--ctx-size", "8192", "--parallel", "1",
+            "--n-gpu-layers", gpuLayers, "--offline", "--no-webui",
         }) info.ArgumentList.Add(argument);
         info.Environment["LLAMA_API_KEY"] = key; // Not on the command line, where other programs could read it.
 
@@ -44,7 +49,7 @@ internal sealed class ModelServer : IDisposable
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
 
-        var server = new ModelServer(process, new Uri($"http://127.0.0.1:{port}/"), key, log);
+        var server = new ModelServer(process, new Uri($"http://127.0.0.1:{port}/"), key, socket, log);
         try
         {
             await server.WaitUntilReadyAsync(stop);
@@ -59,7 +64,7 @@ internal sealed class ModelServer : IDisposable
 
     private async Task WaitUntilReadyAsync(CancellationToken stop)
     {
-        using var http = new HttpClient(new SocketsHttpHandler { UseProxy = false }) { Timeout = TimeSpan.FromSeconds(5) };
+        using var http = new HttpClient(LocalModelPicker.LocalOnly(Socket)) { Timeout = TimeSpan.FromSeconds(5) };
         var clock = Stopwatch.StartNew();
         while (clock.Elapsed < TimeSpan.FromMinutes(3))
         {

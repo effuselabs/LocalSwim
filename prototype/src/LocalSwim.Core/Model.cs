@@ -1,13 +1,32 @@
 namespace LocalSwim.Core;
 
+/// <summary>LocalSwim's own names for controls. Each platform's layer translates its system's names into these.</summary>
+public static class Kinds
+{
+    public const string Edit = "Edit", Document = "Document", ComboBox = "ComboBox", File = "File", Button = "Button",
+        CheckBox = "CheckBox", RadioButton = "RadioButton", Hyperlink = "Hyperlink", ListItem = "ListItem", MenuItem = "MenuItem", TabItem = "TabItem";
+}
+
+/// <summary>What the shared code needs to know about the system it runs on.</summary>
+/// <param name="Computer">How the model is told about it, for example "a Windows PC".</param>
+/// <param name="NoteApp">The app that notes are written in.</param>
+public sealed record Platform(string Computer, string NoteApp)
+{
+    public static readonly Platform Windows = new("a Windows PC", "Notepad");
+    public static readonly Platform Mac = new("a Mac", "TextEdit");
+}
+
 /// <summary>One control on screen. Id is only meaningful to the desktop that produced it.</summary>
+/// <param name="Kind">One of <see cref="Kinds"/>.</param>
 public sealed record UiItem(string Id, string Kind, string Name, string Value = "", bool IsPassword = false);
 
 /// <summary>What LocalSwim can see in the window it is working on.</summary>
 /// <param name="App">Process name, for example "notepad". Empty when no window is open yet.</param>
-/// <param name="IsDialog">True while a dialog is waiting, such as Save As.</param>
+/// <param name="IsDialog">True while a dialog is waiting, such as Save As. In a save box, the platform's layer
+/// must give the name field's value as the full path the file will get, or the safety rules will ask.</param>
 /// <param name="Text">Message text inside a dialog, used by the safety rules.</param>
-public sealed record Screen(string App, string Title, IReadOnlyList<UiItem> Items, bool IsDialog = false, string Text = "")
+/// <param name="IsNote">True when this is the note LocalSwim is writing.</param>
+public sealed record Screen(string App, string Title, IReadOnlyList<UiItem> Items, bool IsDialog = false, string Text = "", bool IsNote = false)
 {
     public static readonly Screen Empty = new("", "", []);
 
@@ -35,6 +54,7 @@ public sealed record ActionResult(bool Ok, bool MayHaveHappened, string Detail)
 
 public interface IDesktop
 {
+    Platform Platform { get; }
     Screen Observe(CancellationToken stop);
     bool StillThere(UiItem target);
     ActionResult Act(Option option, string text, CancellationToken stop);

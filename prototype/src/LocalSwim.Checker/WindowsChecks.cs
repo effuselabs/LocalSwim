@@ -5,9 +5,8 @@ using System.Text;
 
 namespace LocalSwim.Checker;
 
-/// <summary>Closes the windows a run opened. Windows that were open before the run are left alone.</summary>
 [SupportedOSPlatform("windows")]
-internal static class Cleanup
+internal sealed class WindowsChecks : ISystemChecks
 {
     private const uint Close = 0x10;
     private delegate bool EnumProc(nint window, nint state);
@@ -23,22 +22,37 @@ internal static class Cleanup
     [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] private static extern void keybd_event(byte key, byte scan, uint flags, nint extra);
 
-    public static void MoveMouse()
+    public void MoveMouse()
     {
         GetCursorPos(out var at);
         SetCursorPos(at.X > 300 ? at.X - 200 : at.X + 200, at.Y);
     }
 
-    public static void TapEscape()
+    public void TapEscape()
     {
         keybd_event(0x1B, 0, 0, 0);
         Thread.Sleep(80);
         keybd_event(0x1B, 0, 2, 0);
     }
 
-    public static bool NotepadIsOpen() => Process.GetProcessesByName("notepad").Length > 0;
+    public string NoteApp => "Notepad";
+    public string? NotReady => NoteIsOpen() ? "Save your notes and close Notepad first. The checker closes Notepad after every run." : null;
+    public bool NoteIsOpen() => Process.GetProcessesByName("notepad").Length > 0;
 
-    public static HashSet<nint> Windows()
+    private HashSet<nint> _before = [];
+    public void Remember() => _before = Windows();
+
+    public ProcessStartInfo Start(string agent, IEnumerable<string> arguments, string outputFile) =>
+        new(agent, arguments) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
+
+    /// <summary>Only LocalSwim and its model server. Killing the whole tree would also hit apps it opened.</summary>
+    public void Kill(Process agent, string server)
+    {
+        agent.Kill();
+        foreach (var model in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(server))) model.Kill();
+    }
+
+    private static HashSet<nint> Windows()
     {
         var windows = new HashSet<nint>();
         EnumWindows((w, _) =>
@@ -49,9 +63,9 @@ internal static class Cleanup
         return windows;
     }
 
-    public static void CloseNew(HashSet<nint> before)
+    public void CloseNew(string work, string profile)
     {
-        foreach (var window in Windows().Where(w => !before.Contains(w)))
+        foreach (var window in Windows().Where(w => !_before.Contains(w)))
         {
             var name = new StringBuilder(256);
             GetClassNameW(window, name, name.Capacity);

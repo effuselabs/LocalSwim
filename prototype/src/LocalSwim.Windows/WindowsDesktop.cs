@@ -27,6 +27,7 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
     /// <param name="browserProfile">An empty folder. Edge runs from it, so none of the user's sign-ins are present.</param>
     public WindowsDesktop(string browserProfile) => _browserProfile = browserProfile;
 
+    public Platform Platform => Platform.Windows;
     public bool FileExists(string path) => File.Exists(path);
 
     public string? ReadFile(string path)
@@ -55,7 +56,7 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
 
         return _app switch
         {
-            "notepad" => new(_app, title, Items(Editor(root))),
+            "notepad" => new(_app, title, Items(Editor(root)), IsNote: true),
             "explorer" => new(_app, title, Files(root)),
             "browser" => ReadPage(root, title),
             _ => new(_app, title, []),
@@ -166,7 +167,7 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
         {
             return option.Kind switch
             {
-                ActionKind.OpenApp when option.Argument == "notepad" => OpenNotepad(stop),
+                ActionKind.OpenApp when option.Argument == Platform.NoteApp => OpenNotepad(stop),
                 ActionKind.OpenFolder => OpenFolder(option.Argument, stop),
                 ActionKind.OpenUrl => OpenPage(option.Argument, stop),
                 ActionKind.Type => TypeInto(option.Target!, text, stop),

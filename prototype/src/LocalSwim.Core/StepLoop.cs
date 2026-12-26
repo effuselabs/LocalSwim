@@ -38,7 +38,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
             {
                 stop.ThrowIfCancellationRequested();
                 var screen = desktop.Observe(stop);
-                var options = OptionBuilder.Build(request, screen, unused, finished, desktop.FileExists);
+                var options = OptionBuilder.Build(request, screen, unused, finished, desktop.FileExists, desktop.Platform);
 
                 var clock = Stopwatch.StartNew();
                 var choice = await picker.PickAsync(request.Text, screen, options, history, unused, stop);
@@ -164,7 +164,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                     // Both names are in the request, so without this the model could rename it straight back.
                     finished.Add(OptionBuilder.Key(option.Kind, option.Target with { Name = text }, option.Argument));
                 }
-                if (option.Kind == ActionKind.Type && screen.App == "notepad" && !screen.IsDialog)
+                if (option.Kind == ActionKind.Type && screen.IsNote)
                 {
                     note += text;
                     finished.Remove(OptionBuilder.Key(ActionKind.Save, null, "")); // The note changed, so it can be saved again.

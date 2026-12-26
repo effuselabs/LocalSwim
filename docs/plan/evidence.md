@@ -61,4 +61,10 @@ Checked 26 December 2026.
 - GitHub's standard Apple silicon machines have 3 processor cores and 7 GB of memory, and are free for public projects. [GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 - Another project grants Accessibility permission on those machines from its setup script. Without permission, reads come back empty and simulated input is dropped with no error, so results must be read back. [xa11y](https://xa11y.dev/guides/ci/)
 - Prototype code on main: about 600 lines of shared core, which already builds and passes tests on Linux, and about 730 lines of Windows code that a Mac needs its own version of. This is our own count.
-- Not checked: that the built-in Mac firewall controls incoming connections only, and how best to block an app's outgoing ones. Phase 0 settles this.
+- Apple doesn't support custom sandbox profiles in other companies' apps, and its App Sandbox can't allow connections inside the computer only. [Apple forums](https://developer.apple.com/forums/thread/859648)
+- Our own tests on GitHub's macOS 26 machines, December 2026:
+  - Blocking network connections alone is not enough. Data still got out through macOS's background download service, and by asking a browser to open a page. Both had to be blocked too.
+  - App Sandbox stopped the background download, but not opening a page. As Apple says, a sandboxed program could not operate other apps.
+  - Accessibility permission survived an update when both builds were signed with the same certificate, and was lost when they weren't.
+  - A running program is still told it has permission after the user takes it away. A freshly started one is told the truth.
+- Not checked: Apple's Network Extension, another way to block an app's outgoing connections.

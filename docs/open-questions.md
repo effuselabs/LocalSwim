@@ -9,6 +9,7 @@ What we still need to find out or decide. This page is public, so leave out name
 | Question | What it affects | Who can answer |
 | --- | --- | --- |
 | Which Mac will we test on? Chip (such as M2 or M4), memory and macOS version | Which AI model it can run, and the Mac speed targets | The partner testing on a Mac |
+| Is the Mac prototype's way of blocking the internet acceptable? It works, but Apple doesn't support it in other companies' apps. [The options](plan/README.md#what-is-different-on-a-mac) | Whether Mac Phase 1 can start, and how firmly we can promise that nothing leaves a Mac | The partners |
 | Are the [12 test tasks](plan/README.md#the-12-test-tasks) the right ones, on Windows and on Mac? | What "it works" means | The partners |
 | Which similar tools failed, and how? | Failures worth adding to our tests | Anyone who has tried them |
 | Which everyday apps matter most? In the [app survey](../prototype/README.md#app-survey), 3 of 11 apps showed no controls or few names | Which apps we support first, and how early we need to read the screen from pictures | The partners |
@@ -24,6 +25,7 @@ What we still need to find out or decide. This page is public, so leave out name
 | When does a change need a second person's approval? | The merge rule on `main`. Suggested: as soon as a second person can merge | The partners |
 | Which AI tools will contributors use? | Whether [AGENTS.md](../AGENTS.md) reaches all of them, or needs a pointer file for one | Each contributor |
 | Which older Macs do we support, and do Intel Macs count? Proposed in [the plan](plan/README.md): Apple silicon only, 16 GB of memory, macOS 26 or later | Which models we test, and who can use it | The partners |
+| Is it fine that the web page tasks need Chrome or Edge on a Mac? Safari can't be opened with an empty profile | Whether people who only use Safari can use LocalSwim for web pages | The partners |
 | Who sets up app signing for Windows and Mac, and pays for it? | Whether people can open the app without security warnings | The partners |
 
 ## Needed before a public launch
@@ -41,5 +43,5 @@ What we still need to find out or decide. This page is public, so leave out name
 | --- | --- | --- |
 | Do we build on an existing project? | No, [we build our own](decisions/0001-build-our-own.md) | 26 December 2026 |
 | Which license, and whose name is on it? | [MIT](../LICENSE), copyright LocalSwim contributors | 26 December 2026 |
-| Windows only, or Mac too? | Both. Only a Windows prototype exists so far | 26 December 2026 |
+| Windows only, or Mac too? | Both. Each has a [prototype](../prototype/README.md) | 26 December 2026 |
 | Does Mac ship together with Windows, or after? | We build both together, and release each when it is ready ([decision](decisions/0002-mac-and-windows.md)) | 26 December 2026 |

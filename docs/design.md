@@ -1,6 +1,6 @@
 # Design
 
-One page on how LocalSwim is put together. It covers v0.1 on Windows 11 and Apple silicon Macs. The details below describe Windows, the only platform tried so far. On a Mac, one more program, a Swift helper, reads and operates windows. If it fails, the controller stops. See [what is different on a Mac](plan/README.md#what-is-different-on-a-mac). The [prototype](../prototype/README.md) tries the risky parts of it.
+One page on how LocalSwim is put together. It covers v0.1 on Windows 11 and Apple silicon Macs. The details below describe Windows. [On a Mac](#on-a-mac) lists what changes there. The [prototype](../prototype/README.md) tries the risky parts of it.
 
 ## Four programs
 
@@ -14,6 +14,16 @@ They run separately, so one can fail without taking the others down.
 | **Stop watchdog** | Watches the stop key and the mouse. Ends the controller if it does not stop in time | The controller refuses to act without it |
 
 The app window and controller talk over a named pipe that only the same Windows user can open. The model server listens on `127.0.0.1` only, with a new random key each session. A fifth program, the downloader, runs only when the user starts it, and is the only one the firewall lets out.
+
+## On a Mac
+
+The [Mac prototype](../prototype/README.md#on-githubs-macs) has been tried only on GitHub's Macs. The controller, rules and step loop are the same code as on Windows. Around them:
+
+- **A helper, written in Swift,** reads and operates windows through the Accessibility API. It takes orders only over a private pipe from the program that started it. If it fails or hangs, the controller stops.
+- **A small launcher** starts the controller and the helper, opens the apps they ask for, and watches for a stop. It is the only part not blocked from the network.
+- **The network block** is applied by each part to itself before it does anything, and can't be undone. If it can't be applied, LocalSwim doesn't start.
+- **The model server has no network address.** The controller reaches it through a file that only the user can open.
+- **Permission is checked before every action,** by a freshly started program. One that is already running keeps being told it has permission after losing it.
 
 ## One step
 
@@ -30,7 +40,7 @@ The app window and controller talk over a named pipe that only the same Windows 
 
 | Choice | Why | Cost |
 | --- | --- | --- |
-| C# on .NET 10 | Direct access to UI Automation and accessible windows, and one self-contained download | The Mac needs its own window control code. The rules and step loop are shared, once their Windows assumptions move out |
+| C# on .NET 10 | Direct access to UI Automation and accessible windows, and one self-contained download | The Mac needs its own window control code, in Swift. The rules and step loop are shared |
 | FlaUI for UI Automation | MIT, and saves writing the Windows interface code ourselves | One dependency to watch |
 | Numbered options, not free-form commands | Other projects lost many steps to replies they could not read | The model can only do what the list offers |
 | Edge with its own empty profile | None of the user's sign-ins are exposed to a mistake | Tasks that need a signed-in site don't work yet |
@@ -40,4 +50,5 @@ The app window and controller talk over a named pipe that only the same Windows 
 
 - **Requests without quotes.** The prototype's trials put each value in quotes. People won't. Phase 1 needs a step that finds the values in ordinary wording, and shows them to the user.
 - **Apps that don't expose their controls.** In the [survey on the test PC](../prototype/README.md#app-survey), 8 of 11 apps named nearly all their controls, so vision stays the fallback. Some apps show their controls only after being asked twice, so ask again before giving up on one.
+- **Blocking the internet on a Mac.** The prototype's block works, but Apple doesn't support it in other companies' apps. See [the options](plan/README.md#what-is-different-on-a-mac).
 - **Speed.** Measured on the test PC only: a median of [0.3 s of model time per step](../prototype/README.md#results). Smaller PCs and Macs are not measured yet.

@@ -57,14 +57,14 @@ public static partial class SafetyRules
             return new(Ruling.Allow, "Cancel is safe");
         if (screen.IsDialog && target.Name == "Save")
         {
-            var path = screen.Items.FirstOrDefault(i => i.Kind == "Edit" && Request.LooksLikePath(i.Value))?.Value;
+            var path = screen.Items.FirstOrDefault(i => i.Kind == Kinds.Edit && Request.LooksLikePath(i.Value))?.Value;
             if (path is null || !request.Quoted.Contains(path))
                 return new(Ruling.Ask, "The file name is not the one you asked for");
             return fileExists(path)
                 ? new(Ruling.Ask, "That file already exists and would be replaced")
                 : new(Ruling.Allow, "A new file at the place you named");
         }
-        return target.Kind is "TabItem" or "RadioButton"
+        return target.Kind is Kinds.TabItem or Kinds.RadioButton
             ? new(Ruling.Allow, "Changes only this view")
             : new(Ruling.Ask, $"LocalSwim does not know what \"{target.Name}\" does");
     }

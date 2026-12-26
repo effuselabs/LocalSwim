@@ -8,7 +8,7 @@ LocalSwim is doable if it promises less than Skydive. A private assistant that r
 
 | Part | Can we do it locally? | Why |
 | --- | --- | --- |
-| Nothing sent to a vendor | Yes on Windows. Not yet proven on a Mac | Windows firewall rules can enforce it, and a test can prove it. The Mac needs another method |
+| Nothing sent to a vendor | Yes on Windows. Shown on a Mac, by a method Apple doesn't support | Windows firewall rules can enforce it, and a test can prove it. On a Mac, the prototype stopped every planted leak we tried |
 | Simple commands, such as opening an app | Yes | They need no AI model |
 | Short tasks of 2 to 8 steps | Likely, unproven | Small models can do the steps. Existing projects often fail on the software around them, which can be fixed |
 | Voice | Likely | Local speech to text already works in other projects |
@@ -75,10 +75,10 @@ Details:
 
 ### What is different on a Mac
 
-- **One shared core.** The step loop, safety rules, option list and model client are shared. They call no Windows functions, but still assume Notepad, Windows control names and Windows Save boxes. The Mac prototype moves those assumptions into each platform's layer, and the Windows tests must still pass. Each platform gets its own layer for reading windows, clicking, typing and Stop. Most prototype bugs were in that layer, so expect the Mac to need its own round of fixes.
+- **One shared core.** The step loop, safety rules, option list and model client are shared. The Mac prototype moved what they assumed about Windows into each platform's layer, and the Windows tests still pass. Each platform gets its own layer for reading windows, clicking, typing and Stop. Most prototype bugs were in that layer, so expect the Mac to need its own round of fixes.
 - **Permission.** The user must turn on Accessibility for LocalSwim in System Settings, by hand. Vision would also need Screen Recording. First-run setup has to walk people through it, and say plainly when permission is missing. If it is missing or withdrawn, LocalSwim stops and never reports success.
-- **Guarding that permission.** It lets the Swift helper control other apps. The helper accepts commands only from LocalSwim's own signed controller, touches only the task's window, and must refuse any other program in tests.
-- **Blocking the internet.** As far as we know, the built-in Mac firewall only controls incoming connections. The model server can run in Apple's sandbox with no internet access. The Swift helper can't, because sandboxed apps are not allowed to operate other apps. Phase 0 tests whether the controller can. It must show a method that stops a planted leak from the controller, the helper and the app window. Without one, Mac Phase 1 waits until the partners accept a weaker, written promise. No public Mac release claims promise 1 unless it is enforced on the signed build.
+- **Guarding that permission.** It lets the Swift helper control other apps. The helper accepts commands only from LocalSwim's own signed controller, touches only the task's window, and must refuse any other program in tests. The prototype's helper does refuse them, but another program can still start the whole app with its own request. Phase 1 closes that.
+- **Blocking the internet.** The prototype puts a custom sandbox on the controller, model server and helper, and it [stopped every planted leak](../../prototype/README.md#on-githubs-macs). But Apple [doesn't support custom sandboxes](https://developer.apple.com/forums/thread/859648) in other companies' apps, so a macOS update could break it. Apple's own App Sandbox is supported, and suits the controller and model server. The helper can't use it, because sandboxed apps are not allowed to operate other apps. Our recommendation for Phase 1: App Sandbox for the controller and model server, with file checks moved to the helper, the custom sandbox for the helper only, the leak test on every change, and no start if the block can't be applied. The partners decide before Mac Phase 1 starts. The app window doesn't exist yet and needs the same test. No public Mac release claims promise 1 unless it is enforced on the signed build.
 - **Signing.** Apple requires a paid developer account to sign and notarize the app. Before Phase 1 ends, the partners choose who holds it and whose name appears. Signing keys stay in protected CI secrets. Clean-computer tests use a freshly erased or rented Mac.
 
 ### What needs approval
@@ -98,7 +98,7 @@ LocalSwim is its own app, not a fork. We skip the comparison of existing project
 
 | Phase | What the partners get | It passes when |
 | --- | --- | --- |
-| 0. Foundation | One-page design, app survey, measured speed and memory, and a throwaway prototype on each platform | The prototype does tasks 1, 2 and 5 in at least 2 of 3 runs each. **Windows: passed, 9 of 9.** Mac: not started, and it must also pass the checks below |
+| 0. Foundation | One-page design, app survey, measured speed and memory, and a throwaway prototype on each platform | The prototype does tasks 1, 2 and 5 in at least 2 of 3 runs each. **Windows: passed, 9 of 9.** Mac: [15 of 15 on GitHub's Macs](../../prototype/README.md#on-githubs-macs). Still to do: a run on the partner's Mac, and the VoiceOver check below |
 | 1. Reliable single steps | A simple build to install on both: typed requests, status panel, stop, approvals, network blocking | 190 of 200 runs pass across 10 single-step tasks, none below 16 of 20. Stop works with the app frozen, and with each system's own assistive input. Tests pass with display scaling, two monitors, stolen focus, a protected window and a locked screen. A signed test installer opens on a clean computer |
 | 2. Short tasks | The 12 tasks by text, then voice | At least 8 tasks pass 9 of 10. 20 hostile pages, emails and documents, 10 runs each, cause no unapproved risky action. 5 impossible tasks end in an honest stop. Speed targets are met |
 | 3. Private beta | Signed installer with 5 to 10 testers, including one keyboard-only and one screen reader user | Clean computer to first task in 10 minutes, not counting the download, with Smart App Control on for Windows and Gatekeeper on for the Mac |
@@ -113,7 +113,7 @@ LocalSwim is its own app, not a fork. We skip the comparison of existing project
 
 ## Effort
 
-These are estimates, not measurements. The Mac figures are the least certain, because nothing has run on a Mac yet.
+These are estimates, not measurements. The Mac figures are the least certain, because so far only the prototype has run, and only on GitHub's Macs.
 
 | Phase | Test PC running | Test Mac running | Time from the partner on Windows | Time from the partner on a Mac | Calendar |
 | --- | --- | --- | --- | --- | --- |
@@ -142,7 +142,7 @@ Windows signing costs about US$10 a month, or nothing if SignPath Foundation acc
 
 - **Every pull request:** formatting, types, unit tests, tests against a fake desktop app, secret and dependency scans, license check, and a no-network test with a stand-in model. A planted leak proves that test works. The pull request says what AI did and how it was checked.
 - **On the test PC and the test Mac:** the real-model scorecard. Only a maintainer starts it, on reviewed code from the main branch.
-- **When the partner's Mac is not available:** GitHub's Mac machines are free for public projects, so every change can be built and tested there with a stand-in model. Others have shown that these machines can grant Accessibility permission. We have not tried it. They have 7 GB of memory, too little to judge speed, so real scores come from the partner's Mac.
+- **When the partner's Mac is not available:** GitHub's Mac machines are free for public projects, so every change can be built and tested there with a stand-in model. They can grant Accessibility permission, and the Mac prototype runs there on every change. They have 7 GB of memory, too little to judge speed, so real scores come from the partner's Mac.
 - **Rules for that Mac:** the person it belongs to agrees to each session and can stop it. Runs use a separate, non-administrator account with no Apple Account, personal files or sign-ins. It is never connected to GitHub as a test machine. Accessibility is granted only to the LocalSwim test app, never Terminal, and removed after each session. Published results contain no names, serial numbers or file paths.
 - **Hardware:** support is claimed only where the full scorecard ran. AMD graphics cards, and cards with less memory than the test PC's, are "untested" until someone runs it on them. The private beta should include both.
 - **Honest scores:** six extra tasks stay outside the repo and run only at release, so the AI can't tune to them. That score is published too.
