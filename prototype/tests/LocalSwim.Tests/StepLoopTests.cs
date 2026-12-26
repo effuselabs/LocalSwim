@@ -23,6 +23,15 @@ public class StepLoopTests
     }
 
     [Fact]
+    public async Task On_a_Mac_the_note_app_is_TextEdit()
+    {
+        var desktop = new FakeDesktop { Platform = Platform.Mac };
+        var result = await new StepLoop(desktop, new StandInPicker(), _no, _ => { }).RunAsync(NoteRequest.Replace("Notepad", "TextEdit"), default);
+        Assert.Equal(Outcome.Done, result.Outcome);
+        Assert.Equal("OpenApp TextEdit", desktop.Actions[0]);
+    }
+
+    [Fact]
     public async Task Renames_only_the_named_file()
     {
         _desktop.Files["/work/a.txt"] = "A";

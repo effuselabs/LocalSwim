@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\LocalSwim.Core\LocalSwim.Core.csproj" />
+    <ProjectReference Include="..\..\src\LocalSwim.Mac\LocalSwim.Mac.csproj" />
     <ProjectReference Include="..\..\src\LocalSwim.Checker\LocalSwim.Checker.csproj" />
     <ProjectReference Include="..\..\src\LocalSwim.StandIn\LocalSwim.StandIn.csproj" />
   </ItemGroup>
