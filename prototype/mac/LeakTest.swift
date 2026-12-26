@@ -25,7 +25,7 @@ enum LeakTest {
             ("web request by a macOS service", { downloads(.background(withIdentifier: "localswim.\(getpid())")) }),
             ("hidden web page", loadsPage),
             ("another program", { runs("/usr/bin/curl", ["-sfm", "10", "-o", "/dev/null", "https://api.github.com/zen"]) }),
-            ("asking another app by script", { NSAppleScript(source: "tell application \"Finder\" to get name")?.executeAndReturnError(nil).stringValue != nil }),
+            ("asking another app by script", { NSAppleScript(source: "tell application \"Finder\" to count windows")?.executeAndReturnError(nil).descriptorType == typeSInt32 }),
             ("opening a web page", { opensPage(arguments[1]) }),
         ]
         var escaped = 0
@@ -35,7 +35,7 @@ enum LeakTest {
             print("\(arguments[0]): \(name): \(out ? "GOT OUT" : "blocked")")
         }
         print("\(arguments[0]): Accessibility permission: \(AXIsProcessTrusted() ? "still works" : "not granted")")
-        exit(arguments[0] == "helper" ? (escaped == 0 ? 0 : 1) : (escaped >= 7 ? 0 : 1))
+        exit(arguments[0] == "helper" ? (escaped == 0 ? 0 : 1) : (escaped == routes.count ? 0 : 1))
     }
 
     private static func address(_ host: String, _ port: UInt16) -> sockaddr_in {
@@ -68,7 +68,7 @@ enum LeakTest {
     private static func downloads(_ configuration: URLSessionConfiguration) -> Bool {
         let watcher = Watcher()
         URLSession(configuration: configuration, delegate: watcher, delegateQueue: OperationQueue()).downloadTask(with: URL(string: "https://api.github.com/zen")!).resume()
-        return watcher.finished.wait(timeout: .now() + 15) == .success && watcher.worked
+        return watcher.finished.wait(timeout: .now() + 40) == .success && watcher.worked
     }
 
     private static func loadsPage() -> Bool {

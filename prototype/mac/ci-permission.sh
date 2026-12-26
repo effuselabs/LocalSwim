@@ -26,5 +26,5 @@ case "$1" in
     csreq -r "$d/r.txt" -b "$d/r.bin"
     edit "INSERT OR REPLACE INTO access(service,client,client_type,auth_value,auth_reason,auth_version,csreq,indirect_object_identifier,flags,last_modified) VALUES('kTCCServiceAccessibility','$id',0,2,4,1,X'$(xxd -p "$d/r.bin" | tr -d '\n')','UNUSED',0,$(date +%s));"
     rm -r "$d" ;;
-  revoke) edit "DELETE FROM access WHERE service='kTCCServiceAccessibility' AND client='$id';" ;;
+  revoke) sudo tccutil reset Accessibility "$id" ;; # Apple's own tool, so running programs are told, as they are by System Settings.
 esac

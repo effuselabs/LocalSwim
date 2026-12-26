@@ -111,10 +111,16 @@ final class Launcher {
             var isFolder: ObjCBool = false
             guard FileManager.default.fileExists(atPath: ask.argument, isDirectory: &isFolder), isFolder.boolValue
             else { return Launched(problem: "that folder does not exist") }
-            return wait { done in
+            return wait({ nil }) { done in
                 NSWorkspace.shared.open([URL(fileURLWithPath: ask.argument)], withApplicationAt: URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app"),
                                         configuration: options, completionHandler: done)
             }
+        case "select":
+            let file = URL(fileURLWithPath: ask.argument)
+            guard request.contains("\"\(file.deletingLastPathComponent().path)\""), FileManager.default.fileExists(atPath: file.path)
+            else { return Launched(problem: "that file is not in the folder in the request") }
+            DispatchQueue.main.sync { NSWorkspace.shared.activateFileViewerSelecting([file]) }
+            return Launched()
         case "page":
             let addresses = request.split(whereSeparator: { " \"\n\t".contains($0) }).map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ".,)")) }
             guard ask.argument.hasPrefix("http"), addresses.contains(ask.argument) else { return Launched(problem: "that address is not in the request") }
@@ -131,10 +137,13 @@ final class Launcher {
 
     private func openApp(_ id: String, _ options: NSWorkspace.OpenConfiguration) -> Launched {
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { return Launched(problem: "the app was not found") }
-        return wait { NSWorkspace.shared.openApplication(at: url, configuration: options, completionHandler: $0) }
+        // Chrome can start without macOS ever reporting that it did, so also look for a new copy.
+        let before = Set(NSRunningApplication.runningApplications(withBundleIdentifier: id).map(\.processIdentifier))
+        return wait({ NSRunningApplication.runningApplications(withBundleIdentifier: id).first { !before.contains($0.processIdentifier) } },
+                    { NSWorkspace.shared.openApplication(at: url, configuration: options, completionHandler: $0) })
     }
 
-    private func wait(_ start: @escaping (@escaping (NSRunningApplication?, Error?) -> Void) -> Void) -> Launched {
+    private func wait(_ look: @escaping () -> NSRunningApplication?, _ start: @escaping (@escaping (NSRunningApplication?, Error?) -> Void) -> Void) -> Launched {
         let done = DispatchSemaphore(value: 0)
         let box = Box(Launched(problem: "the app did not open"))
         DispatchQueue.main.async {
@@ -143,8 +152,11 @@ final class Launcher {
                 done.signal()
             }
         }
-        _ = done.wait(timeout: .now() + 60)
-        return box.value
+        for _ in 0..<60 {
+            if done.wait(timeout: .now() + 1) == .success { return box.value }
+            if let app = DispatchQueue.main.sync(execute: look) { return Launched(pid: app.processIdentifier) }
+        }
+        return Launched(problem: "the app did not open")
     }
 
     // ---- Starting the other parts ----

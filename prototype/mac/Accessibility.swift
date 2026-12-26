@@ -8,6 +8,8 @@ extension AXUIElement {
     }
 
     func text(_ name: String) -> String { value(name) as? String ?? "" }
+    /// Many controls, such as TextEdit's text area, don't say whether they are enabled. Those are.
+    var isEnabled: Bool { value(kAXEnabledAttribute) as? Bool ?? !role.isEmpty }
     func isTrue(_ name: String) -> Bool { value(name) as? Bool ?? false }
 
     func element(_ name: String) -> AXUIElement? {

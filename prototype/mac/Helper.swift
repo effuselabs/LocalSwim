@@ -124,7 +124,7 @@ final class Helper {
     }
 
     private func items(_ found: [AXUIElement?]) -> [Item] {
-        found.compactMap { $0 }.filter { $0.isTrue(kAXEnabledAttribute) }.prefix(maxItems).compactMap { element in
+        found.compactMap { $0 }.filter { $0.isEnabled }.prefix(maxItems).compactMap { element in
             kind(of: element).map { remember(element, $0, name(of: element)) }
         }
     }
@@ -156,7 +156,7 @@ final class Helper {
     private func stillThere(_ target: Item) -> Bool {
         guard let element = elements[target.id], !element.role.isEmpty else { return false }
         if target.kind == "File" { return files().contains { $0.name == target.name } }
-        return element.isTrue(kAXEnabledAttribute) && name(of: element) == target.name
+        return element.isEnabled && name(of: element) == target.name
     }
 
     // ---- Acting ----
@@ -174,7 +174,7 @@ final class Helper {
             switch request.kind {
             case "Type": return try type(element, request.text)
             case "Choose": return try choose(element, request.text)
-            case "Rename": return try rename(element, target.name, request.text)
+            case "Rename": return try rename(target.name, request.text)
             default: return try click(element)
             }
         default: return unchanged("LocalSwim can't do that yet")
@@ -200,9 +200,14 @@ final class Helper {
         return try wait(45) { !self.pageControls().isEmpty } ? done("the page is open") : unsure("the page opened but its controls can't be read")
     }
 
-    private func open(_ launch: Launch, _ isRight: @escaping (AXUIElement) -> Bool = { _ in true }) throws {
+    private func ask(_ launch: Launch) throws -> Launched {
         launcher.write(launch)
-        guard let line = launcher.read(), let opened = try? JSONDecoder().decode(Launched.self, from: line) else { throw Problem("the launcher did not answer") }
+        guard let line = launcher.read(), let answer = try? JSONDecoder().decode(Launched.self, from: line) else { throw Problem("the launcher did not answer") }
+        return answer
+    }
+
+    private func open(_ launch: Launch, _ isRight: @escaping (AXUIElement) -> Bool = { _ in true }) throws {
+        let opened = try ask(launch)
         guard opened.problem.isEmpty else { throw Problem(opened.problem) }
         pid = opened.pid
         process = AXUIElementCreateApplication(pid)
@@ -251,11 +256,15 @@ final class Helper {
         return try wait(3) { self.contents(element) == text } ? done("chosen and read back") : unsure("the list shows \"\(contents(element))\"")
     }
 
-    private func rename(_ file: AXUIElement, _ old: String, _ new: String) throws -> Reply {
+    private func rename(_ old: String, _ new: String) throws -> Reply {
         if new.isEmpty || new.contains("/") || new.contains(":") || new.hasPrefix(".") { return unchanged("that is not a valid file name") }
         if (new as NSString).pathExtension != (old as NSString).pathExtension { return unchanged("changing the kind of file is not supported yet") }
         guard try bringToFront() else { return unchanged("another window is in front (\(frontApp()))") }
-        try select(file)
+        // The launcher does this, because Finder ignores a selection made through the Accessibility API.
+        let selected = try ask(Launch(what: "select", argument: (folder as NSString).appendingPathComponent(old)))
+        guard selected.problem.isEmpty else { return unchanged(selected.problem) }
+        usleep(500_000)
+        guard try bringToFront() else { return unchanged("another window is in front (\(frontApp()))") }
         try press(Key.enter)
 
         var box: AXUIElement?
@@ -277,19 +286,6 @@ final class Helper {
         let files = FileManager.default, place = folder as NSString
         return try wait(5) { files.fileExists(atPath: place.appendingPathComponent(new)) && !files.fileExists(atPath: place.appendingPathComponent(old)) }
             ? done("renamed and checked on disk") : unsure("the file does not have its new name")
-    }
-
-    private func select(_ file: AXUIElement) throws {
-        var item = file
-        while let parent = item.element(kAXParentAttribute) {
-            switch parent.role {
-            case kAXOutlineRole: parent.set(kAXSelectedRowsAttribute, [item]); return
-            case kAXListRole: parent.set(kAXSelectedChildrenAttribute, [file]); if parent.identifier == "IconView" { usleep(200_000); return }
-            case kAXWindowRole: throw Problem("the file can't be selected in this view")
-            default: break
-            }
-            item = parent
-        }
     }
 
     private func openSaveBox() throws -> Reply {
