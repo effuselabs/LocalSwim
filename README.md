@@ -5,10 +5,10 @@
 
 **Talk to your computer. Only your computer.**
 
-LocalSwim is a planned desktop agent that you control by voice or text. You ask, and it clicks, types and moves between your apps. The goal is to run all of it on your own machine, with nothing sent to an AI vendor.
+LocalSwim is a planned desktop agent for Windows and Mac that you control by voice or text. You ask, and it clicks, types and moves between your apps. The goal is to run all of it on your own machine, with nothing sent to an AI vendor.
 
 > [!NOTE]
-> **Status: early prototype.** There is nothing to install yet, only a [throwaway trial](prototype/README.md). This page describes what we intend to build, and it will change as decisions are made.
+> **Status: early prototype.** There is nothing to install yet, only a [throwaway trial](prototype/README.md) that runs on Windows. Nothing runs on a Mac yet. This page describes what we intend to build, and it will change as decisions are made.
 
 ## Why
 
@@ -25,7 +25,7 @@ These are goals, not finished features.
 
 ## Not decided yet
 
-- Which operating systems come first, and what hardware is needed
+- What hardware each system needs
 - Which AI models it will use
 
 ## How it is being built
@@ -40,6 +40,7 @@ LocalSwim is an [Effuse Labs](https://github.com/effuselabs) project. Jeremy Shi
 | --- | --- |
 | [Design](docs/design.md) | How the app is put together, on one page |
 | [Prototype](prototype/README.md) | The Phase 0 trial, and how to run it |
+| [Open questions](docs/open-questions.md) | What is still undecided, and who can answer it |
 | [Contributing](CONTRIBUTING.md) | How to share ideas and propose changes |
 | [Instructions for AI agents](AGENTS.md) | Shared rules for any AI tool working on the project |
 | [Security](SECURITY.md) | How to report a security problem |

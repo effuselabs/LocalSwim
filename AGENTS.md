@@ -9,7 +9,8 @@ Everything you need is in this repo. If a decision was made in a private chat, i
 1. The issue you were given, including its comments
 2. [`docs/plan/README.md`](docs/plan/README.md): what we are building, in what order, and what must be true to move on
 3. [`docs/decisions/`](docs/decisions/): choices already made. Don't reopen one unless your person asks
-4. The README in the folder you will change, for its build and test commands
+4. [`docs/open-questions.md`](docs/open-questions.md): what is not settled yet. Don't guess an answer. Ask, and update the page when it is answered
+5. The README in the folder you will change, for its build and test commands
 
 ## Before you start
 
@@ -29,6 +30,7 @@ Everything you need is in this repo. If a decision was made in a private chat, i
 ## While you work
 
 - Stay inside the issue. Open a new issue for anything else you find.
+- LocalSwim is meant for Windows and Mac. Keep code for one system out of `LocalSwim.Core`, and say which systems you tested on.
 - Keep pull requests small enough for a person to read in one sitting.
 - Run the checks for the folder you changed. Never skip, delete or weaken a test to make it pass.
 - Report results as they are. Say what failed and what you did not test.
