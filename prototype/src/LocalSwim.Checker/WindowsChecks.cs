@@ -35,6 +35,14 @@ internal sealed class WindowsChecks : ISystemChecks
         keybd_event(0x1B, 0, 2, 0);
     }
 
+    [DllImport("ntdll.dll")] private static extern int NtSuspendProcess(nint process);
+
+    public void Freeze(string part)
+    {
+        foreach (var process in Process.GetProcessesByName(part == "app" ? "notepad" : "localswim-" + part))
+            Console.WriteLine($"  Froze {process.ProcessName}: {(NtSuspendProcess(process.Handle) == 0 ? "yes" : "NO")}");
+    }
+
     public string NoteApp => "Notepad";
     public string? NotReady => NoteIsOpen() ? "Save your notes and close Notepad first. The checker closes Notepad after every run." : null;
     public bool NoteIsOpen() => Process.GetProcessesByName("notepad").Length > 0;

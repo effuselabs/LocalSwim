@@ -10,7 +10,10 @@ internal static class SafeInput
 {
     public const ushort Enter = 0x0D, Escape = 0x1B, End = 0x23, F2 = 0x71, Control = 0x11;
 
-    private const uint KeyUp = 0x2, Unicode = 0x4, LeftDown = 0x2, LeftUp = 0x4;
+    /// <summary>Marks every key and click LocalSwim sends, so the watchdog can tell them from the person's.</summary>
+    public const nint Tag = 0x4C53574D;
+
+    private const uint KeyUp = 0x2, Unicode = 0x4, LeftDown = 0x2, LeftUp = 0x4, Move = 0x1, Absolute = 0x8000, WholeDesktop = 0x4000;
     private static readonly Lock Gate = new();
     private static Native.Point _expected;
 
@@ -52,10 +55,34 @@ internal static class SafeInput
         stop.ThrowIfCancellationRequested();
         lock (Gate)
         {
-            Native.SetCursorPos(x, y);
+            MoveTo(x, y);
             Native.GetCursorPos(out _expected);
         }
         Send(Mouse(LeftDown), Mouse(LeftUp));
+    }
+
+    /// <summary>Moves the pointer as tagged input and waits for it to arrive.</summary>
+    private static void MoveTo(int x, int y)
+    {
+        const int left = 76, top = 77, width = 78, height = 79;
+        static int Scale(int value, int start, int size) => (int)Math.Round((value - start) * 65535.0 / Math.Max(1, size - 1));
+        Send(Mouse(Move | Absolute | WholeDesktop, Scale(x, Native.GetSystemMetrics(left), Native.GetSystemMetrics(width)),
+            Scale(y, Native.GetSystemMetrics(top), Native.GetSystemMetrics(height))));
+        for (var i = 0; i < 20; i++)
+        {
+            Native.GetCursorPos(out var now);
+            if (Math.Abs(now.X - x) <= 2 && Math.Abs(now.Y - y) <= 2) return;
+            Thread.Sleep(5);
+        }
+        throw new InvalidOperationException("The pointer could not be moved to the control.");
+    }
+
+    /// <summary>Lets go of anything LocalSwim could have been holding when it was ended.</summary>
+    public static void ReleaseEverything()
+    {
+        const int leftButton = 0x01;
+        if ((Native.GetAsyncKeyState(Control) & 0x8000) != 0) Send(Key(Control, '\0', KeyUp));
+        if ((Native.GetAsyncKeyState(leftButton) & 0x8000) != 0) Send(Mouse(LeftUp));
     }
 
     public static void Nudge() => Send(Mouse(0));
@@ -63,10 +90,11 @@ internal static class SafeInput
     private static Native.Input Key(ushort vk, char character, uint flags) => new()
     {
         Type = 1,
-        Data = new() { Key = new() { Vk = vk, Scan = character, Flags = flags } },
+        Data = new() { Key = new() { Vk = vk, Scan = character, Flags = flags, Extra = Tag } },
     };
 
-    private static Native.Input Mouse(uint flags) => new() { Type = 0, Data = new() { Mouse = new() { Flags = flags } } };
+    private static Native.Input Mouse(uint flags, int x = 0, int y = 0) =>
+        new() { Type = 0, Data = new() { Mouse = new() { X = x, Y = y, Flags = flags, Extra = Tag } } };
 
     private static void Send(params Native.Input[] inputs)
     {

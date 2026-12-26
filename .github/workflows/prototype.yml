@@ -3,7 +3,7 @@ name: Prototype
 
 on:
   push:
-    paths: ["prototype/**", ".github/workflows/prototype.yml"]
+    paths: ["prototype/**", "src/**", "tests/**", "Directory.Build.props", ".github/workflows/prototype.yml"]
   workflow_dispatch:
 
 permissions:
@@ -58,6 +58,35 @@ jobs:
         working-directory: prototype
         env: { STANDIN_DELAY_MS: 6000 }
         run: checker/localswim-checker.exe --agent app/localswim.exe --server standin/standin-model.exe --model standin --out stop-results --stop-test yes --timeout 90
+      # The new app's programs: the controller and the watchdog run separately. A test window stands in for the app window.
+      - name: Build the app's programs
+        if: always()
+        shell: pwsh
+        run: |
+          foreach ($p in 'src/LocalSwim.Controller', 'src/LocalSwim.Watchdog', 'tests/LocalSwim.TestWindow') {
+            dotnet publish $p -c Release -r ${{ matrix.rid }} --self-contained -o swim
+            if ($LASTEXITCODE) { exit 1 }
+          }
+      - name: Run tasks 1, 2 and 5 with the app's programs
+        if: always()
+        run: prototype/checker/localswim-checker.exe --agent swim/localswim-test-window.exe --server prototype/standin/standin-model.exe --model standin --out swim-results/tasks --runs 4 --seed ${{ github.run_number }} --timeout 180
+      - name: Stop while the model is busy, and with parts frozen
+        if: always()
+        shell: pwsh
+        env: { STANDIN_DELAY_MS: 6000 }
+        run: |
+          $failed = 0
+          foreach ($freeze in '', 'app', 'controller') {
+            "== Frozen: $(if ($freeze) { $freeze } else { 'nothing' })"
+            $more = if ($freeze) { '--freeze', $freeze, '--freeze-seconds', '2' } else { @() }
+            prototype/checker/localswim-checker.exe --agent swim/localswim-test-window.exe --server prototype/standin/standin-model.exe --model standin --out "swim-results/stop-$freeze" --stop-test yes --timeout 90 @more
+            if ($LASTEXITCODE) { $failed++ }
+          }
+          exit $failed
+      - name: Show what the app's programs did
+        if: always()
+        shell: pwsh
+        run: Get-ChildItem swim-results -Recurse -Filter localswim.txt | ForEach-Object { "== $($_.Directory.Parent.Name)/$($_.Directory.Name)"; Get-Content $_ }
       - name: Show what LocalSwim did
         if: always()
         shell: pwsh

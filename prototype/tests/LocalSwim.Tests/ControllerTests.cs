@@ -19,7 +19,7 @@ public sealed class ControllerTests : IDisposable
     public ControllerTests()
     {
         _window = new(new StreamReader(_up), new StreamWriter(_down));
-        _client = new(_window, () => { _ended++; _up.Dispose(); }, TimeSpan.FromMilliseconds(500));
+        _client = new(_window, () => _ended++, TimeSpan.FromMilliseconds(500));
     }
 
     public void Dispose()
@@ -114,6 +114,17 @@ public sealed class ControllerTests : IDisposable
     }
 
     [Fact]
+    public async Task A_watchdog_that_closes_is_not_called_the_persons_stop()
+    {
+        _watchdog.Lost = true;
+        _desktop.Interfere = _ => { _watchdog.Source.Cancel(); return null; };
+        _ = StartController();
+        var result = await Ask(Quoted);
+        Assert.Equal(Outcome.Failed, result.Outcome);
+        Assert.DoesNotContain("by you", result.Message);
+    }
+
+    [Fact]
     public async Task The_window_closing_is_a_stop()
     {
         _desktop.Files["/work/note.txt"] = "old";
@@ -149,6 +160,7 @@ public sealed class ControllerTests : IDisposable
     {
         public CancellationTokenSource Source { get; } = new();
         public volatile bool Watching = true, Asking;
+        public bool Lost { get; set; }
         public CancellationToken Stop => Source.Token;
         public bool IsWatching() => Watching;
         public IDisposable WhileAsking() { Asking = true; return this; }

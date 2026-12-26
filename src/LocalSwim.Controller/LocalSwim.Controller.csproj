@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>localswim-controller</AssemblyName>
+    <ApplicationManifest>../LocalSwim.Windows/app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="../LocalSwim.Windows/LocalSwim.Windows.csproj" /></ItemGroup>
+</Project>

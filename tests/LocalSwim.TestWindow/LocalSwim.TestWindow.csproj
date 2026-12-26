@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>localswim-test-window</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/LocalSwim.Core/LocalSwim.Core.csproj" />
+    <ProjectReference Include="../../src/LocalSwim.Windows/LocalSwim.Windows.csproj" />
+  </ItemGroup>
+</Project>

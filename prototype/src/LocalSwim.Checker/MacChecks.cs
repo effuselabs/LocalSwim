@@ -63,6 +63,9 @@ internal sealed class MacChecks : ISystemChecks
         _ = CGWarpMouseCursorPosition(at with { X = at.X > 300 ? at.X - 200 : at.X + 200 });
     }
 
+    public void Freeze(string part) => Run("/usr/bin/pkill", "-STOP", "-n", "-f",
+        part == "helper" ? "LocalSwim.app/Contents/MacOS/LocalSwim serve" : "TextEdit.app/Contents/MacOS/TextEdit");
+
     public void TapEscape()
     {
         foreach (var down in new[] { true, false })

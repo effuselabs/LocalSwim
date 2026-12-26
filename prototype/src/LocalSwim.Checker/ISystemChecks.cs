@@ -20,4 +20,7 @@ internal interface ISystemChecks
     bool NoteIsOpen();
     void MoveMouse();
     void TapEscape();
+
+    /// <summary>Stands in for a crash or hang. The part is "app" for the app LocalSwim is using, or one of its own programs.</summary>
+    void Freeze(string part);
 }

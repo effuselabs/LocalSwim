@@ -28,6 +28,8 @@ public sealed class Controller(Link window, IWatchdog watchdog, Func<Cancellatio
         catch (OperationCanceledException) { result = new(Outcome.Stopped, "Stopped by you. Nothing was changed.", []); }
         catch (PickerException e) { result = new(Outcome.Failed, e.Message + " Nothing was changed.", []); }
         catch (Exception e) { result = new(Outcome.Failed, $"LocalSwim hit a problem: {e.Message}", []); }
+        if (result.Outcome == Outcome.Stopped && watchdog.Lost)
+            result = result with { Outcome = Outcome.Failed, Message = result.Message.Replace("Stopped by you", "Stopped, because the part that watches for Stop closed") };
         window.Send(new Finished(result.Outcome, result.Message));
         return result.Outcome;
     }
