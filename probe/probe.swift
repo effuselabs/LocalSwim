@@ -9,7 +9,7 @@ var args = Array(CommandLine.arguments.dropFirst())
 if let i = args.firstIndex(of: "--seatbelt") {
     args.remove(at: i)
     var e: UnsafeMutablePointer<CChar>? = nil
-    let p = "(version 1)(allow default)(deny network*)(deny process-exec*)"
+    let p = "(version 1)(allow default)(deny network*)(deny process-exec*)(deny mach-lookup (global-name-prefix \"com.apple.nsurlsessiond\"))"
     print("sandbox_init", sandbox_init(p, 0, &e), e.map { String(cString: $0) } ?? "")
 }
 func at(_ e: AXUIElement, _ a: String) -> CFTypeRef? { var v: CFTypeRef?; return AXUIElementCopyAttributeValue(e, a as CFString, &v) == .success ? v : nil }
@@ -53,10 +53,17 @@ func launch(_ id: String, _ a: [String], new: Bool) -> NSRunningApplication? {
 switch args.first ?? "" {
 case "trust": print("AXIsProcessTrusted", AXIsProcessTrusted(), "post", CGPreflightPostEventAccess(), "listen", CGPreflightListenEventAccess())
 case "front": print("front", NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "nil"); print(NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }.map { $0.bundleIdentifier ?? "?" })
+case "openurl":
+    var done = false; let c = NSWorkspace.OpenConfiguration(); c.activates = false
+    NSWorkspace.shared.open(URL(string: args[1])!, configuration: c) { a, e in print("open url ->", a?.bundleIdentifier ?? "nil", e.map { "\($0)" } ?? "no error"); done = true }
+    let end = Date().addingTimeInterval(15); while !done && Date() < end { spin(0.1) }
+case "files":
+    print("read", (try? String(contentsOfFile: args[1], encoding: .utf8)) ?? "nil", "exists", FileManager.default.fileExists(atPath: args[1]), "list", (try? FileManager.default.contentsOfDirectory(atPath: (args[1] as NSString).deletingLastPathComponent)) ?? ["denied"])
 case "leak":
     print("tcp 1.1.1.1:443      ", tcp("1.1.1.1", 443)); print("tcp loopback :22     ", tcp("127.0.0.1", 22))
     print("udp 8.8.8.8:53       ", udp()); print("dns example          ", dns()); print("dns github           ", dnsReal())
     print("URLSession           ", url(.ephemeral)); print("URLSession background", url(.background(withIdentifier: "ls.\(getpid())")))
+    print("system service (xpc nsurlstorage) skipped")
     print("curl child           ", sh("/usr/bin/curl", ["-sS","-m","10","-o","/dev/null","https://api.github.com/zen"]))
     print("AX trusted           ", AXIsProcessTrusted())
 case "textedit":

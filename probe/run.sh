@@ -1,32 +1,34 @@
-set -x
-sw_vers; sysctl hw.memsize hw.ncpu; csrutil status
-cd probe; swiftc -O probe.swift -o probe 2>&1 | grep -E "error|warning: unre" ; ls -la probe
-s() { echo "::group::$*"; "$@"; echo "::endgroup::"; }
-s ./probe front; s ./probe trust; s ./probe pointer
-s ./probe leak
-s ./probe --seatbelt leak
-# App Sandbox, no network permission
-mkdir -p SB.app/Contents/MacOS; cp probe SB.app/Contents/MacOS/SB
-cat > SB.app/Contents/Info.plist <<'P'
-<plist version="1.0"><dict><key>CFBundleIdentifier</key><string>io.localswim.sb</string><key>CFBundleExecutable</key><string>SB</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>
-P
-cat > sb.ent <<'P'
-<plist version="1.0"><dict><key>com.apple.security.app-sandbox</key><true/></dict></plist>
-P
-codesign -f -s - --entitlements sb.ent SB.app
-s SB.app/Contents/MacOS/SB leak
-# Own app identity, not granted
-mkdir -p PL.app/Contents/MacOS; cp probe PL.app/Contents/MacOS/PL
-sed 's/io.localswim.sb/io.localswim.pl/;s/>SB</>PL</' SB.app/Contents/Info.plist > PL.app/Contents/Info.plist
-codesign -f -s - PL.app
-open -W -n --stdout /tmp/o1 PL.app --args trust; cat /tmp/o1
-s ./probe textedit
-s ./probe --seatbelt textedit
+cd probe; swiftc probe.swift -o probe
+s() { echo "== $*"; "$@"; }
 mkdir -p /tmp/work; echo a > /tmp/work/report-1.txt; echo b > /tmp/work/report-2.txt
-s ./probe finder /tmp/work
-printf '<title>T</title><label for=a>Full name</label><input id=a><label for=d>Day</label><select id=d><option value="">Choose one<option>Monday<option>Friday</select><label for=c>Comments</label><textarea id=c></textarea><button>Submit</button>' > /tmp/work/f.html
-(cd /tmp/work && python3 -m http.server 8123 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 1
-s ./probe chrome http://127.0.0.1:8123/f.html
-s ./probe --seatbelt chrome http://127.0.0.1:8123/f.html
-screencapture -x /tmp/s.png; ls -la /tmp/s.png
+printf '<title>T</title><label for=a>Full name</label><input id=a><button>Submit</button>' > /tmp/work/f.html
+(cd /tmp/work && python3 -m http.server 8123 --bind 127.0.0.1 >/tmp/http.log 2>&1 &)
+app() { mkdir -p $1.app/Contents/MacOS; cp probe $1.app/Contents/MacOS/$1
+echo "<plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>io.localswim.$1</string><key>CFBundleExecutable</key><string>$1</string><key>CFBundlePackageType</key><string>APPL</string><key>LSUIElement</key><true/></dict></plist>" > $1.app/Contents/Info.plist; }
+echo '<plist version="1.0"><dict><key>com.apple.security.app-sandbox</key><true/></dict></plist>' > sb.ent
+app SB; codesign -f -s - --entitlements sb.ent SB.app
+s ./probe --seatbelt leak
+SB=SB.app/Contents/MacOS/SB
+s $SB files /tmp/work/report-1.txt
+s $SB textedit
+s $SB finder /tmp/work
+s $SB openurl http://127.0.0.1:8123/leak-from-appsandbox
+s ./probe --seatbelt openurl http://127.0.0.1:8123/leak-from-seatbelt
+sleep 6; cat /tmp/http.log
+s $SB chrome http://127.0.0.1:8123/f.html
+ls -d /tmp/prof-*
+# Permission across an update: ad-hoc against a self-signed certificate
+P=pw; openssl req -x509 -newkey rsa:2048 -nodes -keyout k.pem -out c.pem -days 30 -subj "/CN=LocalSwim Test" -addext "keyUsage=critical,digitalSignature" -addext "extendedKeyUsage=critical,codeSigning" 2>/dev/null
+/usr/bin/openssl pkcs12 -export -inkey k.pem -in c.pem -out c.p12 -passout pass:$P
+security create-keychain -p $P t.keychain; security unlock-keychain -p $P t.keychain; security import c.p12 -k t.keychain -P $P -T /usr/bin/codesign
+security set-key-partition-list -S apple-tool:,apple: -s -k $P t.keychain >/dev/null; security list-keychains -d user -s t.keychain login.keychain
+security find-identity t.keychain
+upd() { # name identity
+ app $1; codesign -f -s "$2" $1.app; codesign -d -r- $1.app 2>&1 | tail -1
+ codesign -d -r- $1.app 2>/dev/null | sed 's/^# //;s/designated => //' > r.txt; csreq -r r.txt -b r.bin; X=$(xxd -p r.bin | tr -d '\n')
+ sudo sqlite3 -cmd ".timeout 10000" "/Library/Application Support/com.apple.TCC/TCC.db" "INSERT OR REPLACE INTO access(service,client,client_type,auth_value,auth_reason,auth_version,csreq,indirect_object_identifier,flags,last_modified) VALUES('kTCCServiceAccessibility','io.localswim.$1',0,2,4,1,X'$X','UNUSED',0,$(date +%s));"
+ sudo killall tccd; sleep 2; open -n --stdout /tmp/$1.1 $1.app --args trust; sleep 3; echo "$1 version 1: $(cat /tmp/$1.1)"
+ echo 'print("")' > /dev/null; sed 's/print("?")/print("version 2")/' probe.swift > p2.swift; [ -f probe2 ] || swiftc p2.swift -o probe2; cp probe2 $1.app/Contents/MacOS/$1; codesign -f -s "$2" $1.app
+ open -n --stdout /tmp/$1.2 $1.app --args trust; sleep 3; echo "$1 version 2: $(cat /tmp/$1.2)"; }
+upd adhoc -; upd certd "LocalSwim Test"
 exit 0
