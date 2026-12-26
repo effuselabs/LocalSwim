@@ -27,11 +27,18 @@ public sealed class Places(IReadOnlyList<KeyValuePair<string, string>> known) : 
         foreach (var (key, path) in known)
             if (string.Equals(key, name, StringComparison.OrdinalIgnoreCase)) return FolderExists(path) ? path : null;
         if (name.Length == 0 || name is "." or ".." || name.IndexOfAny(['\\', '/', ':']) >= 0) return null;
-        var inside = Usual.Select(folder => Path.Combine(folder, name)).Where(FolderExists).Distinct().ToList();
+        // Listed rather than guessed, so the path has the folder's real capitals on every system.
+        var inside = Usual.SelectMany(FoldersIn).Where(f => string.Equals(Path.GetFileName(f), name, StringComparison.OrdinalIgnoreCase)).Distinct().ToList();
         return inside.Count == 1 ? inside[0] : null;
     }
 
     public bool FolderExists(string path) => Directory.Exists(path);
+
+    private static IReadOnlyList<string> FoldersIn(string folder)
+    {
+        try { return [.. Directory.EnumerateDirectories(folder)]; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return []; }
+    }
 
     public IReadOnlyList<string> FilesIn(string folder)
     {

@@ -121,7 +121,7 @@ public class RequestReaderTests
         {
             Directory.CreateDirectory(Path.Combine(work, "Documents", "Invoices"));
             var places = new Places([new("Documents", Path.Combine(work, "Documents")), new("Desktop", Path.Combine(work, "Desktop"))]);
-            Assert.Equal(Path.Combine(work, "Documents", "Invoices"), places.Named("invoices") ?? places.Named("Invoices"));
+            Assert.Equal(Path.Combine(work, "Documents", "Invoices"), places.Named("invoices"));
             Assert.Null(places.Named("Desktop")); // Not on disk.
             Assert.Null(places.Named(".."));
             Assert.Empty(places.FilesIn(Path.Combine(work, "nothing")));
