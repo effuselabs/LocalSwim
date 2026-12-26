@@ -63,6 +63,23 @@ On Windows, use `app\localswim.exe run --request "open Calculator"`. A search se
 
 **Not tried on a real Mac or PC yet.** Only the shared code has been tested.
 
+## Trying another way
+
+When a way doesn't work, LocalSwim notes it, doesn't offer its last step again, and tries another, up to three ways. Then it stops and lists what it tried. It doesn't try again after a No, a stop, a step that may have half happened, or a request with quoted values that was partly done.
+
+- **Is it fixed?** Without quoted values, code can't tell. LocalSwim asks the person, and never claims success when nobody can answer. That is always the case on a Mac until there is an app window.
+- **Web search is not connected yet.** The loop can use one, and asks once per job. The part that opens the results and reads them has to be written for each system.
+- **Private details.** Code removes quoted values, web and email addresses, paths, file names and long numbers from the search words. It asks again if a word came from the screen. Names of people in the request are left to the model, so the person should read the words before saying yes.
+
+On 26 December 2026 both models wrote searches for 15 made-up problems, such as "the wifi thing is gone from the top of my screen". One AI read the results, so treat this as a first look:
+
+| Model | Usable searches |
+| --- | --- |
+| 4B | 15 of 15 |
+| 2B | 12 of 15. One was copied from an example in the instructions |
+
+With rules and no examples, the 2B model copied the rules into almost every search. These were 4-bit files from Docker Hub, not the ones this prototype downloads.
+
 ## Results
 
 **The prototype passed the plan's test: 9 of 9 runs on the test PC**, on 25 December 2026, Winnipeg time. The gate was 2 of 3 for each task.

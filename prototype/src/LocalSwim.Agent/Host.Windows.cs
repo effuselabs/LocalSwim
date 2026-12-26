@@ -8,6 +8,7 @@ namespace LocalSwim.Agent;
 internal sealed class Host(Action forceQuit) : IDisposable
 {
     public const string StopHint = "Press Esc or move the mouse to stop.";
+    public const bool CanAsk = true;
     private readonly StopWatcher _watcher = new(forceQuit);
 
     public CancellationToken Stop => _watcher.Token;
@@ -17,7 +18,7 @@ internal sealed class Host(Action forceQuit) : IDisposable
     public bool Confirm() => _watcher.WhilePaused(() =>
     {
         while (Console.KeyAvailable) Console.ReadKey(intercept: true); // Ignore anything typed before the question.
-        Console.Write("Allow it? Type yes, or press Enter for No: ");
+        Console.Write("Type yes, or press Enter for No: ");
         return string.Equals(Console.ReadLine()?.Trim(), "yes", StringComparison.OrdinalIgnoreCase);
     });
 

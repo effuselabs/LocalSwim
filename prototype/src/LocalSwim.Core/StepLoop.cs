@@ -6,7 +6,14 @@ public enum Outcome { Done, Stopped, NeedsUser, Failed }
 
 public sealed record StepRecord(int Number, string Action, string Result, double ModelMs, double ActMs, int Options);
 
-public sealed record RunResult(Outcome Outcome, string Message, IReadOnlyList<StepRecord> Steps);
+public sealed record RunResult(Outcome Outcome, string Message, IReadOnlyList<StepRecord> Steps)
+{
+    /// <summary>True when nothing is left half done, so another way may be tried.</summary>
+    public bool Stuck { get; init; }
+
+    /// <summary>The last action that was tried. Empty when there was none.</summary>
+    public string LastKey { get; init; } = "";
+}
 
 /// <summary>Read the window, pick, check the rules, check the target, act, check the result. Repeat.</summary>
 public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approver, Action<string> log)
@@ -14,22 +21,23 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
     public const int MaxSteps = 15;
     private const int MaxBadPicks = 3;
 
-    public async Task<RunResult> RunAsync(string requestText, CancellationToken stop)
+    public async Task<RunResult> RunAsync(string requestText, CancellationToken stop, IReadOnlyList<string>? notes = null, IReadOnlySet<string>? banned = null)
     {
         var request = new Request(requestText);
         var steps = new List<StepRecord>();
         var history = new List<string>();
-        var finished = new HashSet<string>();
+        var finished = new HashSet<string>(banned ?? new HashSet<string>());
+        var lastKey = "";
         var unused = request.Quoted.ToList();
         var note = "";
         var badPicks = 0;
 
-        RunResult End(Outcome outcome, string message)
+        RunResult End(Outcome outcome, string message, bool stuck = false)
         {
             var changed = steps.Where(s => s.Result.StartsWith("ok", StringComparison.Ordinal)).Select(s => s.Action).ToList();
             if (outcome != Outcome.Done)
                 message += changed.Count == 0 ? " No step was finished." : $" Already done: {string.Join("; ", changed)}.";
-            return new(outcome, message, steps);
+            return new(outcome, message, steps) { Stuck = stuck, LastKey = lastKey };
         }
 
         try
@@ -41,7 +49,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                 var options = OptionBuilder.Build(request, screen, unused, finished, desktop.FileExists, desktop.Platform);
 
                 var clock = Stopwatch.StartNew();
-                var choice = await picker.PickAsync(request.Text, screen, options, history, unused, stop);
+                var choice = await picker.PickAsync(request.Text, screen, options, history, unused, notes ?? [], stop);
                 stop.ThrowIfCancellationRequested();
 
                 var option = options.FirstOrDefault(o => o.Number == choice.Number);
@@ -72,7 +80,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                 if (option is null)
                 {
                     if (BadPick("that number is not on the list"))
-                        return End(Outcome.Failed, "The model kept giving answers that are not on the list.");
+                        return End(Outcome.Failed, "The model kept giving answers that are not on the list.", stuck: true);
                     continue;
                 }
 
@@ -88,12 +96,12 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                 if (option.Kind == ActionKind.NoneOfThese)
                 {
                     Record("stopped");
-                    return End(Outcome.Failed, "Nothing on screen fits the request.");
+                    return End(Outcome.Failed, "Nothing on screen fits the request.", stuck: true);
                 }
                 if (option.Kind == ActionKind.AskUser)
                 {
                     Record("stopped");
-                    return End(Outcome.NeedsUser, "LocalSwim is not sure what to do next.");
+                    return End(Outcome.NeedsUser, "LocalSwim is not sure what to do next.", stuck: true);
                 }
                 if (option.Kind == ActionKind.Done)
                 {
@@ -104,7 +112,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                         return End(Outcome.Done, "Finished and checked.");
                     }
                     if (BadPick(missing))
-                        return End(Outcome.Failed, $"The model said it was finished, but {missing}.");
+                        return End(Outcome.Failed, $"The model said it was finished, but {missing}.", stuck: true);
                     continue;
                 }
 
@@ -112,7 +120,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                 if (decision.Ruling == Ruling.Block)
                 {
                     if (BadPick(decision.Reason))
-                        return End(Outcome.Failed, $"The model kept picking blocked actions. {decision.Reason}.");
+                        return End(Outcome.Failed, $"The model kept picking blocked actions. {decision.Reason}.", stuck: true);
                     continue;
                 }
                 if (decision.Ruling == Ruling.Ask)
@@ -128,10 +136,11 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                 if (option.Target is not null && !desktop.StillThere(option.Target))
                 {
                     if (BadPick("the screen changed before the action"))
-                        return End(Outcome.Failed, "The window kept changing.");
+                        return End(Outcome.Failed, "The window kept changing.", stuck: true);
                     continue;
                 }
 
+                lastKey = OptionBuilder.Key(option.Kind, option.Target, option.Argument);
                 clock.Restart();
                 ActionResult result;
                 try
@@ -152,7 +161,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
 
                 if (!result.Ok)
                     return End(Outcome.Failed, $"This did not work: {label}. Reason: {result.Detail}." +
-                        (result.MayHaveHappened ? " It may have partly happened, so it was not repeated." : ""));
+                        (result.MayHaveHappened ? " It may have partly happened, so it was not repeated." : ""), stuck: !result.MayHaveHappened);
 
                 badPicks = 0;
                 finished.Add(OptionBuilder.Key(option.Kind, option.Target, option.Argument));
@@ -171,7 +180,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                 }
                 history.Add(label);
             }
-            return End(Outcome.Failed, $"Not finished after {MaxSteps} steps.");
+            return End(Outcome.Failed, $"Not finished after {MaxSteps} steps.", stuck: true);
         }
         catch (OperationCanceledException) when (stop.IsCancellationRequested)
         {

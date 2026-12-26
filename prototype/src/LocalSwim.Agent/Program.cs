@@ -70,7 +70,7 @@ async Task<int> RunAsync()
                 values.GetValueOrDefault("server-socket"), values.GetValueOrDefault("gpu-layers", "99"), host.Stop);
             loadSeconds = clock.Elapsed.TotalSeconds;
             using var picker = new LocalModelPicker(server.Address, server.Key, computer: desktop.Platform.Computer, socket: server.Socket);
-            result = await new StepLoop(desktop, picker, new ConsoleApprover(unattended, host), Console.WriteLine)
+            result = await new ProblemLoop(desktop, picker, new ConsoleApprover(unattended, host), Console.WriteLine)
                 .RunAsync(request, host.Stop);
         }
     }
@@ -97,5 +97,12 @@ internal sealed class ConsoleApprover(bool unattended, Host host) : IApprover
         if (!unattended) return host.Confirm();
         Console.WriteLine("Nobody is here to approve it, so the answer is No.");
         return false;
+    }
+
+    public bool? IsFixed(string request)
+    {
+        if (unattended || !Host.CanAsk) return null;
+        Console.WriteLine($"\nYou asked for: {request}\nPlease check. Did that work?");
+        return host.Confirm();
     }
 }

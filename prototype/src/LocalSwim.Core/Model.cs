@@ -75,15 +75,22 @@ public sealed record Choice(int Number, string Text);
 public interface IPicker
 {
     /// <param name="unused">Quoted values from the request that have not been used yet.</param>
+    /// <param name="notes">What failed before, and advice found on the web.</param>
     Task<Choice> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history,
-        IReadOnlyList<string> unused, CancellationToken stop);
+        IReadOnlyList<string> unused, IReadOnlyList<string> notes, CancellationToken stop);
 
     /// <summary>Asks which value belongs in the chosen place. Null means none of them.</summary>
     Task<string?> PickValueAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop);
+
+    /// <summary>Writes a short web search for the problem. The words must go through <see cref="SearchWords"/> before they are used.</summary>
+    Task<string> WriteSearchAsync(string request, Screen screen, IReadOnlyList<string> failed, CancellationToken stop);
 }
 
 public interface IApprover
 {
     /// <summary>Asks the person. Must return false unless they clearly said yes.</summary>
     bool Approve(string action, string target, string consequence);
+
+    /// <summary>Asks whether the problem is gone. Null when nobody can answer.</summary>
+    bool? IsFixed(string request);
 }

@@ -56,9 +56,14 @@ internal sealed class ScriptedPicker(params Func<IReadOnlyList<Option>, Choice>[
 {
     private int _next;
     private string _text = "";
+    public string Search { get; init; } = "";
+    public List<IReadOnlyList<string>> Notes { get; } = [];
 
-    public Task<Choice> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, IReadOnlyList<string> unused, CancellationToken stop)
+    public Task<string> WriteSearchAsync(string request, Screen screen, IReadOnlyList<string> failed, CancellationToken stop) => Task.FromResult(Search);
+
+    public Task<Choice> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, IReadOnlyList<string> unused, IReadOnlyList<string> notes, CancellationToken stop)
     {
+        Notes.Add(notes);
         var choice = picks[Math.Min(_next++, picks.Length - 1)](options);
         _text = choice.Text;
         return Task.FromResult(choice);
@@ -74,7 +79,9 @@ internal sealed class ScriptedPicker(params Func<IReadOnlyList<Option>, Choice>[
 /// <summary>Uses the real prompts and the stand-in's rules, without a server.</summary>
 internal sealed class StandInPicker : IPicker
 {
-    public Task<Choice> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, IReadOnlyList<string> unused, CancellationToken stop) =>
+    public Task<string> WriteSearchAsync(string request, Screen screen, IReadOnlyList<string> failed, CancellationToken stop) => Task.FromResult("");
+
+    public Task<Choice> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, IReadOnlyList<string> unused, IReadOnlyList<string> notes, CancellationToken stop) =>
         Task.FromResult(new Choice(StandIn.Pick(LocalModelPicker.BuildPrompt(request, screen, options, history, unused)), ""));
 
     public Task<string?> PickValueAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop) =>
@@ -84,6 +91,8 @@ internal sealed class StandInPicker : IPicker
 internal sealed class Approver(bool answer) : IApprover
 {
     public List<string> Asked { get; } = [];
+    public Queue<bool?> Fixed { get; init; } = [];
+    public bool? IsFixed(string request) => Fixed.TryDequeue(out var answer) ? answer : null;
 
     public bool Approve(string action, string target, string consequence)
     {

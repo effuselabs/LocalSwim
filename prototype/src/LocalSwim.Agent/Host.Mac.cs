@@ -9,6 +9,7 @@ namespace LocalSwim.Agent;
 internal sealed class Host : IDisposable
 {
     public const string StopHint = "Press Esc or move the mouse to stop.";
+    public const bool CanAsk = false;
     private readonly CancellationTokenSource _stop = new();
     private readonly PosixSignalRegistration _signal;
 

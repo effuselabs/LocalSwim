@@ -23,14 +23,14 @@ public sealed class LocalModelPicker : IPicker, IDisposable
         """;
 
     private readonly HttpClient _http;
-    private readonly string _instructions;
+    private readonly string _instructions, _computer;
 
     /// <param name="socket">On a Mac, the file the model server listens on. Null uses the address.</param>
     public LocalModelPicker(Uri server, string key, TimeSpan? timeout = null, string computer = "a Windows PC", string? socket = null)
     {
         if (!IsThisComputer(server))
             throw new ArgumentException($"The model must run on this computer, not {server.Host}.");
-        _instructions = Instructions(computer);
+        (_instructions, _computer) = (Instructions(computer), computer);
         _http = new HttpClient(LocalOnly(socket))
         {
             BaseAddress = server,
@@ -56,9 +56,11 @@ public sealed class LocalModelPicker : IPicker, IDisposable
 
     public static bool IsThisComputer(Uri uri) => IPAddress.TryParse(uri.Host, out var ip) && IPAddress.IsLoopback(ip);
 
-    public static string BuildPrompt(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, IReadOnlyList<string> unused)
+    public static string BuildPrompt(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, IReadOnlyList<string> unused,
+        IReadOnlyList<string>? notes = null)
     {
         var text = Start(request, history);
+        foreach (var note in notes ?? []) text.AppendLine($"note, {note}");
         text.AppendLine($"window: {(screen.App.Length == 0 ? "none open yet" : $"{screen.App}, titled \"{screen.Title}\"")}");
         if (screen.Text.Length > 0) text.AppendLine($"message on screen: {screen.Text}");
         if (new Request(request).Quoted.Count > 0)
@@ -90,13 +92,52 @@ public sealed class LocalModelPicker : IPicker, IDisposable
     private static bool WritesText(Option option) => option.Values is { Count: 0 };
 
     public Task<Choice> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history,
-        IReadOnlyList<string> unused, CancellationToken stop) =>
-        AskAsync(BuildPrompt(request, screen, options, history, unused), options.Count, options.Any(WritesText), stop);
+        IReadOnlyList<string> unused, IReadOnlyList<string> notes, CancellationToken stop) =>
+        AskAsync(BuildPrompt(request, screen, options, history, unused, notes), options.Count, options.Any(WritesText), stop);
 
     public async Task<string?> PickValueAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop)
     {
         var choice = await AskAsync(BuildValuePrompt(request, option, history), option.Values!.Count + 1, writesText: false, stop);
         return choice.Number >= 1 && choice.Number <= option.Values.Count ? option.Values[choice.Number - 1] : null;
+    }
+
+    /// <summary>The window title is left out, because it often holds a document's or a person's name.</summary>
+    public static string BuildSearchPrompt(string request, Screen screen, IReadOnlyList<string> failed, string computer)
+    {
+        var text = new StringBuilder().AppendLine($"problem: {request}").AppendLine($"computer: {computer}");
+        if (screen.App.Length > 0) text.AppendLine($"app: {screen.App}");
+        if (screen.Text.Length > 0) text.AppendLine($"message on screen: {screen.Text}");
+        foreach (var way in failed) text.AppendLine($"already tried, did not work: {way}");
+        return text.ToString();
+    }
+
+    // Examples work much better than rules here. Given only rules, the 2B model copied the rules into the search.
+    private const string SearchInstructions = """
+        You turn a person's computer problem into one web search, written the way an expert would type it.
+        Name the system and the likely feature. Leave out names of people, file names, addresses and numbers.
+
+        problem: my words disappear when I type in the middle of a sentence
+        computer: a Windows PC
+        words: Windows typing overwrites text turn off insert key overtype
+
+        problem: the little arrow got huge
+        computer: a Mac
+        already tried, did not work: Nothing on screen fits the request.
+        words: Mac pointer too big change cursor size settings
+
+        problem: Lena can't see me on the call
+        computer: a Mac
+        app: Webex
+        message on screen: Camera in use by another application
+        words: Mac Webex camera in use by another application fix
+        """;
+
+    public async Task<string> WriteSearchAsync(string request, Screen screen, IReadOnlyList<string> failed, CancellationToken stop)
+    {
+        var reply = await SendAsync(SearchInstructions, BuildSearchPrompt(request, screen, failed, _computer),
+            new JsonObject { ["words"] = new JsonObject { ["type"] = "string", ["maxLength"] = 120 } }, stop);
+        try { return JsonNode.Parse(reply)?["words"]?.GetValue<string>() ?? ""; }
+        catch (Exception e) when (e is JsonException or InvalidOperationException) { return ""; }
     }
 
     private async Task<Choice> AskAsync(string prompt, int count, bool writesText, CancellationToken stop)
@@ -106,10 +147,16 @@ public sealed class LocalModelPicker : IPicker, IDisposable
             ["number"] = new JsonObject { ["enum"] = new JsonArray([.. Enumerable.Range(1, count).Select(n => JsonValue.Create(n))]) },
         };
         if (writesText) properties["text"] = new JsonObject { ["type"] = "string" };
+        return Parse(await SendAsync(_instructions, prompt, properties, stop));
+    }
+
+    /// <summary>Every property is required, and nothing else is accepted.</summary>
+    private async Task<string> SendAsync(string instructions, string prompt, JsonObject properties, CancellationToken stop)
+    {
         var body = new JsonObject
         {
             ["messages"] = new JsonArray(
-                new JsonObject { ["role"] = "system", ["content"] = _instructions },
+                new JsonObject { ["role"] = "system", ["content"] = instructions },
                 new JsonObject { ["role"] = "user", ["content"] = prompt }),
             ["temperature"] = 0,
             ["max_tokens"] = 300,
@@ -123,7 +170,7 @@ public sealed class LocalModelPicker : IPicker, IDisposable
                     {
                         ["type"] = "object",
                         ["properties"] = properties,
-                        ["required"] = writesText ? new JsonArray("number", "text") : new JsonArray("number"),
+                        ["required"] = new JsonArray([.. properties.Select(p => JsonValue.Create(p.Key))]),
                         ["additionalProperties"] = false,
                     },
                 },
@@ -137,7 +184,7 @@ public sealed class LocalModelPicker : IPicker, IDisposable
             if (!response.IsSuccessStatusCode)
                 throw new PickerException($"The local model returned an error ({(int)response.StatusCode}).");
             var reply = await response.Content.ReadFromJsonAsync<JsonNode>(stop);
-            return Parse(reply?["choices"]?[0]?["message"]?["content"]?.GetValue<string>() ?? "");
+            return reply?["choices"]?[0]?["message"]?["content"]?.GetValue<string>() ?? "";
         }
         catch (HttpRequestException)
         {
