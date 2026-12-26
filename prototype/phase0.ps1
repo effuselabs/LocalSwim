@@ -90,7 +90,8 @@ $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
   processor = $cpu.Name.Trim(); cores = $cpu.NumberOfCores
   memoryGB = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
   graphics = $gpus
-  llamaCpp = (Get-Content (Join-Path $serverDir 'version.txt') -ErrorAction SilentlyContinue); backend = $Backend
+  # The quotes matter: Windows PowerShell attaches file and drive details, including the user name, to a bare Get-Content.
+  llamaCpp = "$(Get-Content (Join-Path $serverDir 'version.txt') -ErrorAction SilentlyContinue)"; backend = $Backend
   model = $gguf.Name; modelSha256 = (Get-FileHash $gguf.FullName -Algorithm SHA256).Hash.ToLower()
 } | ConvertTo-Json -Depth 4 | Tee-Object (Join-Path $Results 'pc.json')
 
