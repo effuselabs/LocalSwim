@@ -49,6 +49,6 @@ LocalSwim is a collaboration between partners, with AI agents doing much of the 
 
 ## License
 
-[MIT](LICENSE). Copyright (c) 2026 Effuse Labs.
+[MIT](LICENSE). Copyright (c) 2026 LocalSwim contributors.
 
 LocalSwim is an independent project. It is not affiliated with or endorsed by OpenAI. OpenAI and Skydive are names belonging to their owner and are used here only to describe what inspired this project.

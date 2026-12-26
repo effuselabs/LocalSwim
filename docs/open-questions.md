@@ -26,7 +26,6 @@ What we still need to find out or decide. This page is public, so leave out name
 
 | Question | What it affects | Who can answer |
 | --- | --- | --- |
-| Whose name goes on the copyright line in the [license](../LICENSE)? It says Effuse Labs today | Who is credited as holding the rights. The MIT terms stay the same either way | The partners |
 | Is the name safe to use? Other developer tools already use "localswim", and no trademark search has been done | Logo, website and store listings. Settle it before spending on branding | The partners and the brand lead |
 | Who leads the branding? | Who takes over the [brand starter](brand/README.md) | The partners |
 | Does the logo need its own terms of use? | Whether others can reuse the logo under the MIT license | The partners and the brand lead |
@@ -37,6 +36,6 @@ What we still need to find out or decide. This page is public, so leave out name
 | Question | Answer | Date |
 | --- | --- | --- |
 | Do we build on an existing project? | No, [we build our own](decisions/0001-build-our-own.md) | 26 December 2026 |
-| Which license? | [MIT](../LICENSE) | 26 December 2026 |
+| Which license, and whose name is on it? | [MIT](../LICENSE), copyright LocalSwim contributors | 26 December 2026 |
 | Windows only, or Mac too? | Both. Only a Windows prototype exists so far | 26 December 2026 |
 | Does Mac ship together with Windows, or after? | We build both together, and release each when it is ready ([decision](decisions/0002-mac-and-windows.md)) | 26 December 2026 |
