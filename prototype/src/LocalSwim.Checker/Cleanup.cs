@@ -18,6 +18,24 @@ internal static class Cleanup
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassNameW(nint window, StringBuilder text, int size);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(nint window, out uint process);
 
+    [StructLayout(LayoutKind.Sequential)] private struct Point { public int X, Y; }
+    [DllImport("user32.dll")] private static extern bool GetCursorPos(out Point point);
+    [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] private static extern void keybd_event(byte key, byte scan, uint flags, nint extra);
+
+    public static void MoveMouse()
+    {
+        GetCursorPos(out var at);
+        SetCursorPos(at.X > 300 ? at.X - 200 : at.X + 200, at.Y);
+    }
+
+    public static void TapEscape()
+    {
+        keybd_event(0x1B, 0, 0, 0);
+        Thread.Sleep(80);
+        keybd_event(0x1B, 0, 2, 0);
+    }
+
     public static bool NotepadIsOpen() => Process.GetProcessesByName("notepad").Length > 0;
 
     public static HashSet<nint> Windows()

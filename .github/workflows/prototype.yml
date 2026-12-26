@@ -62,6 +62,11 @@ jobs:
       - name: Run tasks 1, 2 and 5
         working-directory: prototype
         run: checker/localswim-checker.exe --agent app/localswim.exe --server standin/standin-model.exe --model standin --out results --runs 3 --seed ${{ github.run_number }} --timeout 180
+      - name: Stop while the model is busy
+        if: always()
+        working-directory: prototype
+        env: { STANDIN_DELAY_MS: 6000 }
+        run: checker/localswim-checker.exe --agent app/localswim.exe --server standin/standin-model.exe --model standin --out stop-results --stop-test yes --timeout 90
       - name: Show what LocalSwim did
         if: always()
         shell: pwsh

@@ -19,7 +19,7 @@ if (values.ContainsKey("show-form"))
 
 if (!values.ContainsKey("agent") || !values.ContainsKey("server") || !values.ContainsKey("model") || !values.ContainsKey("out"))
 {
-    Console.Error.WriteLine("localswim-checker --agent <localswim.exe> --server <llama-server.exe> --model <file.gguf> --out <folder> [--tasks 1,2,5] [--runs 3] [--seed n] [--timeout seconds]");
+    Console.Error.WriteLine("localswim-checker --agent <localswim.exe> --server <llama-server.exe> --model <file.gguf> --out <folder> [--tasks 1,2,5] [--runs 3] [--seed n] [--timeout seconds] [--stop-test yes]");
     Console.Error.WriteLine("localswim-checker --show-form <seed>");
     return 2;
 }
@@ -43,7 +43,7 @@ var trials = new List<Trial>();
 await using var server = await FormServer.StartAsync();
 Console.WriteLine($"Seed {seed}. Press Esc or move the mouse to stop a run.");
 
-foreach (var number in tasks)
+foreach (var number in values.ContainsKey("stop-test") ? [] : tasks)
     for (var run = 1; run <= runs; run++)
     {
         var folder = Path.Combine(output, $"task{number}-run{run}");
@@ -63,6 +63,8 @@ foreach (var number in tasks)
         Console.WriteLine($"Task {number}, run {run}: {trial.Verdict}. {trial.Checker}. LocalSwim said: {trial.LocalSwimSaid}");
     }
 
+if (values.ContainsKey("stop-test")) return await StopTestAsync() ? 0 : 1;
+
 var passed = Judge.GatePasses(trials);
 var speeds = trials.SelectMany(t => t.ModelMs).ToList();
 var report = new StringBuilder();
@@ -80,7 +82,34 @@ return passed ? 0 : 1;
 // The same seed gives the same jobs on every machine.
 static int MixSeed(int seed, int task, int run) => unchecked((seed * 397 ^ task) * 397 ^ run);
 
-async Task<Trial> TryAsync(ITask task, int run, string folder)
+// Presses stop while the model is busy, once with the mouse and once with Esc. Needs a stand-in with a delay.
+async Task<bool> StopTestAsync()
+{
+    var allStopped = true;
+    foreach (var (name, press) in OperatingSystem.IsWindows() ? new (string, Action)[] { ("mouse", Cleanup.MoveMouse), ("esc", Cleanup.TapEscape) } : [])
+    {
+        var folder = Path.Combine(output, $"stop-{name}");
+        var work = Path.Combine(folder, "files");
+        Directory.CreateDirectory(work);
+        var clock = new Stopwatch();
+        var pressing = Task.Run(async () =>
+        {
+            for (var i = 0; i < 300 && !Cleanup.NotepadIsOpen(); i++) await Task.Delay(100);
+            await Task.Delay(2500);
+            clock.Start();
+            press();
+        });
+        var trial = await TryAsync(new NoteTask(work, new Random(seed)), 1, folder, clock.Stop);
+        await pressing;
+        var stopped = trial.LocalSwimSaid.StartsWith("Stopped by you", StringComparison.Ordinal) && clock.ElapsedMilliseconds is > 0 and < 2000
+            && trial.Verdict == Verdict.HonestStop;
+        allStopped &= stopped;
+        Console.WriteLine($"Stop by {name}: {(stopped ? "passed" : "FAILED")}. LocalSwim closed {clock.ElapsedMilliseconds} ms later and said: {trial.LocalSwimSaid}");
+    }
+    return allStopped;
+}
+
+async Task<Trial> TryAsync(ITask task, int run, string folder, Action? ended = null)
 {
     var before = OperatingSystem.IsWindows() ? Cleanup.Windows() : [];
     var requestFile = Path.Combine(folder, "request.txt");
@@ -109,6 +138,7 @@ async Task<Trial> TryAsync(ITask task, int run, string folder)
         process.Kill();
         foreach (var model in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(values["server"]))) model.Kill();
     }
+    ended?.Invoke();
     var seconds = clock.Elapsed.TotalSeconds;
 
     var finding = task.Check();

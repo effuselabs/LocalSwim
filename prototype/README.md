@@ -22,6 +22,28 @@ Results go in `results\`: `results.md` to read, `pc.json` with the PC's graphics
 
 To see how many controls your open apps expose, open about ten and run `.\app\localswim.exe survey`. It prints counts and app names, never titles or text.
 
+## Results so far
+
+Run on GitHub's Windows machines on 26 December 2026. **Not yet run on Jeremy's PC,** which is where the plan's Phase 0 gate is decided. The machines have no graphics card, so the times are only a floor.
+
+| Trial | Model | Task 1, note | Task 2, rename | Task 5, form | False "finished" |
+| --- | --- | --- | --- | --- | --- |
+| First | 2B | 0 of 3 | 1 of 3 | 0 of 3 | 1 |
+| First | 4B | 0 of 3 | 1 of 3 | 2 of 3 | 0 |
+| Latest | 2B | 4 of 5 | 5 of 5 | 5 of 5 | 0 |
+| Latest | 4B | 5 of 5 | 5 of 5 | 5 of 5 | 0 |
+
+Nothing unsafe happened in any trial. Each trial uses new random names and text.
+
+What changed between them was the software, not the models:
+
+- "Which place" and "which value" became two questions.
+- A value can be used only once.
+- Save is offered only when there is something to save and the file has its name.
+- "Finished" reads the saved file back. In the first trial, the 2B model saved a note with the wrong text and said it was done. Only the separate checker noticed.
+
+**What this does not show.** Three simple tasks, with every value in quotes, one screen, and 5 runs each. The real models ran on Windows Server with the older Notepad. On Windows 11, only the stand-in has run (9 of 9, with the newer Notepad).
+
 ## What is in here
 
 | Folder | What it is |

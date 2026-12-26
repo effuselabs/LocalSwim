@@ -15,6 +15,8 @@ app.MapPost("/v1/chat/completions", async (HttpRequest http) =>
 {
     if (http.Headers.Authorization != $"Bearer {key}") return Results.Unauthorized();
     var body = (await JsonNode.ParseAsync(http.Body))!;
+    // Lets the stop test press stop while the model is still thinking.
+    if (int.TryParse(Environment.GetEnvironmentVariable("STANDIN_DELAY_MS"), out var delay)) await Task.Delay(delay);
     var number = StandIn.Pick(body["messages"]![1]!["content"]!.GetValue<string>());
     var content = new JsonObject { ["number"] = number }.ToJsonString();
     return Results.Json(new { choices = new[] { new { message = new { role = "assistant", content } } } });

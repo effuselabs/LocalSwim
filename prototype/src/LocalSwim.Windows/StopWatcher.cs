@@ -17,6 +17,7 @@ public sealed class StopWatcher : IDisposable
     {
         _forceQuit = forceQuit;
         SafeInput.RememberPointer();
+        _ = EscapePressed(); // Forget an Esc from before the run.
         new Thread(Watch) { IsBackground = true, Priority = ThreadPriority.AboveNormal, Name = "stop" }.Start();
     }
 
@@ -45,8 +46,9 @@ public sealed class StopWatcher : IDisposable
         }
     }
 
+    /// <summary>True if Esc is down now, or was tapped since the last look.</summary>
     private static bool EscapePressed() =>
-        !SafeEscape.Ours && (Native.GetAsyncKeyState(VkEscape) & 0x8000) != 0;
+        !SafeEscape.Ours && (Native.GetAsyncKeyState(VkEscape) & 0x8001) != 0;
 
     private static bool PointerMoved()
     {
@@ -72,6 +74,10 @@ internal static class SafeEscape
             SafeInput.Press(SafeInput.Escape, stop);
             Thread.Sleep(100);
         }
-        finally { _ours = false; }
+        finally
+        {
+            _ = Native.GetAsyncKeyState(SafeInput.Escape); // So the watcher does not see our own tap.
+            _ours = false;
+        }
     }
 }
