@@ -1,0 +1,83 @@
+using LocalSwim.Core;
+
+namespace LocalSwim.Tests;
+
+/// <summary>A pretend PC with a notepad, one folder and one form. Files live in memory.</summary>
+internal sealed class FakeDesktop : IDesktop
+{
+    public Dictionary<string, string> Files { get; } = [];
+    public Dictionary<string, string> Form { get; } = new() { ["Full name"] = "", ["Email"] = "", ["Meeting day"] = "" };
+    public List<string> Actions { get; } = [];
+    public Func<Option, ActionResult?>? Interfere { get; set; }
+    public bool TargetsVanish { get; set; }
+
+    private string _app = "", _folder = "", _note = "", _saveName = "";
+    private bool _saveBox;
+
+    public bool FileExists(string path) => Files.ContainsKey(path);
+    public bool StillThere(UiItem target) => !TargetsVanish;
+
+    public Screen Observe(CancellationToken stop) => _app switch
+    {
+        "" => Screen.Empty,
+        "notepad" when _saveBox => new(_app, "Save As",
+            [new("f", "Edit", "File name:", _saveName), new("s", "Button", "Save"), new("c", "Button", "Cancel")], IsDialog: true),
+        "notepad" => new(_app, "Untitled - Notepad", [new("t", "Document", "Text editor", _note)]),
+        "explorer" => new(_app, "Folder", [.. Files.Keys.Where(f => f.StartsWith(_folder)).Select(f => new UiItem(f, "File", f[(_folder.Length + 1)..]))]),
+        _ => new(_app, "Form", [.. Form.Select(f => new UiItem(f.Key, f.Key == "Meeting day" ? "ComboBox" : "Edit", f.Key, f.Value)), new("b", "Button", "Submit")]),
+    };
+
+    public ActionResult Act(Option option, string text, CancellationToken stop)
+    {
+        Actions.Add($"{option.Kind} {option.Target?.Name ?? option.Argument} {text}".Trim());
+        if (Interfere?.Invoke(option) is { } result) return result;
+        switch (option.Kind)
+        {
+            case ActionKind.OpenApp: _app = "notepad"; break;
+            case ActionKind.OpenFolder: (_app, _folder) = ("explorer", option.Argument); break;
+            case ActionKind.OpenUrl: _app = "browser"; break;
+            case ActionKind.Save: _saveBox = true; break;
+            case ActionKind.Type when _saveBox: _saveName = text; break;
+            case ActionKind.Type when _app == "notepad": _note += text; break;
+            case ActionKind.Type or ActionKind.Choose: Form[option.Target!.Name] = text; break;
+            case ActionKind.Rename:
+                Files.Remove(option.Target!.Id, out var contents);
+                Files[$"{_folder}/{text}"] = contents!;
+                break;
+            case ActionKind.Click when option.Target!.Name == "Save": Files[_saveName] = _note; _saveBox = false; break;
+        }
+        return ActionResult.Success("done");
+    }
+}
+
+internal sealed class ScriptedPicker(params Func<IReadOnlyList<Option>, Choice>[] picks) : IPicker
+{
+    private int _next;
+
+    public Task<Choice> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, CancellationToken stop)
+        => Task.FromResult(picks[Math.Min(_next++, picks.Length - 1)](options));
+
+    public static Func<IReadOnlyList<Option>, Choice> Label(string start, string text = "") =>
+        options => new(options.First(o => o.Label.StartsWith(start)).Number, text);
+}
+
+/// <summary>Uses the real prompt text and the stand-in's rules, without a server.</summary>
+internal sealed class StandInPicker : IPicker
+{
+    public Task<Choice> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, CancellationToken stop)
+    {
+        var (number, value) = StandIn.Pick(LocalModelPicker.BuildPrompt(request, screen, options, history));
+        return Task.FromResult(LocalModelPicker.Parse($"{{\"number\":{number},\"value\":{value}}}", new Request(request).Quoted));
+    }
+}
+
+internal sealed class Approver(bool answer) : IApprover
+{
+    public List<string> Asked { get; } = [];
+
+    public bool Approve(string action, string target, string consequence)
+    {
+        Asked.Add(target);
+        return answer;
+    }
+}

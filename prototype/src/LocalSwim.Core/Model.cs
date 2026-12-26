@@ -1,0 +1,54 @@
+namespace LocalSwim.Core;
+
+/// <summary>One control on screen. Id is only meaningful to the desktop that produced it.</summary>
+public sealed record UiItem(string Id, string Kind, string Name, string Value = "", bool IsPassword = false);
+
+/// <summary>What LocalSwim can see in the window it is working on.</summary>
+/// <param name="App">Process name, for example "notepad". Empty when no window is open yet.</param>
+/// <param name="IsDialog">True while a dialog is waiting, such as Save As.</param>
+/// <param name="Text">Message text inside a dialog, used by the safety rules.</param>
+public sealed record Screen(string App, string Title, IReadOnlyList<UiItem> Items, bool IsDialog = false, string Text = "")
+{
+    public static readonly Screen Empty = new("", "", []);
+
+    public string Fingerprint() => string.Join('\n',
+        Items.Select(i => $"{i.Kind}|{i.Name}|{i.Value}").Prepend($"{App}|{Title}|{IsDialog}|{Text}"));
+}
+
+public enum ActionKind { OpenApp, OpenFolder, OpenUrl, Click, Type, Choose, Rename, Save, Done, AskUser, NoneOfThese }
+
+/// <summary>One line in the numbered list the model picks from.</summary>
+public sealed record Option(int Number, ActionKind Kind, string Label, UiItem? Target = null, string Argument = "")
+{
+    public bool NeedsText => Kind is ActionKind.Type or ActionKind.Choose or ActionKind.Rename;
+}
+
+/// <param name="Ok">The desktop confirmed the effect.</param>
+/// <param name="MayHaveHappened">False only when it is certain nothing changed, so a retry is safe.</param>
+public sealed record ActionResult(bool Ok, bool MayHaveHappened, string Detail)
+{
+    public static ActionResult Success(string detail) => new(true, true, detail);
+    public static ActionResult NothingChanged(string detail) => new(false, false, detail);
+    public static ActionResult Unsure(string detail) => new(false, true, detail);
+}
+
+public interface IDesktop
+{
+    Screen Observe(CancellationToken stop);
+    bool StillThere(UiItem target);
+    ActionResult Act(Option option, string text, CancellationToken stop);
+    bool FileExists(string path);
+}
+
+public sealed record Choice(int Number, string Text);
+
+public interface IPicker
+{
+    Task<Choice> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, CancellationToken stop);
+}
+
+public interface IApprover
+{
+    /// <summary>Asks the person. Must return false unless they clearly said yes.</summary>
+    bool Approve(string action, string target, string consequence);
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<style>
+  :root { color-scheme: light dark; --ink: light-dark(#14262b, #e6efee); --paper: light-dark(#f3f6f4, #10191c); --line: light-dark(#8fa3a3, #51676a); }
+  body { margin: 0; padding: 5vh 6vw; background: var(--paper); color: var(--ink); font: 17px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 34rem; border-left: 6px solid #0e8f86; padding-left: 1.75rem; }
+  h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 .5rem; }
+  label { display: block; margin-top: 1.1rem; font-weight: 600; }
+  input, select, textarea, button { box-sizing: border-box; font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); padding: .5rem .6rem; }
+  input, select, textarea { display: block; width: 100%; margin-top: .25rem; }
+  option { background: var(--paper); }
+  :focus-visible { outline: 3px solid #0e8f86; outline-offset: 2px; }
+  footer { margin-top: 1.75rem; display: flex; gap: .75rem; }
+</style>
+<main>
+  <h1>{{title}}</h1>
+  <p>This is a LocalSwim test page. It runs only on this computer.</p>
+  <form method="post" action="/submit/{{id}}" autocomplete="off">
+    {{fields}}
+    <label for="comments">Comments (optional)</label>
+    <textarea id="comments" name="comments" rows="2"></textarea>
+    <footer><button type="submit">{{submit}}</button><button type="reset">Clear form</button></footer>
+  </form>
+</main>
+<script>
+  // Reports what the form holds, so the checker never has to ask LocalSwim.
+  const form = document.querySelector("form");
+  let sequence = 0;
+  const report = () => fetch("/state/{{id}}", {
+    method: "POST", keepalive: true, headers: { "content-type": "application/json" },
+    body: JSON.stringify({ sequence: ++sequence, fields: Object.fromEntries(new FormData(form)) }),
+  });
+  for (const event of ["input", "change"]) form.addEventListener(event, report);
+  form.addEventListener("reset", () => setTimeout(report));
+  report();
+</script>
+</html>

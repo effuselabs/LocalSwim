@@ -1,0 +1,7 @@
+bin/
+obj/
+.tools/
+app/
+checker/
+results/
+TestResults/

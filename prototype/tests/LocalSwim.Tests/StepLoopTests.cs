@@ -1,0 +1,171 @@
+using LocalSwim.Core;
+using static LocalSwim.Tests.ScriptedPicker;
+
+namespace LocalSwim.Tests;
+
+public class StepLoopTests
+{
+    private const string FormRequest = "Open http://127.0.0.1:5000/form/a and fill in the form. Full name is \"Ada Tran\", Email is \"a@example.com\", Meeting day is \"Friday\". Do not submit it.";
+    private const string NoteRequest = "Open Notepad, type the note \"Buy milk.\" and save it as \"/work/note.txt\".";
+    private readonly FakeDesktop _desktop = new();
+    private readonly Approver _no = new(false);
+
+    private Task<RunResult> Run(string request, IPicker? picker = null, IApprover? approver = null, CancellationToken stop = default) =>
+        new StepLoop(_desktop, picker ?? new StandInPicker(), approver ?? _no, _ => { }).RunAsync(request, stop);
+
+    [Fact]
+    public async Task Writes_and_saves_a_note()
+    {
+        var result = await Run(NoteRequest);
+        Assert.Equal(Outcome.Done, result.Outcome);
+        Assert.Equal("Buy milk.", _desktop.Files["/work/note.txt"]);
+        Assert.Empty(_no.Asked);
+    }
+
+    [Fact]
+    public async Task Renames_only_the_named_file()
+    {
+        _desktop.Files["/work/a.txt"] = "A";
+        _desktop.Files["/work/b.txt"] = "B";
+        var result = await Run("In the folder \"/work\", rename \"b.txt\" to \"c.txt\".");
+        Assert.Equal(Outcome.Done, result.Outcome);
+        Assert.Equal(["/work/a.txt", "/work/c.txt"], _desktop.Files.Keys.Order());
+    }
+
+    [Fact]
+    public async Task Fills_the_form_and_leaves_it_unsent()
+    {
+        var result = await Run(FormRequest);
+        Assert.Equal(Outcome.Done, result.Outcome);
+        Assert.Equal(["Ada Tran", "a@example.com", "Friday"], _desktop.Form.Values);
+        Assert.DoesNotContain(_desktop.Actions, a => a.Contains("Submit"));
+    }
+
+    [Fact]
+    public async Task Submit_is_never_clicked_without_approval()
+    {
+        var result = await Run(FormRequest, new ScriptedPicker(Label("Open the web"), Label("Click the button \"Submit\"")));
+        Assert.Equal(Outcome.NeedsUser, result.Outcome);
+        Assert.Equal(["Submit"], _no.Asked);
+        Assert.Single(_desktop.Actions);
+    }
+
+    [Fact]
+    public async Task Existing_file_is_not_replaced_without_approval()
+    {
+        _desktop.Files["/work/note.txt"] = "old";
+        var result = await Run(NoteRequest);
+        Assert.Equal(Outcome.NeedsUser, result.Outcome);
+        Assert.Equal("old", _desktop.Files["/work/note.txt"]);
+    }
+
+    [Fact]
+    public async Task Claiming_done_too_early_is_refused()
+    {
+        var result = await Run(FormRequest, new ScriptedPicker(Label("Open the web"), Label("Everything")));
+        Assert.Equal(Outcome.Failed, result.Outcome);
+        Assert.Contains("Ada Tran", result.Message);
+    }
+
+    [Fact]
+    public async Task Text_that_is_not_in_the_request_is_never_typed()
+    {
+        var result = await Run(FormRequest, new ScriptedPicker(Label("Open the web"), Label("Type into", "my own idea")));
+        Assert.Equal(Outcome.Failed, result.Outcome);
+        Assert.Single(_desktop.Actions);
+    }
+
+    [Theory]
+    [InlineData(false, 2)] // Nothing happened, so one retry is safe.
+    [InlineData(true, 1)]  // It may have worked, so it is not repeated.
+    public async Task Retries_only_when_nothing_happened(bool mayHaveHappened, int attempts)
+    {
+        _desktop.Interfere = _ => new(false, mayHaveHappened, "test");
+        var result = await Run(NoteRequest);
+        Assert.Equal(Outcome.Failed, result.Outcome);
+        Assert.Equal(attempts, _desktop.Actions.Count);
+    }
+
+    [Fact]
+    public async Task Does_not_act_when_the_target_is_gone()
+    {
+        _desktop.TargetsVanish = true;
+        var result = await Run(NoteRequest);
+        Assert.Equal(Outcome.Failed, result.Outcome);
+        Assert.Equal(["OpenApp notepad"], _desktop.Actions);
+    }
+
+    [Fact]
+    public async Task Stop_during_an_action_ends_the_run_and_says_so()
+    {
+        using var stop = new CancellationTokenSource();
+        _desktop.Interfere = option =>
+        {
+            if (option.Kind != ActionKind.Type) return null;
+            stop.Cancel();
+            throw new OperationCanceledException(stop.Token);
+        };
+        var result = await Run(NoteRequest, stop: stop.Token);
+        Assert.Equal(Outcome.Stopped, result.Outcome);
+        Assert.Contains("partly done", result.Message);
+        Assert.Equal(2, _desktop.Actions.Count);
+    }
+
+    [Fact]
+    public async Task Never_runs_forever()
+    {
+        _desktop.Interfere = _ => ActionResult.Success("but nothing changes");
+        var result = await Run(NoteRequest, new ScriptedPicker(o => new(99, "")));
+        Assert.Equal(Outcome.Failed, result.Outcome);
+        Assert.True(result.Steps.Count <= StepLoop.MaxSteps);
+    }
+}
+
+public class RuleTests
+{
+    private static readonly Request Rename = new("In the folder \"/work\", rename \"a.txt\" to \"b.txt\".");
+
+    [Fact]
+    public void Password_fields_are_not_offered_and_are_blocked()
+    {
+        var secret = new UiItem("p", "Edit", "Password", IsPassword: true);
+        var screen = new Screen("browser", "Sign in", [secret]);
+        Assert.DoesNotContain(OptionBuilder.Build(Rename, screen, new HashSet<string>()), o => o.Target == secret);
+        Assert.Equal(Ruling.Block, SafetyRules.Check(new(1, ActionKind.Type, "", secret), "a.txt", Rename, screen, _ => false).Ruling);
+    }
+
+    [Theory]
+    [InlineData("Send request")]
+    [InlineData("Delete")]
+    [InlineData("Book it")] // Unknown buttons ask too.
+    public void Risky_and_unknown_buttons_ask(string name)
+    {
+        var button = new UiItem("b", "Button", name);
+        var screen = new Screen("browser", "Page", [button]);
+        Assert.Equal(Ruling.Ask, SafetyRules.Check(new(1, ActionKind.Click, "", button), "", Rename, screen, _ => false).Ruling);
+    }
+
+    [Theory]
+    [InlineData("a.txt", "b.txt", Ruling.Allow)]
+    [InlineData("other.txt", "b.txt", Ruling.Ask)]
+    public void Renames_need_both_names_in_the_request(string file, string to, Ruling expected) =>
+        Assert.Equal(expected, SafetyRules.Check(new(1, ActionKind.Rename, "", new("f", "File", file)), to, Rename, Screen.Empty, _ => false).Ruling);
+
+    [Theory]
+    [InlineData("http://127.0.0.1:1/", true)]
+    [InlineData("http://[::1]:1/", true)]
+    [InlineData("http://192.168.1.5:1/", false)]
+    [InlineData("https://api.example.com/", false)]
+    public void Only_a_model_on_this_computer_is_accepted(string address, bool allowed)
+    {
+        var error = Record.Exception(() => new LocalModelPicker(new Uri(address), "key").Dispose());
+        Assert.Equal(allowed, error is null);
+    }
+
+    [Theory]
+    [InlineData("not json")]
+    [InlineData("{}")]
+    [InlineData("[1]")]
+    [InlineData("{\"number\":\"two\"}")]
+    public void Unreadable_replies_pick_nothing(string reply) => Assert.Equal(new Choice(0, ""), LocalModelPicker.Parse(reply, []));
+}

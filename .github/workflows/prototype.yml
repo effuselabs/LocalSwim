@@ -1,0 +1,89 @@
+name: Prototype
+
+on:
+  push:
+    paths: ["prototype/**", ".github/workflows/prototype.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prototype-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet test prototype
+
+  # Real Windows, real Notepad, Explorer and Edge. Only the model is a stand-in with fixed rules.
+  windows:
+    name: Windows with stand-in model (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, rid: win-x64 }
+          - { os: windows-11-arm, rid: win-arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: { dotnet-version: 10.0.x }
+      - name: Build
+        shell: pwsh
+        working-directory: prototype
+        run: |
+          foreach ($p in @{ Agent = 'app'; Checker = 'checker'; StandIn = 'standin' }.GetEnumerator()) {
+            dotnet publish "src/LocalSwim.$($p.Key)" -c Release -r ${{ matrix.rid }} --self-contained -o $p.Value
+            if ($LASTEXITCODE) { exit 1 }
+          }
+      - name: Run tasks 1, 2 and 5
+        working-directory: prototype
+        run: checker/localswim-checker.exe --agent app/localswim.exe --server standin/standin-model.exe --model standin --out results --runs 3 --seed 12 --timeout 180
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "standin-results-${{ matrix.rid }}", path: prototype/results }
+      - uses: actions/upload-artifact@v7
+        if: always() && matrix.rid == 'win-x64'
+        with:
+          name: localswim-phase0-win-x64
+          path: |
+            prototype/app
+            prototype/checker
+            prototype/phase0.ps1
+
+  # Slow, because these machines have no graphics card. Shows whether the model picks well, not how fast it is.
+  model:
+    name: Windows with ${{ matrix.model }} model on the processor
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[real model]')
+    needs: windows
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ["2B", "4B"]
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: { dotnet-version: 10.0.x }
+      - uses: actions/cache@v6
+        with:
+          path: prototype/.tools/*.gguf
+          key: qwen3vl-${{ matrix.model }}-q4km
+      - name: Run the Phase 0 trial
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: prototype/phase0.ps1 -Model ${{ matrix.model }} -Backend cpu -Seed 12 -Results results
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "model-results-${{ matrix.model }}", path: results }
