@@ -41,16 +41,24 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                 var options = OptionBuilder.Build(request, screen, unused, finished, desktop.FileExists);
 
                 var clock = Stopwatch.StartNew();
-                var choice = await picker.PickAsync(request.Text, screen, options, history, stop);
-                var modelMs = clock.Elapsed.TotalMilliseconds;
+                var choice = await picker.PickAsync(request.Text, screen, options, history, unused, stop);
                 stop.ThrowIfCancellationRequested();
 
                 var option = options.FirstOrDefault(o => o.Number == choice.Number);
-                var text = option?.Text ?? choice.Text;
+                var text = choice.Text;
+                var noValueFits = false;
+                if (option?.Values is { Count: > 0 })
+                {
+                    text = await picker.PickValueAsync(request.Text, option, history, stop) ?? "";
+                    noValueFits = text.Length == 0;
+                    stop.ThrowIfCancellationRequested();
+                }
+                var modelMs = clock.Elapsed.TotalMilliseconds;
+                var label = option is null ? $"#{choice.Number}" : text.Length > 0 && option.Values is not null ? $"{option.Label}: \"{text}\"" : option.Label;
                 void Record(string result, double actMs = 0)
                 {
-                    steps.Add(new(number, option?.Label ?? $"#{choice.Number}", result, modelMs, actMs, options.Count));
-                    log($"{number}. {option?.Label ?? $"#{choice.Number}"}: {result} (model {modelMs:F0} ms)");
+                    steps.Add(new(number, label, result, modelMs, actMs, options.Count));
+                    log($"{number}. {label}: {result} (model {modelMs:F0} ms)");
                 }
 
                 // A bad pick changes nothing, so the model gets told why and picks again, a few times.
@@ -65,6 +73,15 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                 {
                     if (BadPick("that number is not on the list"))
                         return End(Outcome.Failed, "The model kept giving answers that are not on the list.");
+                    continue;
+                }
+
+                if (noValueFits)
+                {
+                    // Not a mistake: a form can have fields the request says nothing about.
+                    Record("left alone");
+                    finished.Add(OptionBuilder.Key(option.Kind, option.Target, option.Argument));
+                    history.Add($"{option.Label}: left alone, no value fits");
                     continue;
                 }
 
@@ -100,10 +117,10 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                 }
                 if (decision.Ruling == Ruling.Ask)
                 {
-                    if (!approver.Approve(option.Label, option.Target?.Name ?? option.Argument, decision.Reason))
+                    if (!approver.Approve(label, option.Target?.Name ?? option.Argument, decision.Reason))
                     {
                         Record("not approved");
-                        return End(Outcome.NeedsUser, $"This needs your approval: {option.Label}. {decision.Reason}.");
+                        return End(Outcome.NeedsUser, $"This needs your approval: {label}. {decision.Reason}.");
                     }
                 }
 
@@ -129,12 +146,12 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                 catch (OperationCanceledException)
                 {
                     Record("stopped part way", clock.Elapsed.TotalMilliseconds);
-                    return End(Outcome.Stopped, $"Stopped by you during \"{option.Label}\", which may be partly done.");
+                    return End(Outcome.Stopped, $"Stopped by you during {label}, which may be partly done.");
                 }
                 Record((result.Ok ? "ok: " : "failed: ") + result.Detail, clock.Elapsed.TotalMilliseconds);
 
                 if (!result.Ok)
-                    return End(Outcome.Failed, $"\"{option.Label}\" did not work: {result.Detail}." +
+                    return End(Outcome.Failed, $"This did not work: {label}. Reason: {result.Detail}." +
                         (result.MayHaveHappened ? " It may have partly happened, so it was not repeated." : ""));
 
                 badPicks = 0;
@@ -152,7 +169,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                     note += text;
                     finished.Remove(OptionBuilder.Key(ActionKind.Save, null, "")); // The note changed, so it can be saved again.
                 }
-                history.Add(option.Text is null ? $"{option.Label} (\"{text}\")" : option.Label);
+                history.Add(label);
             }
             return End(Outcome.Failed, $"Not finished after {MaxSteps} steps.");
         }

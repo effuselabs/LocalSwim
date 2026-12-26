@@ -18,10 +18,11 @@ public sealed record Screen(string App, string Title, IReadOnlyList<UiItem> Item
 public enum ActionKind { OpenApp, OpenFolder, OpenUrl, Click, Type, Choose, Rename, Save, Done, AskUser, NoneOfThese }
 
 /// <summary>One line in the numbered list the model picks from.</summary>
-/// <param name="Text">What will be typed, copied from the request by code. Null when the model must write it.</param>
+/// <param name="Values">What could go in it, copied from the request by code. Null when the action takes no text.
+/// Empty when the request has no quoted values, so the model must write the text.</param>
 /// <param name="Hint">Shown to the model only, such as what a field holds now.</param>
 public sealed record Option(
-    int Number, ActionKind Kind, string Label, UiItem? Target = null, string Argument = "", string? Text = "", string Hint = "");
+    int Number, ActionKind Kind, string Label, UiItem? Target = null, string Argument = "", IReadOnlyList<string>? Values = null, string Hint = "");
 
 /// <param name="Ok">The desktop confirmed the effect.</param>
 /// <param name="MayHaveHappened">False only when it is certain nothing changed, so a retry is safe.</param>
@@ -47,7 +48,12 @@ public sealed record Choice(int Number, string Text);
 
 public interface IPicker
 {
-    Task<Choice> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, CancellationToken stop);
+    /// <param name="unused">Quoted values from the request that have not been used yet.</param>
+    Task<Choice> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history,
+        IReadOnlyList<string> unused, CancellationToken stop);
+
+    /// <summary>Asks which value belongs in the chosen place. Null means none of them.</summary>
+    Task<string?> PickValueAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop);
 }
 
 public interface IApprover

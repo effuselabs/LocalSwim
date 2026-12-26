@@ -37,7 +37,7 @@ public class StepLoopTests
     {
         var result = await Run(FormRequest);
         Assert.Equal(Outcome.Done, result.Outcome);
-        Assert.Equal(["Ada Tran", "a@example.com", "Friday"], _desktop.Form.Values);
+        Assert.Equal(["Ada Tran", "a@example.com", "Friday", ""], _desktop.Form.Values);
         Assert.DoesNotContain(_desktop.Actions, a => a.Contains("Submit"));
     }
 
@@ -71,16 +71,29 @@ public class StepLoopTests
     public async Task Text_that_is_not_in_the_request_is_never_typed()
     {
         var result = await Run("Open http://127.0.0.1:5000/form/a and put Ada in the name field.",
-            new ScriptedPicker(Label("Open the web"), Label("Type ...", "my own idea")));
+            new ScriptedPicker(Label("Open the web"), Label("Type into", "my own idea")));
         Assert.Equal(Outcome.Failed, result.Outcome);
         Assert.Single(_desktop.Actions);
+    }
+
+    [Fact]
+    public async Task A_field_the_request_does_not_mention_is_left_alone()
+    {
+        var result = await Run(FormRequest, new ScriptedPicker(Label("Open the web"), Label("Type into \"Comments\"", "nothing fits"),
+            options =>
+            {
+                Assert.DoesNotContain(options, o => o.Target?.Name == "Comments");
+                return Label("Ask")(options);
+            }));
+        Assert.Equal(Outcome.NeedsUser, result.Outcome);
+        Assert.Equal("", _desktop.Form["Comments"]);
     }
 
     [Fact]
     public async Task Without_quotes_the_model_can_copy_words_from_the_request()
     {
         await Run("Open http://127.0.0.1:5000/form/a and put Ada in the name field.",
-            new ScriptedPicker(Label("Open the web"), Label("Type ...", "Ada"), Label("Ask")));
+            new ScriptedPicker(Label("Open the web"), Label("Type into", "Ada"), Label("Ask")));
         Assert.Equal("Ada", _desktop.Form["Full name"]);
     }
 
@@ -96,7 +109,7 @@ public class StepLoopTests
     public async Task Text_missing_from_the_saved_file_is_not_a_success()
     {
         var result = await Run(NoteRequest, new ScriptedPicker(
-            Label("Open Notepad"), Label("Type \"Buy"), Label("Save"), Label("Type \"/work"), Label("Click the button \"Save"),
+            Label("Open Notepad"), Label("Type into", "Buy milk."), Label("Save"), Label("Type into", "/work/note.txt"), Label("Click the button \"Save"),
             options => { _desktop.Files["/work/note.txt"] = ""; return Label("Everything")(options); }));
         Assert.Equal(Outcome.Failed, result.Outcome);
         Assert.Contains("after it was saved", result.Message);
@@ -105,10 +118,10 @@ public class StepLoopTests
     [Fact]
     public async Task Each_value_is_used_only_once()
     {
-        var result = await Run(FormRequest, new ScriptedPicker(Label("Open the web"), Label("Type \"Ada Tran\" into \"Email\""),
+        var result = await Run(FormRequest, new ScriptedPicker(Label("Open the web"), Label("Type into \"Email\"", "Ada Tran"),
             options =>
             {
-                Assert.DoesNotContain(options, o => o.Text == "Ada Tran");
+                Assert.DoesNotContain(options, o => o.Values?.Contains("Ada Tran") == true);
                 return Label("Ask")(options);
             }));
         Assert.Equal(Outcome.NeedsUser, result.Outcome);

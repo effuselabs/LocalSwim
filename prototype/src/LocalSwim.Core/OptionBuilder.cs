@@ -2,8 +2,7 @@ namespace LocalSwim.Core;
 
 /// <summary>
 /// Turns the screen into the numbered list. The model can only pick from this list.
-/// Each value the user put in quotes becomes part of a line, such as: Type "Ada" into "Full name".
-/// The model then makes one choice, not two that have to match, and it can't mistype anything.
+/// An action that needs text carries the values it could take, which are asked about separately.
 /// </summary>
 public static class OptionBuilder
 {
@@ -17,11 +16,11 @@ public static class OptionBuilder
     {
         var options = new List<Option>();
 
-        void Add(ActionKind kind, string label, UiItem? target = null, string argument = "", string? text = "", string hint = "")
+        void Add(ActionKind kind, string label, UiItem? target = null, string argument = "", IReadOnlyList<string>? values = null, string hint = "")
         {
             if (finished.Contains(Key(kind, target, argument))) return;
-            var option = new Option(options.Count + 1, kind, label, target, argument, text, hint);
-            if (text is not null && SafetyRules.Check(option, text, request, screen, fileExists).Ruling == Ruling.Ask)
+            var option = new Option(options.Count + 1, kind, label, target, argument, values, hint);
+            if (values is null && SafetyRules.Check(option, "", request, screen, fileExists).Ruling == Ruling.Ask)
                 option = option with { Hint = "needs the user's approval" };
             options.Add(option);
         }
@@ -35,11 +34,12 @@ public static class OptionBuilder
                 Add(ActionKind.OpenUrl, $"Open the web page {url}", argument: url);
         }
 
-        // Without quotes in the request, the model writes the text and SafetyRules checks it word for word.
-        void AddForValues(ActionKind kind, UiItem item, IEnumerable<string> values, Func<string, string> label, string hint = "")
+        // Once every value is used, fields are no longer offered. Without quotes in the request the model
+        // writes the text, and SafetyRules checks it word for word.
+        void AddWithValues(ActionKind kind, string label, UiItem item, IEnumerable<string> usable, string hint = "")
         {
-            if (request.Quoted.Count == 0) Add(kind, label("..."), item, text: null, hint: hint);
-            else foreach (var value in values.Distinct()) Add(kind, label($"\"{value}\""), item, text: value, hint: hint);
+            var values = usable.Distinct().ToList();
+            if (values.Count > 0 || request.Quoted.Count == 0) Add(kind, label, item, values: values, hint: hint);
         }
 
         foreach (var item in screen.Items)
@@ -49,14 +49,12 @@ public static class OptionBuilder
             var name = item.Name.Length > 0 ? item.Name : "unnamed";
             if (item.Kind is "Edit" or "Document")
                 // A Save As box needs a full path. Anything else would save somewhere unexpected.
-                AddForValues(ActionKind.Type, item, unused.Where(v => !screen.IsDialog || Request.LooksLikePath(v)),
-                    value => $"Type {value} into \"{name}\"", Now(item));
+                AddWithValues(ActionKind.Type, $"Type into \"{name}\"", item, unused.Where(v => !screen.IsDialog || Request.LooksLikePath(v)), Now(item));
             else if (item.Kind == "ComboBox")
-                AddForValues(ActionKind.Choose, item, unused, value => $"Choose {value} in the list \"{name}\"", Now(item));
+                AddWithValues(ActionKind.Choose, $"Choose from the list \"{name}\"", item, unused, Now(item));
             else if (item.Kind == "File")
-                AddForValues(ActionKind.Rename, item,
-                    unused.Where(v => !Request.LooksLikePath(v) && screen.Items.All(other => other.Name != v)),
-                    value => $"Rename the file \"{name}\" to {value}");
+                AddWithValues(ActionKind.Rename, $"Rename the file \"{name}\"", item,
+                    unused.Where(v => !Request.LooksLikePath(v) && screen.Items.All(other => other.Name != v)));
             else if (Clickable.Contains(item.Kind))
                 Add(ActionKind.Click, $"Click the {item.Kind.ToLowerInvariant()} \"{name}\"", item);
         }

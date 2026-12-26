@@ -6,7 +6,7 @@ namespace LocalSwim.Tests;
 internal sealed class FakeDesktop : IDesktop
 {
     public Dictionary<string, string> Files { get; } = [];
-    public Dictionary<string, string> Form { get; } = new() { ["Full name"] = "", ["Email"] = "", ["Meeting day"] = "" };
+    public Dictionary<string, string> Form { get; } = new() { ["Full name"] = "", ["Email"] = "", ["Meeting day"] = "", ["Comments"] = "" };
     public List<string> Actions { get; } = [];
     public Func<Option, ActionResult?>? Interfere { get; set; }
     public bool TargetsVanish { get; set; }
@@ -54,22 +54,30 @@ internal sealed class FakeDesktop : IDesktop
 internal sealed class ScriptedPicker(params Func<IReadOnlyList<Option>, Choice>[] picks) : IPicker
 {
     private int _next;
+    private string _text = "";
 
-    public Task<Choice> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, CancellationToken stop)
-        => Task.FromResult(picks[Math.Min(_next++, picks.Length - 1)](options));
+    public Task<Choice> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, IReadOnlyList<string> unused, CancellationToken stop)
+    {
+        var choice = picks[Math.Min(_next++, picks.Length - 1)](options);
+        _text = choice.Text;
+        return Task.FromResult(choice);
+    }
+
+    public Task<string?> PickValueAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop) =>
+        Task.FromResult(option.Values!.FirstOrDefault(v => v == _text));
 
     public static Func<IReadOnlyList<Option>, Choice> Label(string start, string text = "") =>
         options => new(options.First(o => o.Label.StartsWith(start)).Number, text);
 }
 
-/// <summary>Uses the real prompt text and the stand-in's rules, without a server.</summary>
+/// <summary>Uses the real prompts and the stand-in's rules, without a server.</summary>
 internal sealed class StandInPicker : IPicker
 {
-    public Task<Choice> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, CancellationToken stop)
-    {
-        var number = StandIn.Pick(LocalModelPicker.BuildPrompt(request, screen, options, history));
-        return Task.FromResult(LocalModelPicker.Parse($"{{\"number\":{number}}}"));
-    }
+    public Task<Choice> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, IReadOnlyList<string> unused, CancellationToken stop) =>
+        Task.FromResult(new Choice(StandIn.Pick(LocalModelPicker.BuildPrompt(request, screen, options, history, unused)), ""));
+
+    public Task<string?> PickValueAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop) =>
+        Task.FromResult(option.Values!.ElementAtOrDefault(StandIn.Pick(LocalModelPicker.BuildValuePrompt(request, option, history)) - 1));
 }
 
 internal sealed class Approver(bool answer) : IApprover

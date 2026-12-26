@@ -35,15 +35,21 @@ public static partial class StandIn
         foreach (var start in new[] { "Open the web page", "Open the folder", "Open Notepad" })
             if (Find(start) is > 0 and var open) return open;
 
+        // The second question: which value goes here?
+        if (lines.FirstOrDefault(l => l.StartsWith("next step: ", StringComparison.Ordinal)) is { } step)
+        {
+            var place = QuotedPart().Match(step).Value;
+            var match = options.FirstOrDefault(o => request.Contains($"{place.Trim('"')} is {o.Label}")
+                || request.Contains($"rename {place} to {o.Label}")
+                || request.Contains($"type the note {o.Label}") && place.StartsWith("\"Text", StringComparison.Ordinal)
+                || request.Contains($"save it as {o.Label}") && place == "\"File name:\"");
+            return match.Number > 0 ? match.Number : options[^1].Number;
+        }
+
         foreach (var (number, label) in options)
         {
-            var rename = RenameLine().Match(label);
-            if (rename.Success && request.Contains($"rename {rename.Groups[1].Value} to {rename.Groups[2].Value}")) return number;
-            var fill = FillLine().Match(label);
-            if (!fill.Success) continue;
-            var (value, field) = (fill.Groups[1].Value, fill.Groups[2].Value);
-            if (request.Contains($"{field} is {value}") || request.Contains($"type the note {value}") && field != "File name:"
-                || request.Contains($"save it as {value}") && field == "File name:") return number;
+            if (label.StartsWith("Rename", StringComparison.Ordinal) && request.Contains($"rename {QuotedPart().Match(label).Value} to")) return number;
+            if (label.StartsWith("Type into", StringComparison.Ordinal) || label.StartsWith("Choose from", StringComparison.Ordinal)) return number;
         }
         foreach (var start in new[] { "Click the button \"Save\"", "Save this note", "Everything in the request is finished" })
             if (Find(start) is > 0 and var next) return next;
@@ -51,6 +57,5 @@ public static partial class StandIn
     }
 
     [GeneratedRegex(@"^(\d+)\. (.*)$")] private static partial Regex OptionLine();
-    [GeneratedRegex("^Rename the file (\".+\") to (\"[^\"]+\")")] private static partial Regex RenameLine();
-    [GeneratedRegex("^(?:Type|Choose) (\"[^\"]+\") in(?:to| the list) \"(.+?)\"(?: \\(|$)")] private static partial Regex FillLine();
+    [GeneratedRegex("\"[^\"]+\"")] private static partial Regex QuotedPart();
 }

@@ -19,7 +19,7 @@ The app window and controller talk over a named pipe that only the same Windows 
 
 1. **Read** the window through Windows UI Automation. Only the window LocalSwim opened, and its own dialogs, are ever read or touched.
 2. **List** what can be done as numbered options, always including "ask the user" and "none of these fits". Password fields are never listed.
-3. **Pick.** The model answers with one number. Each value the user put in quotes is already part of an option, such as *Type "Ada" into "Full name"*, so the model never writes it and can't mistype a name or path. A used value leaves the list.
+3. **Pick.** The model answers with one number. If the action needs text, a second question asks which of the values the user put in quotes belongs there, or none. Code copies the value, so the model can't mistype a name or path. A used value leaves the list.
 4. **Check the rules**, in code. The model's reasoning is never an input. Result: allow, ask the user, or block.
 5. **Check the target** is still there, then act. Keys are sent one at a time, each pressed and released together, so a stop never leaves one held.
 6. **Read again** and confirm the effect: the field holds the text, the file is on disk. If nothing happened, try once more. If it may have worked, don't repeat it.
