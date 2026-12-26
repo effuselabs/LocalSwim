@@ -1,0 +1,35 @@
+name: Idea
+description: Suggest a task LocalSwim should handle, or a way to make it better
+type: Feature
+labels: ["needs triage"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What would you like to get done?
+      description: Describe the task or problem, not only the feature. A real example helps most.
+      placeholder: Every Friday I copy totals from three spreadsheets into one email.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+      description: Include other tools you tried, and where they failed.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should LocalSwim do?
+  - type: input
+    id: apps
+    attributes:
+      label: Which apps or websites are involved?
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I removed private information
+          required: true
+        - label: I looked for an existing issue about this
+          required: true

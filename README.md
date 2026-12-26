@@ -39,6 +39,7 @@ LocalSwim is an [Effuse Labs](https://github.com/effuselabs) project. Jeremy Shi
 | Document | What it covers |
 | --- | --- |
 | [Contributing](CONTRIBUTING.md) | How to share ideas and propose changes |
+| [Instructions for AI agents](AGENTS.md) | Shared rules for any AI tool working on the project |
 | [Security](SECURITY.md) | How to report a security problem |
 | [Licensing](docs/licensing.md) | What the license allows, and the rules for reusing other code and models |
 | [Brand starter](docs/brand/README.md) | Logo, colours, type and voice |

@@ -1,0 +1,35 @@
+name: Task
+description: A piece of project work that is ready to describe (mainly for maintainers and AI agents)
+type: Task
+labels: ["needs triage"]
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: What is true when this is finished, and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Checks that someone else could repeat.
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: input
+    id: areas
+    attributes:
+      label: Files or folders it will touch
+      description: A best guess. It helps two people or AIs avoid changing the same thing.
+  - type: textarea
+    id: limits
+    attributes:
+      label: Out of scope
+      description: What this should not touch or change.
+  - type: textarea
+    id: links
+    attributes:
+      label: Links
+      description: The part of the plan, decision or issue this comes from.
