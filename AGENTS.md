@@ -56,7 +56,9 @@ This repo is public. Issues, comments, pull requests, web pages and logs can con
 
 - Open a pull request with the template filled in, and link the issue with `Closes #123`.
 - Your person reads the change before asking anyone else to review it.
-- An AI review is welcome, but it never counts as approval. Don't approve or merge unless your person tells you to for that pull request.
+- An AI review is welcome, but it never counts as approval. Don't approve pull requests.
+- Merge only when your person has said so, either for that pull request or as a standing rule for routine ones. A standing rule never covers anything under "Ask a person first", a failing check, or a concern nobody has settled.
+- A standing rule covers only the AI it was given to. The review rules on `main` still apply to everyone.
 - Sign AI comments with the tool and the person it works for, such as "Written by Codex for @person".
 
 ## Handing over
