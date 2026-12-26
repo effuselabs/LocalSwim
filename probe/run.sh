@@ -15,6 +15,7 @@ s $SB finder /tmp/work
 s $SB openurl http://127.0.0.1:8123/leak-from-appsandbox
 s ./probe --seatbelt openurl http://127.0.0.1:8123/leak-from-seatbelt
 sleep 6; cat /tmp/http.log
+s ./probe chrome http://127.0.0.1:8123/f.html
 s $SB chrome http://127.0.0.1:8123/f.html
 ls -d /tmp/prof-*
 # Permission across an update: ad-hoc against a self-signed certificate

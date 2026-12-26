@@ -48,7 +48,7 @@ func launch(_ id: String, _ a: [String], new: Bool) -> NSRunningApplication? {
     let c = NSWorkspace.OpenConfiguration(); c.arguments = a; c.createsNewApplicationInstance = new; c.activates = true
     var r: NSRunningApplication?; var done = false
     NSWorkspace.shared.openApplication(at: u, configuration: c) { x, e in r = x; if let e { print("launch error", e) }; done = true }
-    let end = Date().addingTimeInterval(30); while !done && Date() < end { spin(0.1) }; return r
+    let end = Date().addingTimeInterval(100); while !done && Date() < end { spin(0.1) }; print("launched after", 100 - end.timeIntervalSinceNow, done); return r
 }
 switch args.first ?? "" {
 case "trust": print("AXIsProcessTrusted", AXIsProcessTrusted(), "post", CGPreflightPostEventAccess(), "listen", CGPreflightListenEventAccess())
