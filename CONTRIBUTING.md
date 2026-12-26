@@ -55,12 +55,12 @@ By contributing, you agree that your work is released under the project's [MIT l
 
 ## Checks
 
-**Build and unit tests** runs on every pull request. Run it yourself first with the .NET 10 SDK: `dotnet test prototype`. The same tests also run on a Mac. Changes to the prototype get slower trials on real Windows.
+**Build and unit tests** runs on every pull request. Run it yourself first with the .NET 10 SDK: `dotnet test prototype`. The same tests also run on a Mac. Changes to the prototype get slower trials on real Windows and a real Mac.
 
 ### Working from a Mac
 
-LocalSwim is meant for both Windows and Mac, but only the Windows prototype exists so far.
+LocalSwim is meant for both Windows and Mac, and the prototype runs on both.
 
-- **Works on a Mac:** building the project and running the unit tests. The rules, step loop and model client don't depend on Windows.
-- **Needs Windows:** running the prototype itself. If you don't have a Windows PC, push your branch and use the Windows trials on GitHub.
-- **Keep them apart:** code that touches windows, controls or keys belongs in a folder for that system, such as `LocalSwim.Windows`. Shared code goes in `LocalSwim.Core`.
+- **To build the Mac app,** install the .NET 10 SDK and Apple's command line tools, then run `prototype/mac/build.sh`. The [prototype page](prototype/README.md#run-it-on-a-mac) says how to run it.
+- **For the other system,** push your branch and use the trials on GitHub.
+- **Keep them apart:** code that touches windows, controls or keys belongs in a folder for that system, such as `LocalSwim.Windows` or `LocalSwim.Mac`. Shared code goes in `LocalSwim.Core`.

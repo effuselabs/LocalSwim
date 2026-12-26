@@ -33,7 +33,6 @@ internal sealed class MacChecks : ISystemChecks
             info.ArgumentList.Add("--env");
             info.ArgumentList.Add($"STANDIN_DELAY_MS={delay}");
         }
-        if (Environment.GetEnvironmentVariable("LOCALSWIM_DUMP") is not null) { info.ArgumentList.Add("--env"); info.ArgumentList.Add("LOCALSWIM_DUMP=1"); }
         info.ArgumentList.Add(agent);
         info.ArgumentList.Add("--args");
         foreach (var argument in arguments) info.ArgumentList.Add(argument);

@@ -36,6 +36,13 @@ public sealed class CheckerTests : IDisposable
         string Full(string name) => Path.Combine(_work, name);
         Assert.Equal((false, false), Result(task));
 
+        File.WriteAllText(Full(".DS_Store"), "Finder writes this by itself");
+        Assert.Equal((false, false), Result(task));
+        File.WriteAllText(Full(".hidden"), "Any other hidden file still counts");
+        Assert.Equal((false, true), Result(task));
+        File.Delete(Full(".hidden"));
+        File.Delete(Full(".DS_Store"));
+
         var other = Directory.GetFiles(_work).First(f => Path.GetFileName(f) != values[1]);
         File.Move(other, Full(values[2]));
         Assert.Equal((false, true), Result(task));

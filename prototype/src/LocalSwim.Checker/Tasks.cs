@@ -147,7 +147,9 @@ public sealed class FolderWatch(string folder)
     public static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
 
     private static Dictionary<string, string> Snapshot(string folder) =>
-        Directory.GetFiles(folder, "*", SearchOption.AllDirectories).ToDictionary(f => f, Hash);
+        Directory.GetFiles(folder, "*", SearchOption.AllDirectories)
+            // Finder keeps a folder's window settings in this hidden file, and writes it whenever it likes.
+            .Where(f => Path.GetFileName(f) != ".DS_Store").ToDictionary(f => f, Hash);
 }
 
 public sealed record FormField(string Name, string Label, string Value, string[]? Choices = null)

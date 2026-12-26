@@ -25,16 +25,9 @@ final class Helper {
             guard let request = try? JSONDecoder().decode(Request.self, from: line) else { continue }
             var reply = answer(request)
             reply.id = request.id
-            if !reply.ok, request.op == "act", getenv("LOCALSWIM_DUMP") != nil { say("DUMP \(reply.detail)"); dump(process, 0) } // TEMPORARY
             controller.write(reply)
         }
         exit(0)
-    }
-
-    private func dump(_ e: AXUIElement, _ d: Int) { // TEMPORARY
-        let s = ["AXRole","AXSubrole","AXIdentifier","AXTitle","AXDescription","AXValue","AXFocused","AXMain"].compactMap { k -> String? in guard let v = e.value(k) else { return nil }; let t = "\(v)".prefix(60); return t.isEmpty ? nil : "\(k.dropFirst(2))=\(t)" }.joined(separator: " ")
-        say(String(repeating: " ", count: d) + s)
-        if d < 24, e.role != kAXMenuBarRole, e.identifier != "_NS:8" { for c in e.children.prefix(25) { dump(c, d + 1) } }
     }
 
     private func answer(_ request: Request) -> Reply {
@@ -333,11 +326,16 @@ final class Helper {
 
     private func click(_ element: AXUIElement) throws -> Reply {
         guard try bringToFront() else { return unchanged("another window is in front (\(frontApp()))") }
-        let before = summary()
+        let before = summary(), saving = element.identifier == "OKButton" ? saveAs?.path : nil
         let result = element.perform(kAXPressAction)
         // "Cannot complete" only means the app was slow to answer. It may still have worked.
         if result != .success && result != .cannotComplete { return unchanged("the control can't be pressed") }
-        return try wait(6) { self.summary() != before } ? done("clicked, and the window changed") : unsure("nothing visible changed")
+        guard try wait(6, { self.summary() != before }) else { return unsure("nothing visible changed") }
+        // The save box closes a moment before the file is on disk. A question, such as "Replace?", ends the wait too.
+        if let saving {
+            _ = try wait(3) { FileManager.default.fileExists(atPath: saving) || (self.read().isDialog && self.topmost().identifier != "save-panel") }
+        }
+        return done("clicked, and the window changed")
     }
 
     private func summary() -> String {

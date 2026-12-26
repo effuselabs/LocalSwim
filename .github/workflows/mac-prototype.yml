@@ -62,7 +62,6 @@ jobs:
       - name: Run tasks 1, 2 and 5
         timeout-minutes: 6
         if: always()
-        env: { LOCALSWIM_DUMP: 1 }
         run: mac/ci-trial.sh tasks --runs 3 --seed ${{ github.run_number }} --timeout 180
       - name: Stop while the model is busy
         timeout-minutes: 6
