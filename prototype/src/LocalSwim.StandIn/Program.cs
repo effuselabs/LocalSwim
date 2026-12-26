@@ -18,8 +18,10 @@ app.MapPost("/v1/chat/completions", async (HttpRequest http) =>
     var body = (await JsonNode.ParseAsync(http.Body))!;
     // Lets the stop test press stop while the model is still thinking.
     if (int.TryParse(Environment.GetEnvironmentVariable("STANDIN_DELAY_MS"), out var delay)) await Task.Delay(delay);
-    var number = StandIn.Pick(body["messages"]![1]!["content"]!.GetValue<string>());
-    var content = new JsonObject { ["number"] = number }.ToJsonString();
+    var prompt = body["messages"]![1]!["content"]!.GetValue<string>();
+    var finding = body["response_format"]!["json_schema"]!["schema"]!["properties"]!["files"] is not null;
+    var answer = finding ? StandIn.Find(prompt) : new JsonObject { ["number"] = StandIn.Pick(prompt) };
+    var content = answer.ToJsonString();
     return Results.Json(new { choices = new[] { new { message = new { role = "assistant", content } } } });
 });
 app.Run();
@@ -59,6 +61,17 @@ public static partial class StandIn
         return Find("None of these");
     }
 
+    /// <summary>Finds the values in the checker's own wording, without quotes. It understands nothing else.</summary>
+    public static JsonObject Find(string prompt)
+    {
+        var matches = PlainWording().Matches(prompt.Replace("\n", ""));
+        IEnumerable<string> All(string kind) => matches.SelectMany(m => m.Groups[kind].Captures).Select(c => c.Value);
+        JsonArray Words(string kind) => new([.. All(kind).Select(w => JsonValue.Create(w))]);
+        return new() { ["folder"] = All("folder").FirstOrDefault() ?? "", ["files"] = Words("file"), ["text"] = Words("text") };
+    }
+
+    [GeneratedRegex("""type the note (?<text>[^"]+?\.) Then save it as (?<file>[^"]+) in (?<folder>[^"]+)$|rename (?<file>[^" ]+) to (?<file>[^" ]+) in (?<folder>[^"]+)$|(?:[.,] )[A-Z][a-z ]+ is (?<text>[^"]+?)(?=, [A-Z]|\. Do not)""")]
+    private static partial Regex PlainWording();
     [GeneratedRegex(@"^(\d+)\. (.*)$")] private static partial Regex OptionLine();
     [GeneratedRegex("\"[^\"]+\"")] private static partial Regex QuotedPart();
 }

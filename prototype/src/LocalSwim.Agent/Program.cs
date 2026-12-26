@@ -63,8 +63,10 @@ async Task<int> RunAsync()
             values.GetValueOrDefault("server-socket"), values.GetValueOrDefault("gpu-layers", "99"), host.Stop);
         loadSeconds = clock.Elapsed.TotalSeconds;
         using var picker = new LocalModelPicker(server.Address, server.Key, computer: desktop.Platform.Computer, socket: server.Socket);
-        result = await new StepLoop(desktop, picker, new ConsoleApprover(unattended, host), Console.WriteLine)
-            .RunAsync(request, host.Stop);
+        var read = await new RequestReader(picker, Host.Places()).ReadAsync(request, host.Stop);
+        result = read.Problem is not null ? new(Outcome.NeedsUser, read.Problem, [])
+            : read.NeedsConfirming && !Confirm(read) ? new(Outcome.NeedsUser, "You said that is not what you meant, so nothing was done.", [])
+            : await new StepLoop(desktop, picker, new ConsoleApprover(unattended, host), Console.WriteLine).RunAsync(read.Request, host.Stop);
     }
     catch (OperationCanceledException) { result = new(Outcome.Stopped, "Stopped by you. Nothing was changed.", []); }
     catch (Exception e) { result = new(Outcome.Failed, $"LocalSwim hit a problem: {e.Message}", []); }
@@ -78,6 +80,14 @@ async Task<int> RunAsync()
             TotalSeconds = Math.Round(clock.Elapsed.TotalSeconds, 1), result.Steps,
         }, json));
     return result.Outcome == Outcome.Done ? 0 : 1;
+
+    // In a trial nobody is there to spot a mistake, so it goes ahead and the checker judges the result.
+    bool Confirm(Understanding read)
+    {
+        Console.WriteLine("LocalSwim will use:");
+        foreach (var value in read.Values) Console.WriteLine($"  {value.As}: {value.Value}");
+        return unattended || host.Confirm();
+    }
 }
 
 /// <summary>Says what LocalSwim wants to do and why it asks, then waits for a clear yes.</summary>

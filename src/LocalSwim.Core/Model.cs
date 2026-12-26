@@ -37,8 +37,7 @@ public sealed record Screen(string App, string Title, IReadOnlyList<UiItem> Item
 public enum ActionKind { OpenApp, OpenFolder, OpenUrl, Click, Type, Choose, Rename, Save, Done, AskUser, NoneOfThese }
 
 /// <summary>One line in the numbered list the model picks from.</summary>
-/// <param name="Values">What could go in it, copied from the request by code. Null when the action takes no text.
-/// Empty when the request has no quoted values, so the model must write the text.</param>
+/// <param name="Values">What could go in it, copied from the request by code. Null when the action takes no text.</param>
 /// <param name="Hint">Shown to the model only, such as what a field holds now.</param>
 public sealed record Option(
     int Number, ActionKind Kind, string Label, UiItem? Target = null, string Argument = "", IReadOnlyList<string>? Values = null, string Hint = "");
@@ -64,12 +63,11 @@ public interface IDesktop
     string? ReadFile(string path);
 }
 
-public sealed record Choice(int Number, string Text);
-
 public interface IPicker
 {
+    /// <summary>Returns a number from the list. Anything else counts as a bad pick.</summary>
     /// <param name="unused">Quoted values from the request that have not been used yet.</param>
-    Task<Choice> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history,
+    Task<int> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history,
         IReadOnlyList<string> unused, CancellationToken stop);
 
     /// <summary>Asks which value belongs in the chosen place. Null means none of them.</summary>

@@ -33,6 +33,7 @@ internal sealed class Host : IDisposable
 
     /// <summary>There is no window to ask in yet, so the answer is No.</summary>
     public bool Confirm() => false;
+    public static IPlaces Places() => Core.Places.OfThisUser();
 
     public void Dispose() => _signal.Dispose();
 

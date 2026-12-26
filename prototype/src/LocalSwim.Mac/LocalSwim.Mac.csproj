@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
-  <ItemGroup><ProjectReference Include="../LocalSwim.Core/LocalSwim.Core.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../../src/LocalSwim.Core/LocalSwim.Core.csproj" /></ItemGroup>
 </Project>

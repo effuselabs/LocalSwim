@@ -41,20 +41,20 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                 var options = OptionBuilder.Build(request, screen, unused, finished, desktop.FileExists, desktop.Platform);
 
                 var clock = Stopwatch.StartNew();
-                var choice = await picker.PickAsync(request.Text, screen, options, history, unused, stop);
+                var picked = await picker.PickAsync(request.Text, screen, options, history, unused, stop);
                 stop.ThrowIfCancellationRequested();
 
-                var option = options.FirstOrDefault(o => o.Number == choice.Number);
-                var text = choice.Text;
+                var option = options.FirstOrDefault(o => o.Number == picked);
+                var text = "";
                 var noValueFits = false;
-                if (option?.Values is { Count: > 0 })
+                if (option?.Values is not null)
                 {
                     text = await picker.PickValueAsync(request.Text, option, history, stop) ?? "";
                     noValueFits = text.Length == 0;
                     stop.ThrowIfCancellationRequested();
                 }
                 var modelMs = clock.Elapsed.TotalMilliseconds;
-                var label = option is null ? $"#{choice.Number}" : text.Length > 0 && option.Values is not null ? $"{option.Label}: \"{text}\"" : option.Label;
+                var label = option is null ? $"#{picked}" : text.Length > 0 ? $"{option.Label}: \"{text}\"" : option.Label;
                 void Record(string result, double actMs = 0)
                 {
                     steps.Add(new(number, label, result, modelMs, actMs, options.Count));

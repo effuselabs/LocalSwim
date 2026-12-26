@@ -34,12 +34,11 @@ public static class OptionBuilder
                 Add(ActionKind.OpenUrl, $"Open the web page {url}", argument: url);
         }
 
-        // Once every value is used, fields are no longer offered. Without quotes in the request the model
-        // writes the text, and SafetyRules checks it word for word.
+        // Only values from the request can go in a field. Once every value is used, fields are no longer offered.
         void AddWithValues(ActionKind kind, string label, UiItem item, IEnumerable<string> usable, string hint = "")
         {
             var values = usable.Distinct().ToList();
-            if (values.Count > 0 || request.Quoted.Count == 0) Add(kind, label, item, values: values, hint: hint);
+            if (values.Count > 0) Add(kind, label, item, values: values, hint: hint);
         }
 
         // The Save button waits until the file name from the request is in its box.

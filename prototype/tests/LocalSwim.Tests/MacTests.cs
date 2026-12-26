@@ -79,7 +79,7 @@ public sealed class MacTests : IDisposable
         app.MapPost("/v1/chat/completions", () => """{"choices":[{"message":{"content":"{\"number\":2}"}}]}""");
         await app.StartAsync();
         using var picker = new LocalModelPicker(new("http://127.0.0.1:80/"), "key", socket: socket);
-        var choice = await picker.PickAsync("Open TextEdit", Screen.Empty, [], [], [], default);
-        Assert.Equal(2, choice.Number);
+        var picked = await picker.PickAsync("Open TextEdit", Screen.Empty, [], [], [], default);
+        Assert.Equal(2, picked);
     }
 }

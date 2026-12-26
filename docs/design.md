@@ -25,6 +25,17 @@ The [Mac prototype](../prototype/README.md#on-githubs-macs) has been tried only 
 - **The model server has no network address.** The controller reaches it through a file that only the user can open.
 - **Permission is checked before every action,** by a freshly started program. One that is already running keeps being told it has permission after losing it.
 
+## Before the first step
+
+People don't put every name in quotes, so LocalSwim finds the values first:
+
+1. **The model points** at words in the request that name a file or folder, or that have to be typed. Nothing on screen has been read yet, so no page or file can influence it.
+2. **Code checks** that those words are really in the request, and drops the rest. The person's own quotes always win.
+3. **Code works out the details:** the full path of "my Documents", a missing `.txt`, and which of two names is the file that exists. If something could mean two things, it stops and asks.
+4. **The person confirms** anything they did not put in quotes, with full paths shown.
+
+The steps below then work from the request with every value written out in quotes.
+
 ## One step
 
 1. **Read** the window through Windows UI Automation. Only the window LocalSwim opened, and its own dialogs, are ever read or touched.
@@ -48,7 +59,6 @@ The [Mac prototype](../prototype/README.md#on-githubs-macs) has been tried only 
 
 ## Not settled
 
-- **Requests without quotes.** The prototype's trials put each value in quotes. People won't. Phase 1 needs a step that finds the values in ordinary wording, and shows them to the user.
 - **Apps that don't expose their controls.** In the [survey on the test PC](../prototype/README.md#app-survey), 8 of 11 apps named nearly all their controls, so vision stays the fallback. Some apps show their controls only after being asked twice, so ask again before giving up on one.
 - **Blocking the internet on a Mac.** The prototype's block works, but Apple doesn't support it in other companies' apps. See [the options](plan/README.md#what-is-different-on-a-mac).
 - **Speed.** Measured on the test PC only: a median of [0.3 s of model time per step](../prototype/README.md#results). Smaller PCs and Macs are not measured yet.

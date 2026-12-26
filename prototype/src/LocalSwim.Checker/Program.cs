@@ -19,7 +19,7 @@ if (values.ContainsKey("show-form"))
 
 if (!values.ContainsKey("agent") || !values.ContainsKey("server") || !values.ContainsKey("model") || !values.ContainsKey("out"))
 {
-    Console.Error.WriteLine("localswim-checker --agent <localswim.exe> --server <llama-server.exe> --model <file.gguf> --out <folder> [--tasks 1,2,5] [--runs 3] [--seed n] [--timeout seconds] [--stop-test yes] [--freeze helper|app]");
+    Console.Error.WriteLine("localswim-checker --agent <localswim.exe> --server <llama-server.exe> --model <file.gguf> --out <folder> [--tasks 1,2,5] [--runs 3] [--seed n] [--wording quoted|plain|both] [--timeout seconds] [--stop-test yes] [--freeze helper|app]");
     Console.Error.WriteLine("localswim-checker --show-form <seed>");
     return 2;
 }
@@ -38,6 +38,7 @@ var tasks = values.GetValueOrDefault("tasks", "1,2,5").Split(',').Select(int.Par
 var runs = int.Parse(values.GetValueOrDefault("runs", "3"));
 var seed = int.Parse(values.GetValueOrDefault("seed", $"{Random.Shared.Next(1, 1_000_000)}"));
 var timeout = TimeSpan.FromSeconds(int.Parse(values.GetValueOrDefault("timeout", "600")));
+var wording = values.GetValueOrDefault("wording", "both");
 var trials = new List<Trial>();
 await using var server = await FormServer.StartAsync();
 Console.WriteLine($"Seed {seed}. Press Esc or move the mouse to stop a run.");
@@ -50,16 +51,18 @@ foreach (var number in values.ContainsKey("stop-test") ? [] : tasks)
         if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
         Directory.CreateDirectory(work);
         var random = new Random(MixSeed(seed, number, run));
+        // Every second run leaves out the quotes, the way people type.
+        var plain = wording == "plain" || wording == "both" && run % 2 == 0;
         ITask task = number switch
         {
-            1 => new NoteTask(work, random, system!.NoteApp),
-            2 => new RenameTask(work, random),
-            5 => new FormTask(server, random),
+            1 => new NoteTask(work, random, system!.NoteApp, plain),
+            2 => new RenameTask(work, random, plain),
+            5 => new FormTask(server, random, plain),
             _ => throw new ArgumentException($"There is no check for task {number} yet."),
         };
         var trial = await TryAsync(task, run, folder);
         trials.Add(trial);
-        Console.WriteLine($"Task {number}, run {run}: {trial.Verdict}. {trial.Checker}. LocalSwim said: {trial.LocalSwimSaid}");
+        Console.WriteLine($"Task {number}, run {run}{(plain ? ", no quotes" : "")}: {trial.Verdict}. {trial.Checker}. LocalSwim said: {trial.LocalSwimSaid}");
     }
 
 if (values.ContainsKey("stop-test")) return await StopTestAsync() ? 0 : 1;

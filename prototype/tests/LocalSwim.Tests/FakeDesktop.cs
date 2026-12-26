@@ -52,16 +52,18 @@ internal sealed class FakeDesktop : IDesktop
     }
 }
 
+internal sealed record Choice(int Number, string Text);
+
 internal sealed class ScriptedPicker(params Func<IReadOnlyList<Option>, Choice>[] picks) : IPicker
 {
     private int _next;
     private string _text = "";
 
-    public Task<Choice> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, IReadOnlyList<string> unused, CancellationToken stop)
+    public Task<int> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, IReadOnlyList<string> unused, CancellationToken stop)
     {
         var choice = picks[Math.Min(_next++, picks.Length - 1)](options);
         _text = choice.Text;
-        return Task.FromResult(choice);
+        return Task.FromResult(choice.Number);
     }
 
     public Task<string?> PickValueAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop) =>
@@ -71,11 +73,21 @@ internal sealed class ScriptedPicker(params Func<IReadOnlyList<Option>, Choice>[
         options => new(options.First(o => o.Label.StartsWith(start)).Number, text);
 }
 
+/// <summary>Opens the page, then answers with words that nobody wrote.</summary>
+internal sealed class InventingPicker : IPicker
+{
+    public Task<int> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, IReadOnlyList<string> unused, CancellationToken stop) =>
+        Task.FromResult((options.FirstOrDefault(o => o.Kind == ActionKind.OpenUrl) ?? options.First(o => o.Kind == ActionKind.Type)).Number);
+
+    public Task<string?> PickValueAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop) =>
+        Task.FromResult<string?>("my own idea");
+}
+
 /// <summary>Uses the real prompts and the stand-in's rules, without a server.</summary>
 internal sealed class StandInPicker : IPicker
 {
-    public Task<Choice> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, IReadOnlyList<string> unused, CancellationToken stop) =>
-        Task.FromResult(new Choice(StandIn.Pick(LocalModelPicker.BuildPrompt(request, screen, options, history, unused)), ""));
+    public Task<int> PickAsync(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, IReadOnlyList<string> unused, CancellationToken stop) =>
+        Task.FromResult(StandIn.Pick(LocalModelPicker.BuildPrompt(request, screen, options, history, unused)));
 
     public Task<string?> PickValueAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop) =>
         Task.FromResult(option.Values!.ElementAtOrDefault(StandIn.Pick(LocalModelPicker.BuildValuePrompt(request, option, history)) - 1));

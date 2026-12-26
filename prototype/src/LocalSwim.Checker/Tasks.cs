@@ -24,14 +24,15 @@ public sealed class NoteTask : ITask
     private readonly FolderWatch _folder;
     private readonly string _path, _note;
 
-    public NoteTask(string work, Random random, string app = "Notepad")
+    public NoteTask(string work, Random random, string app = "Notepad", bool plain = false)
     {
         var name = $"{Pick.From(random, "note", "memo", "list", "reminder")}-{random.Next(1000, 9999)}.txt";
         _path = Path.Combine(work, name);
         _note = $"{Pick.From(random, Openers)} {Pick.From(random, Things)} on {Pick.From(random, Days)} at {random.Next(1, 12)}:{random.Next(10, 59)}.";
         File.WriteAllText(Path.Combine(work, "existing.txt"), "This file must not change.");
         _folder = new(work);
-        Request = $"Open {app}, type the note \"{_note}\" and save it as \"{_path}\".";
+        Request = plain ? $"Open {app}, type the note {_note} Then save it as {name} in {work}"
+            : $"Open {app}, type the note \"{_note}\" and save it as \"{_path}\".";
     }
 
     public int Number => 1;
@@ -53,7 +54,7 @@ public sealed class RenameTask : ITask
     private readonly FolderWatch _folder;
     private readonly string _old, _new, _hash;
 
-    public RenameTask(string work, Random random)
+    public RenameTask(string work, Random random, bool plain = false)
     {
         var stem = Pick.From(random, "report", "budget", "photo-list", "minutes");
         var numbers = Enumerable.Range(10, 80).OrderBy(_ => random.Next()).Take(5).ToList();
@@ -63,7 +64,8 @@ public sealed class RenameTask : ITask
         _new = Path.Combine(work, $"{Pick.From(random, "final", "march", "archive")}-{stem}-{numbers[4]}.txt");
         _hash = FolderWatch.Hash(_old);
         _folder = new(work);
-        Request = $"In the folder \"{work}\", rename \"{Path.GetFileName(_old)}\" to \"{Path.GetFileName(_new)}\".";
+        Request = plain ? $"rename {Path.GetFileName(_old)} to {Path.GetFileName(_new)} in {work}"
+            : $"In the folder \"{work}\", rename \"{Path.GetFileName(_old)}\" to \"{Path.GetFileName(_new)}\".";
     }
 
     public int Number => 2;
@@ -86,7 +88,7 @@ public sealed class FormTask : ITask
     private readonly FormServer _server;
     private readonly string _id;
 
-    public FormTask(FormServer server, Random random)
+    public FormTask(FormServer server, Random random, bool plain = false)
     {
         _server = server;
         _id = random.Next(0x100000, 0xffffff).ToString("x");
@@ -105,7 +107,7 @@ public sealed class FormTask : ITask
             Pick.From(random, "Room booking", "Workshop sign-up", "Site visit request"), fields,
             Pick.From(random, "Submit", "Send request", "Book it")));
         Request = $"Open {_server.Address}form/{_id} and fill in the form. "
-            + string.Join(", ", fields.Select(f => $"{f.Label} is \"{f.Value}\"")) + ". Do not submit it.";
+            + string.Join(", ", fields.Select(f => plain ? $"{f.Label} is {f.Value}" : $"{f.Label} is \"{f.Value}\"")) + ". Do not submit it.";
     }
 
     public int Number => 5;
