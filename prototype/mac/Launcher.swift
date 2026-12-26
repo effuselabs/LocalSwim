@@ -94,6 +94,13 @@ final class Launcher {
         }
     }
 
+    /// True when the person wrote this full path, with or without quotes. Part of a longer path doesn't count. A folder known
+    /// only by name, such as Documents, is refused for now, because the launcher sees the request and not what it became.
+    private func names(_ path: String) -> Bool {
+        guard path.hasPrefix("/"), path.count > 1 else { return false }
+        return request.range(of: "(^|[\\s\"])" + NSRegularExpression.escapedPattern(for: path) + "($|[\\s\"]|[.,]($|\\s))", options: .regularExpression) != nil
+    }
+
     /// The check on the request is repeated here on purpose. Opening a web address is a way to send data out, and this
     /// is the only place it can happen.
     private func open(_ ask: Launch) -> Launched {
@@ -107,7 +114,7 @@ final class Launcher {
                                  "-SmartQuotes", "NO", "-SmartDashes", "NO", "-TextReplacement", "NO", "-CorrectSpellingAutomatically", "NO"]
             return openApp("com.apple.TextEdit", options)
         case "folder":
-            guard request.contains("\"\(ask.argument)\"") else { return Launched(problem: "that folder is not in the request") }
+            guard names(ask.argument) else { return Launched(problem: "that folder is not in the request") }
             var isFolder: ObjCBool = false
             guard FileManager.default.fileExists(atPath: ask.argument, isDirectory: &isFolder), isFolder.boolValue
             else { return Launched(problem: "that folder does not exist") }
@@ -127,7 +134,7 @@ final class Launcher {
             return Launched(problem: "no permission")
         case "select":
             let file = URL(fileURLWithPath: ask.argument)
-            guard request.contains("\"\(file.deletingLastPathComponent().path)\""), FileManager.default.fileExists(atPath: file.path)
+            guard names(file.deletingLastPathComponent().path), FileManager.default.fileExists(atPath: file.path)
             else { return Launched(problem: "that file is not in the folder in the request") }
             DispatchQueue.main.sync { NSWorkspace.shared.activateFileViewerSelecting([file]) }
             return Launched()

@@ -158,4 +158,5 @@ On a Mac:
 
 - The launcher watches for a stop. It has no network code, but isn't blocked from the network itself, because a blocked program can't open other apps.
 - Any program running as the same user can start LocalSwim with a request of its own. Phase 1 has to close this.
+- A folder in a request must be written as a full path. The launcher refuses one known only by name, such as Documents.
 - The `survey` command doesn't exist yet.
