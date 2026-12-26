@@ -12,12 +12,13 @@ Closes #
 
 ## AI help
 
-<!-- What AI wrote or tested, and what a person checked. Write "None" if there was none. -->
+<!-- Which AI tool, what it wrote or tested, and what a person checked. Write "None" if there was none. -->
 
 
 
 ## Before merging
 
+- [ ] A person has read the whole change
 - [ ] No private information, keys or personal screenshots
 - [ ] New code, models or assets from elsewhere follow the [licensing rules](https://github.com/effuselabs/LocalSwim/blob/main/docs/licensing.md)
 - [ ] Docs match the change

@@ -18,6 +18,11 @@ body:
       value: "- [ ] "
     validations:
       required: true
+  - type: input
+    id: areas
+    attributes:
+      label: Files or folders it will touch
+      description: A best guess. It helps two people or AIs avoid changing the same thing.
   - type: textarea
     id: limits
     attributes:
