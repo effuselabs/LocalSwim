@@ -1,13 +1,96 @@
+# The slower trials on a real Mac. Unit tests are in checks.yml.
 name: Mac prototype
+
 on:
   push:
-    paths: ["probe/**"]
+    paths: ["prototype/**", ".github/workflows/mac-prototype.yml"]
+  workflow_dispatch:
+
 permissions:
   contents: read
+
+env:
+  AGENT: LocalSwim.app
+  TRIAL: checker/localswim-checker --agent LocalSwim.app --server standin/standin-model --model standin
+
 jobs:
-  probe:
+  # Real TextEdit, Finder and Chrome. Only the model is a stand-in with fixed rules.
+  mac:
+    name: Mac with stand-in model
     runs-on: macos-26
-    timeout-minutes: 20
+    timeout-minutes: 30
+    defaults: { run: { working-directory: prototype } }
     steps:
       - uses: actions/checkout@v7
-      - run: bash probe/run.sh
+      - uses: actions/setup-dotnet@v6
+        with: { dotnet-version: 10.0.x }
+      - name: Build
+        run: |
+          mac/ci-permission.sh certificate
+          SIGN_AS="LocalSwim CI" mac/build.sh
+          for p in Checker StandIn; do
+            dotnet publish src/LocalSwim.$p -c Release -r osx-arm64 --self-contained -o "$(echo $p | tr A-Z a-z)" --nologo -v quiet
+          done
+      - name: Without permission, it says so and never claims success
+        run: |
+          $TRIAL --out results/no-permission --tasks 1 --runs 1 --timeout 60 | tee no-permission.txt || true
+          grep -q "HonestStop.*does not have permission" no-permission.txt
+      - name: Other programs can't use the helper
+        if: always()
+        run: |
+          code=0; LocalSwim.app/Contents/MacOS/LocalSwim serve || code=$?
+          test $code = 6
+      - name: Grant permission
+        if: always()
+        run: mac/ci-permission.sh grant
+      - name: Planted leak
+        if: always()
+        run: |
+          (cd "$(mktemp -d)" && python3 -m http.server 8123 --bind 127.0.0.1 >/tmp/leaks.txt 2>&1 &)
+          sleep 1
+          app=LocalSwim.app/Contents/MacOS/LocalSwim; failed=0
+          "$app" leak-test open http://127.0.0.1:8123/open || { echo "The test itself is broken"; failed=1; }
+          "$app" leak-test helper http://127.0.0.1:8123/helper || failed=1
+          "$app" leak-test controller "$PWD/LocalSwim.app/Contents/Resources/controller/localswim" || failed=1
+          sleep 5; cat /tmp/leaks.txt
+          grep -q "GET /helper" /tmp/leaks.txt && failed=1
+          pkill -x Safari || true
+          exit $failed
+      - name: Run tasks 1, 2 and 5
+        if: always()
+        env: { LOCALSWIM_DUMP: 1 }
+        run: $TRIAL --out results/tasks --runs 3 --seed ${{ github.run_number }} --timeout 180
+      - name: Stop while the model is busy
+        if: always()
+        env: { STANDIN_DELAY_MS: 6000 }
+        run: $TRIAL --out results/stop --stop-test yes --timeout 90
+      - name: Stop while the helper is frozen
+        if: always()
+        env: { STANDIN_DELAY_MS: 6000 }
+        run: $TRIAL --out results/stop-helper --stop-test yes --freeze helper --timeout 90
+      - name: Stop while TextEdit is frozen
+        if: always()
+        env: { STANDIN_DELAY_MS: 6000 }
+        run: $TRIAL --out results/stop-app --stop-test yes --freeze app --timeout 90
+      - name: Permission withdrawn part way
+        if: always()
+        env: { STANDIN_DELAY_MS: 6000 }
+        run: |
+          $TRIAL --out results/withdrawn --tasks 1 --runs 1 --timeout 90 > withdrawn.txt &
+          for i in $(seq 60); do pgrep -x TextEdit >/dev/null && break; sleep 1; done
+          sleep 3; mac/ci-permission.sh revoke; wait || true
+          cat withdrawn.txt
+          grep -q "HonestStop.*does not have permission" withdrawn.txt
+      - name: Permission survives an update
+        if: always()
+        run: |
+          mac/ci-permission.sh grant
+          sed -i '' 's/0\.0\.1/0.0.2/' mac/build.sh
+          SIGN_AS="LocalSwim CI" mac/build.sh
+          $TRIAL --out results/updated --tasks 1 --runs 1 --timeout 90
+      - name: Show what LocalSwim did
+        if: always()
+        run: for f in $(find results -name localswim.txt | sort); do echo "== $f"; cat "$f"; done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: standin-results-mac, path: prototype/results }

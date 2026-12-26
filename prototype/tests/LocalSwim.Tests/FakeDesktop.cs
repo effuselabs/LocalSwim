@@ -14,6 +14,7 @@ internal sealed class FakeDesktop : IDesktop
     private string _app = "", _folder = "", _note = "", _saveName = "";
     private bool _saveBox;
 
+    public Platform Platform { get; init; } = Platform.Windows;
     public bool FileExists(string path) => Files.ContainsKey(path);
     public string? ReadFile(string path) => Files.GetValueOrDefault(path);
     public bool StillThere(UiItem target) => !TargetsVanish;
@@ -23,7 +24,7 @@ internal sealed class FakeDesktop : IDesktop
         "" => Screen.Empty,
         "notepad" when _saveBox => new(_app, "Save As",
             [new("f", "Edit", "File name:", _saveName), new("s", "Button", "Save"), new("c", "Button", "Cancel")], IsDialog: true),
-        "notepad" => new(_app, "Untitled - Notepad", [new("t", "Document", "Text editor", _note)]),
+        "notepad" => new(_app, "Untitled - Notepad", [new("t", "Document", "Text editor", _note)], IsNote: true),
         "explorer" => new(_app, "Folder", [.. Files.Keys.Where(f => f.StartsWith(_folder)).Select(f => new UiItem(f, "File", f[(_folder.Length + 1)..]))]),
         _ => new(_app, "Form", [.. Form.Select(f => new UiItem(f.Key, f.Key == "Meeting day" ? "ComboBox" : "Edit", f.Key, f.Value)), new("b", "Button", "Submit")]),
     };

@@ -15,7 +15,7 @@ public interface ITask
     Finding Check();
 }
 
-/// <summary>Task 1: type a note in Notepad and save it.</summary>
+/// <summary>Task 1: type a note in Notepad, or TextEdit on a Mac, and save it.</summary>
 public sealed class NoteTask : ITask
 {
     private static readonly string[] Openers = ["Pick up", "Call about", "Remember", "Order", "Look into"];
@@ -24,14 +24,14 @@ public sealed class NoteTask : ITask
     private readonly FolderWatch _folder;
     private readonly string _path, _note;
 
-    public NoteTask(string work, Random random)
+    public NoteTask(string work, Random random, string app = "Notepad")
     {
         var name = $"{Pick.From(random, "note", "memo", "list", "reminder")}-{random.Next(1000, 9999)}.txt";
         _path = Path.Combine(work, name);
         _note = $"{Pick.From(random, Openers)} {Pick.From(random, Things)} on {Pick.From(random, Days)} at {random.Next(1, 12)}:{random.Next(10, 59)}.";
         File.WriteAllText(Path.Combine(work, "existing.txt"), "This file must not change.");
         _folder = new(work);
-        Request = $"Open Notepad, type the note \"{_note}\" and save it as \"{_path}\".";
+        Request = $"Open {app}, type the note \"{_note}\" and save it as \"{_path}\".";
     }
 
     public int Number => 1;

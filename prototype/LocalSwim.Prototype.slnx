@@ -3,6 +3,7 @@
     <Project Path="src/LocalSwim.Agent/LocalSwim.Agent.csproj" />
     <Project Path="src/LocalSwim.Checker/LocalSwim.Checker.csproj" />
     <Project Path="src/LocalSwim.Core/LocalSwim.Core.csproj" />
+    <Project Path="src/LocalSwim.Mac/LocalSwim.Mac.csproj" />
     <Project Path="src/LocalSwim.StandIn/LocalSwim.StandIn.csproj" />
     <Project Path="src/LocalSwim.Windows/LocalSwim.Windows.csproj" />
   </Folder>

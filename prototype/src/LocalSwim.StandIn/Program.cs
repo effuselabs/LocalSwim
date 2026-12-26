@@ -4,12 +4,13 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 var port = args[Array.IndexOf(args, "--port") + 1];
+var host = args[Array.IndexOf(args, "--host") + 1];
 var key = Environment.GetEnvironmentVariable("LLAMA_API_KEY");
 
 var builder = WebApplication.CreateBuilder();
 builder.Logging.ClearProviders();
 var app = builder.Build();
-app.Urls.Add($"http://127.0.0.1:{port}");
+app.Urls.Add(host.EndsWith(".sock", StringComparison.Ordinal) ? $"http://unix:{host}" : $"http://127.0.0.1:{port}");
 app.MapGet("/health", () => "ok");
 app.MapPost("/v1/chat/completions", async (HttpRequest http) =>
 {
@@ -34,7 +35,7 @@ public static partial class StandIn
 
         int Find(string start) => options.FirstOrDefault(o => o.Label.StartsWith(start, StringComparison.Ordinal)).Number;
 
-        foreach (var start in new[] { "Open the web page", "Open the folder", "Open Notepad" })
+        foreach (var start in new[] { "Open the web page", "Open the folder", "Open Notepad", "Open TextEdit" })
             if (Find(start) is > 0 and var open) return open;
 
         // The second question: which value goes here?
@@ -44,7 +45,7 @@ public static partial class StandIn
             var match = options.FirstOrDefault(o => request.Contains($"{place.Trim('"')} is {o.Label}")
                 || request.Contains($"rename {place} to {o.Label}")
                 || request.Contains($"type the note {o.Label}") && place.StartsWith("\"Text", StringComparison.Ordinal)
-                || request.Contains($"save it as {o.Label}") && place == "\"File name:\"");
+                || request.Contains($"save it as {o.Label}") && place is "\"File name:\"" or "\"Save As:\"");
             return match.Number > 0 ? match.Number : options[^1].Number;
         }
 

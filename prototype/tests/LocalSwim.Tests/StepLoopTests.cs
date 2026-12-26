@@ -156,7 +156,7 @@ public class StepLoopTests
         _desktop.TargetsVanish = true;
         var result = await Run(NoteRequest);
         Assert.Equal(Outcome.Failed, result.Outcome);
-        Assert.Equal(["OpenApp notepad"], _desktop.Actions);
+        Assert.Equal(["OpenApp Notepad"], _desktop.Actions);
     }
 
     [Fact]
@@ -194,7 +194,7 @@ public class RuleTests
     {
         var secret = new UiItem("p", "Edit", "Password", IsPassword: true);
         var screen = new Screen("browser", "Sign in", [secret]);
-        Assert.DoesNotContain(OptionBuilder.Build(Rename, screen, Rename.Quoted, new HashSet<string>(), _ => false), o => o.Target == secret);
+        Assert.DoesNotContain(OptionBuilder.Build(Rename, screen, Rename.Quoted, new HashSet<string>(), _ => false, Platform.Windows), o => o.Target == secret);
         Assert.Equal(Ruling.Block, SafetyRules.Check(new(1, ActionKind.Type, "", secret), "a.txt", Rename, screen, _ => false).Ruling);
     }
 

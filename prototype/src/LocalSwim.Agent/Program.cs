@@ -3,7 +3,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using LocalSwim.Agent;
 using LocalSwim.Core;
-using LocalSwim.Windows;
 
 var json = new JsonSerializerOptions
 {
@@ -17,23 +16,8 @@ for (var i = 1; i < args.Length; i++)
     values[args[i][2..]] = hasValue ? args[++i] : "";
 }
 
-switch (args.FirstOrDefault())
-{
-    case "survey":
-        using (var desktop = new WindowsDesktop(""))
-        {
-            var rows = desktop.Survey();
-            foreach (var row in rows) Console.WriteLine($"{row.App,-28} {row.Named,4} of {row.Controls,4} controls have a name");
-            if (values.TryGetValue("out", out var path)) File.WriteAllText(path, JsonSerializer.Serialize(rows, json));
-        }
-        return 0;
-
-    case "run" when values.ContainsKey("server") && values.ContainsKey("model"):
-        return await RunAsync();
-
-    default:
-        return Usage();
-}
+if (Host.RunExtra(args.FirstOrDefault(), values, json) is { } code) return code;
+return args.FirstOrDefault() == "run" && values.ContainsKey("server") && values.ContainsKey("model") ? await RunAsync() : Usage();
 
 int Usage()
 {
@@ -60,24 +44,26 @@ async Task<int> RunAsync()
     Directory.CreateDirectory(profile);
     ModelServer? server = null;
     // Used only if the run is still going 3 seconds after a stop.
-    using var watcher = new StopWatcher(() =>
+    using var host = new Host(() =>
     {
         server?.Dispose();
         Environment.Exit(4);
     });
 
-    Console.WriteLine("Press Esc or move the mouse to stop.");
+    Console.WriteLine(Host.StopHint);
     var clock = Stopwatch.StartNew();
     var loadSeconds = 0.0;
     RunResult result;
     try
     {
-        server = await ModelServer.StartAsync(values["server"], values["model"], values.GetValueOrDefault("log"), watcher.Token);
+        server = await ModelServer.StartAsync(values["server"], values["model"], values.GetValueOrDefault("log"),
+            values.GetValueOrDefault("server-socket"), values.GetValueOrDefault("gpu-layers", "99"), host.Stop);
         loadSeconds = clock.Elapsed.TotalSeconds;
-        using var desktop = new WindowsDesktop(profile);
-        using var picker = new LocalModelPicker(server.Address, server.Key);
-        result = await new StepLoop(desktop, picker, new ConsoleApprover(unattended, watcher), Console.WriteLine)
-            .RunAsync(request, watcher.Token);
+        var desktop = host.OpenDesktop(profile);
+        using var closing = desktop as IDisposable;
+        using var picker = new LocalModelPicker(server.Address, server.Key, computer: desktop.Platform.Computer, socket: server.Socket);
+        result = await new StepLoop(desktop, picker, new ConsoleApprover(unattended, host), Console.WriteLine)
+            .RunAsync(request, host.Stop);
     }
     catch (OperationCanceledException) { result = new(Outcome.Stopped, "Stopped by you. Nothing was changed.", []); }
     catch (Exception e) { result = new(Outcome.Failed, $"LocalSwim hit a problem: {e.Message}", []); }
@@ -93,22 +79,14 @@ async Task<int> RunAsync()
     return result.Outcome == Outcome.Done ? 0 : 1;
 }
 
-/// <summary>Asks in the console. The default is No, and LocalSwim sends no input while it waits.</summary>
-internal sealed class ConsoleApprover(bool unattended, StopWatcher watcher) : IApprover
+/// <summary>Says what LocalSwim wants to do and why it asks, then waits for a clear yes.</summary>
+internal sealed class ConsoleApprover(bool unattended, Host host) : IApprover
 {
     public bool Approve(string action, string target, string consequence)
     {
         Console.WriteLine($"\nLocalSwim wants to: {action}\nOn: {target}\nWhy it asks: {consequence}");
-        if (unattended)
-        {
-            Console.WriteLine("Nobody is here to approve it, so the answer is No.");
-            return false;
-        }
-        return watcher.WhilePaused(() =>
-        {
-            while (Console.KeyAvailable) Console.ReadKey(intercept: true); // Ignore anything typed before the question.
-            Console.Write("Allow it? Type yes, or press Enter for No: ");
-            return string.Equals(Console.ReadLine()?.Trim(), "yes", StringComparison.OrdinalIgnoreCase);
-        });
+        if (!unattended) return host.Confirm();
+        Console.WriteLine("Nobody is here to approve it, so the answer is No.");
+        return false;
     }
 }

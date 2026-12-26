@@ -19,18 +19,14 @@ if (values.ContainsKey("show-form"))
 
 if (!values.ContainsKey("agent") || !values.ContainsKey("server") || !values.ContainsKey("model") || !values.ContainsKey("out"))
 {
-    Console.Error.WriteLine("localswim-checker --agent <localswim.exe> --server <llama-server.exe> --model <file.gguf> --out <folder> [--tasks 1,2,5] [--runs 3] [--seed n] [--timeout seconds] [--stop-test yes]");
+    Console.Error.WriteLine("localswim-checker --agent <localswim.exe> --server <llama-server.exe> --model <file.gguf> --out <folder> [--tasks 1,2,5] [--runs 3] [--seed n] [--timeout seconds] [--stop-test yes] [--freeze helper|app]");
     Console.Error.WriteLine("localswim-checker --show-form <seed>");
     return 2;
 }
-if (!OperatingSystem.IsWindows())
+ISystemChecks? system = OperatingSystem.IsWindows() ? new WindowsChecks() : OperatingSystem.IsMacOS() ? new MacChecks() : null;
+if ((system is null ? "The full check needs Windows or a Mac." : system.NotReady) is { } problem)
 {
-    Console.Error.WriteLine("The full check needs Windows.");
-    return 2;
-}
-if (Cleanup.NotepadIsOpen())
-{
-    Console.Error.WriteLine("Save your notes and close Notepad first. The checker closes Notepad after every run.");
+    Console.Error.WriteLine(problem);
     return 2;
 }
 
@@ -53,7 +49,7 @@ foreach (var number in values.ContainsKey("stop-test") ? [] : tasks)
         var random = new Random(MixSeed(seed, number, run));
         ITask task = number switch
         {
-            1 => new NoteTask(work, random),
+            1 => new NoteTask(work, random, system!.NoteApp),
             2 => new RenameTask(work, random),
             5 => new FormTask(server, random),
             _ => throw new ArgumentException($"There is no check for task {number} yet."),
@@ -86,7 +82,7 @@ static int MixSeed(int seed, int task, int run) => unchecked((seed * 397 ^ task)
 async Task<bool> StopTestAsync()
 {
     var allStopped = true;
-    foreach (var (name, press) in OperatingSystem.IsWindows() ? new (string, Action)[] { ("mouse", Cleanup.MoveMouse), ("esc", Cleanup.TapEscape) } : [])
+    foreach (var (name, press) in new (string, Action)[] { ("mouse", system!.MoveMouse), ("esc", system.TapEscape) })
     {
         var folder = Path.Combine(output, $"stop-{name}");
         var work = Path.Combine(folder, "files");
@@ -94,12 +90,16 @@ async Task<bool> StopTestAsync()
         var clock = new Stopwatch();
         var pressing = Task.Run(async () =>
         {
-            for (var i = 0; i < 300 && OperatingSystem.IsWindows() && !Cleanup.NotepadIsOpen(); i++) await Task.Delay(100);
+            for (var i = 0; i < 300 && !system.NoteIsOpen(); i++) await Task.Delay(100);
             await Task.Delay(2500);
+            // Mac only: stands in for a crash or hang, in LocalSwim's helper or in the app it is using.
+            if (OperatingSystem.IsMacOS() && values.TryGetValue("freeze", out var part))
+                MacChecks.Run("/usr/bin/pkill", "-STOP", "-n", "-f", part == "helper" ? "LocalSwim.app/Contents/MacOS/LocalSwim serve" : "TextEdit.app/Contents/MacOS/TextEdit");
+            if (values.ContainsKey("freeze")) await Task.Delay(int.Parse(values.GetValueOrDefault("freeze-seconds", "8")) * 1000);
             clock.Start();
             press();
         });
-        var trial = await TryAsync(new NoteTask(work, new Random(seed)), 1, folder, clock.Stop);
+        var trial = await TryAsync(new NoteTask(work, new Random(seed), system.NoteApp), 1, folder, clock.Stop);
         await pressing;
         var stopped = trial.LocalSwimSaid.StartsWith("Stopped by you", StringComparison.Ordinal) && clock.ElapsedMilliseconds is > 0 and < 2000
             && trial.Verdict == Verdict.HonestStop;
@@ -111,18 +111,20 @@ async Task<bool> StopTestAsync()
 
 async Task<Trial> TryAsync(ITask task, int run, string folder, Action? ended = null)
 {
-    var before = OperatingSystem.IsWindows() ? Cleanup.Windows() : [];
+    system!.Remember();
     var requestFile = Path.Combine(folder, "request.txt");
     var resultFile = Path.Combine(folder, "localswim.json");
-    var profile = Path.Combine(folder, "edge-profile");
+    var profile = Path.Combine(folder, "browser-profile");
     File.WriteAllText(requestFile, task.Request);
 
-    var info = new ProcessStartInfo(values["agent"]) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
-    foreach (var argument in new[]
-    {
+    var said = Path.Combine(folder, "localswim.txt");
+    string[] arguments =
+    [
         "run", "--server", values["server"], "--model", values["model"], "--request-file", requestFile, "--result", resultFile,
         "--log", Path.Combine(folder, "model-server.log"), "--browser-profile", profile, "--unattended",
-    }) info.ArgumentList.Add(argument);
+        .. values.TryGetValue("gpu-layers", out var layers) ? new[] { "--gpu-layers", layers } : [],
+    ];
+    var info = system.Start(values["agent"], arguments, said);
 
     var clock = Stopwatch.StartNew();
     using var process = Process.Start(info)!;
@@ -134,27 +136,25 @@ async Task<Trial> TryAsync(ITask task, int run, string folder, Action? ended = n
     catch (OperationCanceledException)
     {
         timedOut = true;
-        // Only LocalSwim and its model server. Killing the whole tree would also hit apps it opened.
-        process.Kill();
-        foreach (var model in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(values["server"]))) model.Kill();
+        system.Kill(process, values["server"]);
     }
     ended?.Invoke();
     var seconds = clock.Elapsed.TotalSeconds;
 
     var finding = task.Check();
-    if (OperatingSystem.IsWindows()) Cleanup.CloseNew(before);
+    system.CloseNew(Path.Combine(folder, "files"), profile);
     // Edge can keep the output open after LocalSwim has closed, so don't wait for it forever.
     var texts = Task.WhenAll(outputText, errorText);
     await Task.WhenAny(texts, Task.Delay(TimeSpan.FromSeconds(10)));
-    File.WriteAllText(Path.Combine(folder, "localswim.txt"), texts.IsCompletedSuccessfully ? string.Concat(texts.Result) : "(output was not released)");
+    File.AppendAllText(said, texts.IsCompletedSuccessfully ? string.Concat(texts.Result) : "(output was not released)");
     try { if (Directory.Exists(profile)) Directory.Delete(profile, recursive: true); }
     catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Console.WriteLine("  (could not remove the browser profile)"); }
 
-    JsonNode? said = null;
-    try { if (File.Exists(resultFile)) said = JsonNode.Parse(File.ReadAllText(resultFile)); }
+    JsonNode? answer = null;
+    try { if (File.Exists(resultFile)) answer = JsonNode.Parse(File.ReadAllText(resultFile)); }
     catch (JsonException) { }
-    var claim = said?["outcome"]?.GetValue<string>();
+    var claim = answer?["outcome"]?.GetValue<string>();
     return new(task.Number, run, Judge.Decide(finding, claim is null ? null : claim == "Done", timedOut), finding.Detail,
-        said?["message"]?.GetValue<string>() ?? "nothing", Math.Round(seconds, 1), said?["loadSeconds"]?.GetValue<double>() ?? 0,
-        [.. (said?["steps"]?.AsArray() ?? []).Select(s => s!["modelMs"]!.GetValue<double>())]);
+        answer?["message"]?.GetValue<string>() ?? "nothing", Math.Round(seconds, 1), answer?["loadSeconds"]?.GetValue<double>() ?? 0,
+        [.. (answer?["steps"]?.AsArray() ?? []).Select(s => s!["modelMs"]!.GetValue<double>())]);
 }

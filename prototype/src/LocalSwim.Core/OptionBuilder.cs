@@ -7,12 +7,12 @@ namespace LocalSwim.Core;
 public static class OptionBuilder
 {
     private static readonly HashSet<string> Clickable =
-        ["Button", "CheckBox", "RadioButton", "Hyperlink", "ListItem", "MenuItem", "TabItem"];
+        [Kinds.Button, Kinds.CheckBox, Kinds.RadioButton, Kinds.Hyperlink, Kinds.ListItem, Kinds.MenuItem, Kinds.TabItem];
 
     /// <param name="unused">Quoted values from the request that have not been used yet.</param>
     /// <param name="finished">Keys of actions already done, which are not offered again.</param>
     public static IReadOnlyList<Option> Build(
-        Request request, Screen screen, IReadOnlyCollection<string> unused, IReadOnlySet<string> finished, Func<string, bool> fileExists)
+        Request request, Screen screen, IReadOnlyCollection<string> unused, IReadOnlySet<string> finished, Func<string, bool> fileExists, Platform platform)
     {
         var options = new List<Option>();
 
@@ -27,7 +27,7 @@ public static class OptionBuilder
 
         if (screen.App.Length == 0)
         {
-            Add(ActionKind.OpenApp, "Open Notepad", argument: "notepad");
+            Add(ActionKind.OpenApp, $"Open {platform.NoteApp}", argument: platform.NoteApp);
             foreach (var folder in request.Quoted.Where(Request.LooksLikePath).Where(p => !Path.HasExtension(p)))
                 Add(ActionKind.OpenFolder, $"Open the folder {folder}", argument: folder);
             foreach (var url in request.Urls)
@@ -43,20 +43,20 @@ public static class OptionBuilder
         }
 
         // The Save button waits until the file name from the request is in its box.
-        var nameIsWaiting = screen.IsDialog && unused.Any(Request.LooksLikePath) && screen.Items.Any(i => i.Kind == "Edit");
+        var nameIsWaiting = screen.IsDialog && unused.Any(Request.LooksLikePath) && screen.Items.Any(i => i.Kind == Kinds.Edit);
 
         foreach (var item in screen.Items)
         {
             if (item.IsPassword) continue; // Never offered, so it can't be picked.
-            if (nameIsWaiting && item is { Kind: "Button", Name: "Save" }) continue;
+            if (nameIsWaiting && item is { Kind: Kinds.Button, Name: "Save" }) continue;
 
             var name = item.Name.Length > 0 ? item.Name : "unnamed";
-            if (item.Kind is "Edit" or "Document")
+            if (item.Kind is Kinds.Edit or Kinds.Document)
                 // A Save As box needs a full path. Anything else would save somewhere unexpected.
                 AddWithValues(ActionKind.Type, $"Type into \"{name}\"", item, unused.Where(v => !screen.IsDialog || Request.LooksLikePath(v)), Now(item));
-            else if (item.Kind == "ComboBox")
+            else if (item.Kind == Kinds.ComboBox)
                 AddWithValues(ActionKind.Choose, $"Choose from the list \"{name}\"", item, unused, Now(item));
-            else if (item.Kind == "File")
+            else if (item.Kind == Kinds.File)
                 AddWithValues(ActionKind.Rename, $"Rename the file \"{name}\"", item,
                     unused.Where(v => !Request.LooksLikePath(v) && screen.Items.All(other => other.Name != v)));
             else if (Clickable.Contains(item.Kind))
@@ -64,7 +64,7 @@ public static class OptionBuilder
         }
 
         // An empty note has nothing to save yet.
-        if (screen.App == "notepad" && !screen.IsDialog && screen.Items.Any(i => i.Value.Length > 0))
+        if (screen.IsNote && screen.Items.Any(i => i.Value.Length > 0))
             Add(ActionKind.Save, "Save this note to a file");
 
         // An open dialog means something is half finished, so "done" is not on the list.
