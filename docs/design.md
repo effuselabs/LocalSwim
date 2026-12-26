@@ -1,6 +1,6 @@
 # Design
 
-One page on how LocalSwim is put together. It covers v0.1 on Windows 11. The [prototype](../prototype/README.md) tries the risky parts of it.
+One page on how LocalSwim is put together. It covers v0.1 on Windows 11 and Apple silicon Macs. The details below describe Windows, the only platform tried so far. On a Mac, one more program, a Swift helper, reads and operates windows. If it fails, the controller stops. See [what is different on a Mac](plan/README.md#what-is-different-on-a-mac). The [prototype](../prototype/README.md) tries the risky parts of it.
 
 ## Four programs
 
@@ -30,7 +30,7 @@ The app window and controller talk over a named pipe that only the same Windows 
 
 | Choice | Why | Cost |
 | --- | --- | --- |
-| C# on .NET 10 | Direct access to UI Automation and accessible windows, and one self-contained download | A Mac version needs its own window and control code. The rules and step loop don't depend on Windows and would carry over |
+| C# on .NET 10 | Direct access to UI Automation and accessible windows, and one self-contained download | The Mac needs its own window control code. The rules and step loop are shared, once their Windows assumptions move out |
 | FlaUI for UI Automation | MIT, and saves writing the Windows interface code ourselves | One dependency to watch |
 | Numbered options, not free-form commands | Other projects lost many steps to replies they could not read | The model can only do what the list offers |
 | Edge with its own empty profile | None of the user's sign-ins are exposed to a mistake | Tasks that need a signed-in site don't work yet |

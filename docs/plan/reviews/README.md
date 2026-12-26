@@ -36,6 +36,15 @@ Every member voted "approve with changes" in both rounds. There was no third vot
 
 Jeremy chose to [build our own app](../../decisions/0001-build-our-own.md) instead of the committee's recommended test of existing projects. The [current plan](../README.md) reflects that. The committee has not reviewed the change.
 
+## Mac change
+
+After Jeremy made [Mac a core platform](../../decisions/0002-mac-and-windows.md), three members checked version 1.3: the [architect](mac/desktop-architect.md), [safety and privacy](mac/safety-privacy-engineer.md) and [delivery](mac/delivery-engineer.md). All three approved with changes, and the changes went in without another vote. The main ones:
+
+- A Mac release can't claim the privacy promise until it is enforced there
+- The Mac prototype must prove Stop, permissions and the Swift helper, not only the three tasks
+- Firm rules for testing on someone's personal Mac
+- The Windows result needed published proof, which the [prototype page](../../../prototype/README.md) now holds
+
 ## Where members disagreed
 
 | Question | Settled as |
