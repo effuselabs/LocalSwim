@@ -48,19 +48,19 @@ try
     while (true)
     {
         if (app.HasExited) throw new InvalidOperationException("The app closed.");
-        var heading = Text("Heading");
+        var heading = Text("Heading"); // To show. It can change before the buttons are read, so decisions read it again.
         if (heading != shown) Console.WriteLine($"{clock.Elapsed.TotalSeconds,6:0.0} s  {shown = heading}");
         if (Find("AgainButton") is not null)
         {
             message = Text("Detail").Split("\n\n")[0];
-            outcome = heading switch { "Done" => "Done", "Stopped" => "Stopped", "I need your help" => "NeedsUser", _ => "Failed" };
+            outcome = Text("Heading") switch { "Done" => "Done", "Stopped" => "Stopped", "I need your help" => "NeedsUser", _ => "Failed" };
             break;
         }
         if (Find("YesButton") is not null)
         {
             foreach (var fact in Wait(() => Find("QuestionPanel") ?? window, 1, "the question").FindAllDescendants(c => c.ByControlType(FlaUI.Core.Definitions.ControlType.Text)))
                 Console.WriteLine($"          {fact.Name}");
-            Press(heading == "Is this what you meant?" ? "YesButton" : "NoButton");
+            Press(Text("Heading") == "Is this what you meant?" ? "YesButton" : "NoButton");
         }
         Thread.Sleep(50);
     }
