@@ -1,3 +1,4 @@
+# The slower trials on real Windows. Unit tests are in checks.yml.
 name: Prototype
 
 on:
@@ -9,16 +10,6 @@ permissions:
   contents: read
 
 jobs:
-  unit:
-    name: Unit tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
-        with: { dotnet-version: 10.0.x }
-      - run: dotnet test prototype
-
   # Real Windows, real Notepad, Explorer and Edge. Only the model is a stand-in with fixed rules.
   windows:
     name: Windows with stand-in model (${{ matrix.os }})
