@@ -92,7 +92,22 @@ public class RequestReaderTests
     public async Task The_instruction_is_not_part_of_the_text(string request, string found, string expected) =>
         Assert.Equal(expected, (await Read(request, (found, FoundAs.Text))).Request);
 
-    // The next three came from the first trial with real models, mostly the 2B one.
+    // The rest came from the first trials with real models, mostly the 2B one.
+
+    [Theory]
+    [InlineData("City is Flin Flon, Contact name is Noor Tran and Email is n@example.com")]
+    [InlineData("City is Flin Flon", "Contact name is Noor Tran", "Email is n@example.com")]
+    public async Task Labels_are_not_part_of_the_values(params string[] found)
+    {
+        var read = await Read("Open http://127.0.0.1:5000/form/a. City is Flin Flon, Contact name is Noor Tran and Email is n@example.com. Do not submit it.",
+            [.. found.Select(f => (f, FoundAs.Text))]);
+        Assert.Equal(["Flin Flon", "Noor Tran", "n@example.com"], read.Values.Select(v => v.Value));
+    }
+
+    [Fact]
+    public async Task One_sentence_with_is_in_it_stays_whole() =>
+        Assert.Equal(["the road is closed"], (await Read("Open http://127.0.0.1:5000/form/a and put the road is closed in Comments",
+            ("the road is closed", FoundAs.Text))).Values.Select(v => v.Value));
 
     [Fact]
     public async Task A_file_name_is_a_file_name_whatever_the_model_says()

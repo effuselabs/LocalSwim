@@ -70,7 +70,7 @@ public sealed partial class RequestReader(IFinder finder, IPlaces places)
 
         var from = 0;
         var kind = FoundAs.Text;
-        foreach (var item in found)
+        foreach (var item in addresses.Count > 0 ? WithoutLabels(found) : found)
         {
             var words = item.Words.Trim().Trim('"').Trim();
             if (words.Length == 0) continue;
@@ -96,6 +96,17 @@ public sealed partial class RequestReader(IFinder finder, IPlaces places)
             if (Free(name.Index, name.Index + name.Length))
                 spans.Add(new(name.Index, name.Index + name.Length, name.Value, FoundAs.File, Quoted: false));
         return [.. spans.OrderBy(s => s.Start)];
+    }
+
+    /// <summary>
+    /// A small model can give "City is Brandon", or a whole list of those, as one value for a web form. Only a repeated
+    /// "... is ..." counts, so a single sentence that happens to contain "is" stays whole.
+    /// </summary>
+    private static IEnumerable<Found> WithoutLabels(IReadOnlyList<Found> found)
+    {
+        var parts = found.Select(f => (Found: f, Labelled: f.As == FoundAs.Text ? LabelledValue().Matches(f.Words).ToList() : [])).ToList();
+        return parts.Sum(p => p.Labelled.Count) < 2 ? found
+            : parts.SelectMany(p => p.Labelled.Count == 0 ? [p.Found] : p.Labelled.Select(m => new Found(m.Groups[1].Value, FoundAs.Text)));
     }
 
     /// <summary>Where a folder's path ends in a sentence. Paths can hold spaces, so the disk decides.</summary>
@@ -241,6 +252,9 @@ public sealed partial class RequestReader(IFinder finder, IPlaces places)
 
     [GeneratedRegex("\"([^\"]+)\"")] private static partial Regex QuotedPattern();
     [GeneratedRegex(@"(?<![\w""])(?:[A-Za-z]:\\|/)(?=\w)")] private static partial Regex DrivePattern();
+
+    [GeneratedRegex(@"(?:^|,\s*|\s)(?:and\s+)?[\w ]{1,30}? is (.+?)(?=(?:,|\s+and)\s+(?:and\s+)?[\w ]{1,30}? is |$)")]
+    private static partial Regex LabelledValue();
 
     /// <summary>One word ending like a common document. Names with spaces are left to the model.</summary>
     [GeneratedRegex(@"(?<![\w@.\\/-])[\w][\w.-]*\.(?:txt|md|csv|pdf|docx?|xlsx?|pptx?|rtf|odt|png|jpe?g|gif|html?|json|log|zip)\b(?![\\/@-])", RegexOptions.IgnoreCase)]
