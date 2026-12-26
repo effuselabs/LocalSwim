@@ -245,8 +245,10 @@ final class Helper {
         element.perform(kAXPressAction)
         var choice: AXUIElement?
         let isListed = try wait(4) {
-            choice = ([element] + self.process.children.filter { $0.role == kAXMenuRole }).lazy
-                .compactMap { $0.first { $0.role == kAXMenuItemRole && $0.label == text } }.first
+            // The open menu sits in the window, beside the page. The page itself is skipped, so nothing on it can pose as the menu.
+            choice = self.process.all(limit: 1500, skip: { $0.role == "AXWebArea" || $0.role == kAXMenuBarRole }) {
+                $0.role == kAXMenuItemRole && $0.label == text
+            }.first
             return choice != nil
         }
         guard isListed, let choice else {
