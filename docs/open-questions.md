@@ -8,26 +8,28 @@ What we still need to find out or decide. This page is public, so leave out name
 
 | Question | What it affects | Who can answer |
 | --- | --- | --- |
-| Which Mac will we test on? Chip (such as M2 or M4), memory and macOS version | Which AI model it can run, and the Mac speed targets | The Mac contributor |
-| Are the [12 test tasks](plan/README.md#the-12-test-tasks) the right ones, on Windows and on Mac? | What "it works" means | Jeremy and the Mac contributor |
+| Which Mac will we test on? Chip (such as M2 or M4), memory and macOS version | Which AI model it can run, and the Mac speed targets | The partner testing on a Mac |
+| Are the [12 test tasks](plan/README.md#the-12-test-tasks) the right ones, on Windows and on Mac? | What "it works" means | The partners |
 | Which similar tools failed, and how? | Failures worth adding to our tests | Anyone who has tried them |
 
 ## Needed before the first build people can install
 
 | Question | What it affects | Who can answer |
 | --- | --- | --- |
-| When does a change need a second person's approval? | The merge rule on `main`. Suggested: as soon as a second person can merge | Jeremy |
+| Who decides on product, safety, license and settings changes: the partners together, or one partner per area? | Whose answer settles a `needs decision` issue | The partners |
+| When does a change need a second person's approval? | The merge rule on `main`. Suggested: as soon as a second person can merge | The partners |
 | Which AI tools will contributors use? | Whether [AGENTS.md](../AGENTS.md) reaches all of them, or needs a pointer file for one | Each contributor |
-| Which older Macs do we support, and do Intel Macs count? Proposed in [the plan](plan/README.md): Apple silicon only, 16 GB of memory, macOS 26 or later | Which models we test, and who can use it | Jeremy |
-| Who sets up app signing for Windows and Mac, and pays for it? | Whether people can open the app without security warnings | Jeremy |
+| Which older Macs do we support, and do Intel Macs count? Proposed in [the plan](plan/README.md): Apple silicon only, 16 GB of memory, macOS 26 or later | Which models we test, and who can use it | The partners |
+| Who sets up app signing for Windows and Mac, and pays for it? | Whether people can open the app without security warnings | The partners |
 
 ## Needed before a public launch
 
 | Question | What it affects | Who can answer |
 | --- | --- | --- |
-| Is the name safe to use? Other developer tools already use "localswim", and no trademark search has been done | Logo, website and store listings. Settle it before spending on branding | Jeremy and the brand lead |
-| Who leads the branding? | Who takes over the [brand starter](brand/README.md) | Jeremy |
-| Does the logo need its own terms of use? | Whether others can reuse the logo under the MIT license | Jeremy and the brand lead |
+| Whose name goes on the copyright line in the [license](../LICENSE)? It says Effuse Labs today | Who is credited as holding the rights. The MIT terms stay the same either way | The partners |
+| Is the name safe to use? Other developer tools already use "localswim", and no trademark search has been done | Logo, website and store listings. Settle it before spending on branding | The partners and the brand lead |
+| Who leads the branding? | Who takes over the [brand starter](brand/README.md) | The partners |
+| Does the logo need its own terms of use? | Whether others can reuse the logo under the MIT license | The partners and the brand lead |
 | Who can test on a PC with an AMD graphics card, or one with 8 GB of graphics memory? | Which PCs we can say are supported | Beta testers |
 
 ## Answered

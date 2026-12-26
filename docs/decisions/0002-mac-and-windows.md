@@ -1,8 +1,8 @@
 # 2. Mac is a core platform, alongside Windows
 
-**Decided:** 26 December 2026, by Jeremy
+**Decided:** 26 December 2026
 
-**Decision:** LocalSwim must work on Mac as well as Windows. A collaborator will work on it from a Mac.
+**Decision:** LocalSwim must work on Mac as well as Windows. One of the partners works on a Mac.
 
 **What follows**
 
@@ -10,4 +10,4 @@
 - The same three-task prototype runs on a Mac before Phase 1 starts.
 - Estimates rise. See the [plan](../plan/README.md#effort).
 
-**Options we passed on:** releasing both on the same day, which makes Windows wait for the Mac, and finishing Windows first, which makes the collaborator wait months.
+**Options we passed on:** releasing both on the same day, which makes Windows wait for the Mac, and finishing Windows first, which makes the partner on a Mac wait months.

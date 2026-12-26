@@ -21,7 +21,7 @@
 
 ## Cut or move
 
-- Cut tiers B and C from v0.1. Support is claimed only for tested hardware, and Jeremy's card is unknown.
+- Cut tiers B and C from v0.1. Support is claimed only for tested hardware, and the test PC's card is unknown.
 - Move the signing application and the 20-run CI proof to the start of Phase 1. Neither helps decide whether LocalSwim should exist, and "join" or "stop" would waste them.
 
 ## Vote

@@ -32,7 +32,7 @@ These are goals, not finished features.
 
 LocalSwim is being built from scratch, not on top of an existing project.
 
-LocalSwim is an [Effuse Labs](https://github.com/effuselabs) project. Jeremy Shields sets the direction, and AI agents do much of the planning, writing and code. Changes go through pull requests, so the history is open for anyone to read.
+LocalSwim is a collaboration between partners, with AI agents doing much of the planning, writing and code. It lives in the [Effuse Labs](https://github.com/effuselabs) space on GitHub. Changes go through pull requests, so the history is open for anyone to read.
 
 ## Documents
 
