@@ -4,7 +4,7 @@
 #>
 param([string]$Version = '0.1.0', [switch]$OnlyPack) # OnlyPack uses the files from the last build, to try an update.
 $ErrorActionPreference = 'Stop'
-Set-Location $PSScriptRoot
+Push-Location $PSScriptRoot
 
 $llama = @{ url = 'https://github.com/ggml-org/llama.cpp/releases/download/b13723/llama-b13723-bin-win-vulkan-x64.zip'; sha256 = '739307e99597efa807d3690d4a3ead65d5a2239006b55f6073b507b4a58776a0' }
 $inno = @{ url = 'https://api.nuget.org/v3-flatcontainer/tools.innosetup/7.1.0/tools.innosetup.7.1.0.nupkg'; sha256 = 'aad15c662593c6f5656457a5c001f4591babd72820cacf63f9706d4af5d93b75' }
@@ -45,6 +45,12 @@ if (-not $OnlyPack) {
   $licenses = New-Item -ItemType Directory stage/licenses
   Copy-Item ../THIRD_PARTY_NOTICES.md $licenses
   Copy-Item ../src/LocalSwim.App/Assets/BarlowSemiCondensed-OFL.txt $licenses
+  # llama.cpp's own program lists the licenses of what is inside it.
+  $list = & "$from/llama.exe" licenses
+  if ($LASTEXITCODE -or -not ($list -match 'The ggml authors')) { throw 'llama.cpp did not list its licenses.' }
+  $list | Set-Content "$licenses/llama.cpp.txt"
+  $list | Select-String '^License for|Copyright \(c\)' | ForEach-Object Line
+  Copy-Item llama.cpp-other-licenses.txt $licenses
   Get-ChildItem $from -Filter 'LICENSE*' | ForEach-Object { Copy-Item $_ "$licenses/llama.cpp-$($_.Name).txt" }
   $packages = (dotnet nuget locals global-packages --list) -replace '^global-packages: '
   foreach ($name in 'avalonia.angle.windows.natives', 'skiasharp', 'harfbuzzsharp') {
@@ -59,3 +65,4 @@ $iscc = Get-ChildItem tools/inno -Recurse -Filter ISCC.exe | Select-Object -Firs
 if ($LASTEXITCODE) { throw 'The installer did not build.' }
 Get-ChildItem stage/licenses | ForEach-Object { "$($_.Name): $(Select-String -Path $_ -Pattern 'Copyright' | Select-Object -First 1 | ForEach-Object Line)" }
 Get-ChildItem out | Select-Object Name, @{ n = 'MB'; e = { [math]::Round($_.Length / 1MB) } }
+Pop-Location
