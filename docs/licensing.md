@@ -22,4 +22,4 @@ A model has its own license, separate from the code that runs it. An open source
 
 ## Logo and font
 
-The wordmark is drawn from Barlow Semi Condensed, which uses the SIL Open Font License 1.1. The font file is not included in this repository.
+The wordmark is drawn from Barlow Semi Condensed, which uses the SIL Open Font License 1.1. The app includes the font. See [third-party notices](../THIRD_PARTY_NOTICES.md).

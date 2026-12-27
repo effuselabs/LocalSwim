@@ -1,0 +1,88 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LocalSwim.App.App"
+             Name="LocalSwim"
+             RequestedThemeVariant="Light">
+  <Application.Resources>
+    <!-- docs/brand/README.md. Lane float is only for Stop. -->
+    <Color x:Key="DeepEndColor">#0B3B47</Color>
+    <SolidColorBrush x:Key="DeepEnd" Color="#0B3B47" />
+    <SolidColorBrush x:Key="PoolTile" Color="#CFE9E4" />
+    <SolidColorBrush x:Key="LaneFloat" Color="#E5432D" />
+    <SolidColorBrush x:Key="Shallow" Color="#13505F" />
+    <FontFamily x:Key="Barlow">avares://LocalSwim.App/Assets#Barlow Semi Condensed</FontFamily>
+    <!-- In its own folder, because Avalonia finds only the first weight in a folder. -->
+    <FontFamily x:Key="Heading">avares://LocalSwim.App/Assets/Heading#Barlow Semi Condensed</FontFamily>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#0B3B47" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+
+    <Style Selector="Window">
+      <Setter Property="FontFamily" Value="{StaticResource Barlow}" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="Foreground" Value="{StaticResource DeepEnd}" />
+    </Style>
+    <Style Selector="TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="LineHeight" Value="22" />
+    </Style>
+    <Style Selector="TextBlock.heading">
+      <Setter Property="FontFamily" Value="{StaticResource Heading}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="28" />
+      <Setter Property="LineHeight" Value="36" />
+    </Style>
+
+    <Style Selector="TextBlock.fact">
+      <Setter Property="FontFamily" Value="{StaticResource Heading}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="LineHeight" Value="24" />
+    </Style>
+
+    <Style Selector="Button">
+      <Setter Property="FontFamily" Value="{StaticResource Heading}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="MinHeight" Value="44" />
+      <Setter Property="Padding" Value="18,8" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.main /template/ ContentPresenter, Button.main:pointerover /template/ ContentPresenter, Button.main:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="Foreground" Value="{StaticResource DeepEnd}" />
+    </Style>
+    <Style Selector="Button.quiet /template/ ContentPresenter, Button.quiet:pointerover /template/ ContentPresenter, Button.quiet:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Shallow}" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="BorderBrush" Value="{StaticResource PoolTile}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.stop">
+      <Setter Property="FontSize" Value="24" />
+      <Setter Property="MinHeight" Value="60" />
+    </Style>
+    <Style Selector="Button.stop /template/ ContentPresenter, Button.stop:pointerover /template/ ContentPresenter, Button.stop:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource LaneFloat}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button:disabled">
+      <Setter Property="Opacity" Value="0.55" />
+    </Style>
+    <Style Selector="Button:focus-visible">
+      <Setter Property="FocusAdorner">
+        <FocusAdornerTemplate>
+          <Border Margin="-5" BorderThickness="3" BorderBrush="White" CornerRadius="10" />
+        </FocusAdornerTemplate>
+      </Setter>
+    </Style>
+  </Application.Styles>
+</Application>

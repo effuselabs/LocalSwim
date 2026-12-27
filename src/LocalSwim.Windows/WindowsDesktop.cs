@@ -337,6 +337,7 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
             else
             {
                 var point = element.GetClickablePoint();
+                if (IsCovered(element, point)) throw new InvalidOperationException("something is covering it");
                 SafeInput.Click(point.X, point.Y, stop);
             }
         }, stop);
@@ -432,12 +433,14 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
         // Some apps ignore the request, so click the field. First make sure nothing covers it.
         var box = element.BoundingRectangle;
         var point = new System.Drawing.Point(box.Left + box.Width / 2, box.Top + box.Height / 2);
-        var under = _automation.FromPoint(point);
-        if (under is null || under.Properties.ProcessId.ValueOrDefault != element.Properties.ProcessId.ValueOrDefault)
-            return "something is covering the field";
+        if (IsCovered(element, point)) return "something is covering the field";
         SafeInput.Click(point.X, point.Y, stop);
         return Wait(() => HasFocus(element), 2, stop) ? null : $"the field did not take the focus ({Describe(_automation.FocusedElement())} has it)";
     }
+
+    /// <summary>Another program's window is on top at this point. That includes LocalSwim's own, which it must never click.</summary>
+    private bool IsCovered(AutomationElement element, System.Drawing.Point point) =>
+        _automation.FromPoint(point)?.Properties.ProcessId.ValueOrDefault != element.Properties.ProcessId.ValueOrDefault;
 
     /// <summary>Newer apps report the focus on a control inside the field, not on the field itself.</summary>
     private bool HasFocus(AutomationElement element)
