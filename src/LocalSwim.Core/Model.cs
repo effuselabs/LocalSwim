@@ -18,6 +18,7 @@ public sealed record Platform(string Computer, string NoteApp)
 
 /// <summary>One control on screen. Id is only meaningful to the desktop that produced it.</summary>
 /// <param name="Kind">One of <see cref="Kinds"/>.</param>
+/// <param name="Value">What a field holds, or "chosen" or "not chosen" for a radio button or check box.</param>
 public sealed record UiItem(string Id, string Kind, string Name, string Value = "", bool IsPassword = false);
 
 /// <summary>What LocalSwim can see in the window it is working on.</summary>
@@ -72,6 +73,9 @@ public interface IPicker
 
     /// <summary>Asks which value belongs in the chosen place. Null means none of them.</summary>
     Task<string?> PickValueAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop);
+
+    /// <summary>A second look at a click the request doesn't name. False when the request doesn't ask for it.</summary>
+    Task<bool> IsAskedForAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop);
 }
 
 public interface IApprover

@@ -129,7 +129,12 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
         var id = $"e{_elements.Count + 1}";
         _elements[id] = element;
         var secret = element.Properties.IsPassword.ValueOrDefault;
-        var value = secret || kind is not ("Edit" or "Document" or "ComboBox") ? "" : ValueOf(element);
+        var value = secret ? "" : kind switch
+        {
+            "Edit" or "Document" or "ComboBox" => ValueOf(element),
+            "RadioButton" or "CheckBox" => IsChosen(element) switch { true => "chosen", false => "not chosen", null => "" },
+            _ => "",
+        };
         return new(id, kind, name, value, secret);
     }
 
@@ -141,6 +146,10 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
         if (element.Patterns.Text.TryGetPattern(out var text)) return Clean(text.DocumentRange.GetText(-1));
         return "";
     }
+
+    private static bool? IsChosen(AutomationElement element) =>
+        element.Patterns.SelectionItem.TryGetPattern(out var item) ? item.IsSelected.ValueOrDefault
+        : element.Patterns.Toggle.TryGetPattern(out var toggle) ? toggle.ToggleState.ValueOrDefault == ToggleState.On : null;
 
     private static string Clean(string? text) =>
         (text ?? "").Replace("\r\n", "\n").Replace('\r', '\n').TrimEnd('\n');

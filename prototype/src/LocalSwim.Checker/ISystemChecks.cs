@@ -3,7 +3,7 @@ using System.Diagnostics;
 namespace LocalSwim.Checker;
 
 /// <summary>The parts of the check that differ between Windows and a Mac.</summary>
-internal interface ISystemChecks
+public interface ISystemChecks
 {
     string NoteApp { get; }
 
@@ -18,6 +18,10 @@ internal interface ISystemChecks
     void CloseNew(string work, string profile);
 
     bool NoteIsOpen();
+
+    /// <summary>Whether a run opened a window that shows this folder. The folder's name must be unusual.</summary>
+    bool FolderIsOpen(string path);
+
     /// <summary>The ways a person can stop LocalSwim, with a name for each.</summary>
     IReadOnlyList<(string Name, Action Press)> Stops { get; }
 

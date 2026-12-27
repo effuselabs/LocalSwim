@@ -23,6 +23,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
         var unused = request.Quoted.ToList();
         var note = "";
         var badPicks = 0;
+        var leftAlone = new List<string>();
 
         RunResult End(Outcome outcome, string message)
         {
@@ -55,6 +56,10 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                     noValueFits = text.Length == 0;
                     stop.ThrowIfCancellationRequested();
                 }
+                // A click can't be undone the way typing can, so one that the person didn't name gets a second look.
+                var notAskedFor = option is { Kind: ActionKind.Click, Target: { } click } && !screen.IsDialog && !request.Names(click)
+                    && !await picker.IsAskedForAsync(request.Text, option, history, stop);
+                stop.ThrowIfCancellationRequested();
                 var modelMs = clock.Elapsed.TotalMilliseconds;
                 var label = option is null ? $"#{picked}" : text.Length > 0 ? $"{option.Label}: \"{text}\"" : option.Label;
                 void Record(string result, double actMs = 0)
@@ -87,6 +92,17 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                     continue;
                 }
 
+                if (notAskedFor)
+                {
+                    Record("left alone, not asked for");
+                    leftAlone.Add(option.Target!.Name);
+                    history.Add($"{option.Label}: left alone, the user did not ask for it");
+                    // The others of its kind would only be the next guess.
+                    foreach (var item in screen.Items.Where(i => i.Kind == option.Target.Kind && !request.Names(i)))
+                        finished.Add(OptionBuilder.Key(option.Kind, item, ""));
+                    continue;
+                }
+
                 if (option.Kind == ActionKind.NoneOfThese)
                 {
                     Record("stopped");
@@ -103,7 +119,8 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                     if (missing is null)
                     {
                         Record("ok, checked");
-                        return End(Outcome.Done, "Finished and checked.");
+                        return End(Outcome.Done, "Finished and checked." + (leftAlone.Count == 0 ? ""
+                            : $" LocalSwim did not click {string.Join(" or ", leftAlone.Select(n => $"\"{n}\""))}, because you did not ask for it."));
                     }
                     if (BadPick(missing))
                         return End(Outcome.Failed, $"The model said it was finished, but {missing}.");
@@ -160,6 +177,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                 finished.Add(OptionBuilder.Key(option.Kind, option.Target, option.Argument));
                 if (text.Length > 0) unused.Remove(text);
                 if (option.Argument.Length > 0) unused.Remove(option.Argument);
+                if (option.Kind == ActionKind.Click) unused.RemoveAll(v => string.Equals(v, option.Target!.Name, StringComparison.OrdinalIgnoreCase)); // The person named what to click.
                 if (option.Kind == ActionKind.Rename)
                 {
                     unused.Remove(option.Target!.Name);
