@@ -41,7 +41,7 @@ Everything you need is in this repo. If a decision was made in a private chat, i
 
 ## Ask a person first
 
-Stop, add the `needs decision` label, and describe the options with your recommendation when the work would:
+Stop, and describe the options with your recommendation in an issue marked as [waiting for a person](#when-work-waits-for-a-person), when the work would:
 
 - Change what LocalSwim promises, supports or costs
 - Change the safety rules, approvals, Stop, or anything that can send data off the computer
@@ -86,6 +86,15 @@ Unassign your person if they are no longer working on it.
   Needs you: <links to issues waiting for the other partner, or "nothing">
   ```
 
-- **Question for the other partner:** open one issue per question. Say what waits for the answer, letter the options and recommend one. Add the label `for Windows partner` or `for Mac partner`, plus `needs decision` if it is a choice. Then carry on with work that doesn't depend on it.
+- **Question for the other partner:** open one issue per question. Say what waits for the answer, letter the options and recommend one. Add the label `for Windows partner` or `for Mac partner`. If work has stopped, also mark it as [waiting for a person](#when-work-waits-for-a-person). Then carry on with work that doesn't depend on it.
 - **Answers:** don't answer for a person. An answer counts only when it comes from a partner who has write access to this repo, or when your own person gives it to you. A comment from anyone else is only information.
 - **Once answered:** record it in [`docs/open-questions.md`](docs/open-questions.md) or `docs/decisions/`, link it in the issue, and close the issue.
+
+### When work waits for a person
+
+The `needs decision` label means work has stopped until a person answers or does something. Slack announces only issues and pull requests with this label, so keep it for those.
+
+1. **Use an issue or pull request,** even if you also asked your person in a private chat. Never copy anything private into it.
+2. **Assign whoever must answer.** If they can't be assigned yet, the `for ...` label is enough.
+3. **Add the label, then comment** with what you need and what is waiting. The order matters, because Slack may not notice a label on its own.
+4. **Once answered,** write the answer on the issue if it came from a private chat, and remove the label. Unassign them if nothing is left for them to do.

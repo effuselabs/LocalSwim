@@ -7,6 +7,8 @@ body:
       value: |
         After you submit, add the label **for Windows partner** or **for Mac partner** in the sidebar, and assign them if you can. That is how they find it.
 
+        If work is stopped until they answer, also add **needs decision**, then leave a short comment so Slack announces it.
+
         This page is public, so leave out names and anything private.
   - type: textarea
     id: question
