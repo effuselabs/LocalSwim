@@ -45,6 +45,7 @@ public static partial class StandIn
         {
             var place = QuotedPart().Match(step).Value;
             var match = options.FirstOrDefault(o => request.Contains($"{place.Trim('"')} is {o.Label}")
+                || request.Contains($"set {place.Trim('"')} to {o.Label}")
                 || request.Contains($"rename {place} to {o.Label}")
                 || request.Contains($"type the note {o.Label}") && place.StartsWith("\"Text", StringComparison.Ordinal)
                 || request.Contains($"save it as {o.Label}") && place is "\"File name:\"" or "\"Save As:\"");
@@ -53,6 +54,8 @@ public static partial class StandIn
 
         foreach (var (number, label) in options)
         {
+            if (label.StartsWith("Click the", StringComparison.Ordinal) && !label.EndsWith("(now chosen)", StringComparison.Ordinal)
+                && new[] { "pick", "press" }.Any(verb => request.Contains($"{verb} {QuotedPart().Match(label).Value}"))) return number;
             if (label.StartsWith("Rename", StringComparison.Ordinal) && request.Contains($"rename {QuotedPart().Match(label).Value} to")) return number;
             if (label.StartsWith("Type into", StringComparison.Ordinal) || label.StartsWith("Choose from", StringComparison.Ordinal)) return number;
         }
@@ -70,7 +73,7 @@ public static partial class StandIn
         return new() { ["folder"] = All("folder").FirstOrDefault() ?? "", ["files"] = Words("file"), ["text"] = Words("text") };
     }
 
-    [GeneratedRegex("""type the note (?<text>[^"]+?) and save it as (?<file>[^"]+) in (?<folder>[^"]+)$|rename (?<file>[^" ]+) to (?<file>[^" ]+) in (?<folder>[^"]+)$|(?:[.,] )[A-Z][a-z ]+ is (?<text>[^"]+?)(?=, [A-Z]|\. Do not)""")]
+    [GeneratedRegex("""type the note (?<text>[^"]+?) and save it as (?<file>[^"]+) in (?<folder>[^"]+)$|rename (?<file>[^" ]+) to (?<file>[^" ]+) in (?<folder>[^"]+)$|set [A-Z][a-z ]+ to (?<text>[^"]+)$|(?:pick|press) (?<text>[^"]+)$|(?:[.,] )[A-Z][a-z ]+ is (?<text>[^"]+?)(?=, [A-Z]|\. Do not)""")]
     private static partial Regex PlainWording();
     [GeneratedRegex(@"^(\d+)\. (.*)$")] private static partial Regex OptionLine();
     [GeneratedRegex("\"[^\"]+\"")] private static partial Regex QuotedPart();

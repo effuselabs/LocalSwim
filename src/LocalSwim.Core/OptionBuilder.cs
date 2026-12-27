@@ -60,7 +60,7 @@ public static class OptionBuilder
                 AddWithValues(ActionKind.Rename, $"Rename the file \"{name}\"", item,
                     unused.Where(v => !Request.LooksLikePath(v) && screen.Items.All(other => other.Name != v)));
             else if (Clickable.Contains(item.Kind))
-                Add(ActionKind.Click, $"Click the {item.Kind.ToLowerInvariant()} \"{name}\"", item);
+                Add(ActionKind.Click, $"Click the {item.Kind.ToLowerInvariant()} \"{name}\"", item, hint: item.Value.Length > 0 ? $"now {item.Value}" : "");
         }
 
         // An empty note has nothing to save yet.

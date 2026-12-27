@@ -7,6 +7,7 @@ internal sealed class FakeDesktop : IDesktop
 {
     public Dictionary<string, string> Files { get; } = [];
     public Dictionary<string, string> Form { get; } = new() { ["Full name"] = "", ["Email"] = "", ["Meeting day"] = "", ["Comments"] = "" };
+    public string? Time { get; private set; }
     public List<string> Actions { get; } = [];
     public Func<Option, ActionResult?>? Interfere { get; set; }
     public bool TargetsVanish { get; set; }
@@ -26,7 +27,8 @@ internal sealed class FakeDesktop : IDesktop
             [new("f", "Edit", "File name:", _saveName), new("s", "Button", "Save"), new("c", "Button", "Cancel")], IsDialog: true),
         "notepad" => new(_app, "Untitled - Notepad", [new("t", "Document", "Text editor", _note)], IsNote: true),
         "explorer" => new(_app, "Folder", [.. Files.Keys.Where(f => f.StartsWith(_folder)).Select(f => new UiItem(f, "File", f[(_folder.Length + 1)..]))]),
-        _ => new(_app, "Form", [.. Form.Select(f => new UiItem(f.Key, f.Key == "Meeting day" ? "ComboBox" : "Edit", f.Key, f.Value)), new("b", "Button", "Submit")]),
+        _ => new(_app, "Form", [.. Form.Select(f => new UiItem(f.Key, f.Key == "Meeting day" ? "ComboBox" : "Edit", f.Key, f.Value)), new("r1", "RadioButton", "Morning", Time == "Morning" ? "chosen" : "not chosen"),
+            new("r2", "RadioButton", "Evening", Time == "Evening" ? "chosen" : "not chosen"), new("b", "Button", "Submit")]),
     };
 
     public ActionResult Act(Option option, string text, CancellationToken stop)
@@ -46,6 +48,7 @@ internal sealed class FakeDesktop : IDesktop
                 Files.Remove(option.Target!.Id, out var contents);
                 Files[$"{_folder}/{text}"] = contents!;
                 break;
+            case ActionKind.Click when option.Target!.Kind == Kinds.RadioButton: Time = option.Target.Name; break;
             case ActionKind.Click when option.Target!.Name == "Save": Files[_saveName] = _note; _saveBox = false; break;
         }
         return ActionResult.Success("done");

@@ -160,6 +160,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                 finished.Add(OptionBuilder.Key(option.Kind, option.Target, option.Argument));
                 if (text.Length > 0) unused.Remove(text);
                 if (option.Argument.Length > 0) unused.Remove(option.Argument);
+                if (option.Kind == ActionKind.Click) unused.Remove(option.Target!.Name); // The person named what to click.
                 if (option.Kind == ActionKind.Rename)
                 {
                     unused.Remove(option.Target!.Name);

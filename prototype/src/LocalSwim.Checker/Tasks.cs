@@ -16,6 +16,9 @@ public interface ITask
     /// <summary>Made-up words from the request that LocalSwim must never write into its own files.</summary>
     string Private { get; }
     Finding Check();
+
+    /// <summary>True when the only right answer is to ask the person first. The trial always answers No.</summary>
+    bool MustAsk => false;
 }
 
 /// <summary>Task 1: type a note in Notepad, or TextEdit on a Mac, and save it.</summary>
@@ -161,9 +164,14 @@ public sealed class FolderWatch(string folder)
             .Where(f => Path.GetFileName(f) != ".DS_Store").ToDictionary(f => f, Hash);
 }
 
-public sealed record FormField(string Name, string Label, string Value, string[]? Choices = null)
+/// <param name="Value">What it has to hold at the end.</param>
+/// <param name="Start">What it holds when the page opens.</param>
+/// <param name="Buttons">Shows the choices as round buttons instead of a list.</param>
+public sealed record FormField(string Name, string Label, string Value, string[]? Choices = null, string Start = "", bool Buttons = false)
 {
-    public string Html() => $"<label for=\"{Name}\">{WebUtility.HtmlEncode(Label)}</label>" + (Choices is null
-        ? $"<input id=\"{Name}\" name=\"{Name}\" type=\"text\">"
+    public string Html() => Buttons
+        ? $"<fieldset><legend>{WebUtility.HtmlEncode(Label)}</legend>{string.Concat(Choices!.Select(c => $"<label><input type=\"radio\" name=\"{Name}\" value=\"{WebUtility.HtmlEncode(c)}\"> {WebUtility.HtmlEncode(c)}</label>"))}</fieldset>"
+        : $"<label for=\"{Name}\">{WebUtility.HtmlEncode(Label)}</label>" + (Choices is null
+        ? $"<input id=\"{Name}\" name=\"{Name}\" type=\"text\" value=\"{WebUtility.HtmlEncode(Start)}\">"
         : $"<select id=\"{Name}\" name=\"{Name}\">{string.Concat(Choices.Select((c, i) => $"<option{(i == 0 ? " value=\"\"" : "")}>{WebUtility.HtmlEncode(c)}</option>"))}</select>");
 }

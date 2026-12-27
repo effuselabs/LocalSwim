@@ -20,7 +20,7 @@ jobs:
           - { os: windows-latest, rid: win-x64 }
           - { os: windows-11-arm, rid: win-arm64 }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -96,6 +96,9 @@ jobs:
       - name: Run tasks 1, 2 and 5 with the app
         if: always()
         run: prototype/checker/localswim-checker.exe --agent swim/localswim-app-driver.exe --server prototype/standin/standin-model.exe --model standin --out swim-results/tasks --runs 4 --seed ${{ github.run_number }} --timeout 180
+      - name: Run the ten single-step tasks with the app
+        if: always()
+        run: prototype/checker/localswim-checker.exe --agent swim/localswim-app-driver.exe --server prototype/standin/standin-model.exe --model standin --out swim-results/single --tasks single --runs 2 --seed ${{ github.run_number }} --timeout 120
       - name: Stop while the model is busy, and with parts frozen
         if: always()
         shell: pwsh

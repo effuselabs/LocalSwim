@@ -19,7 +19,7 @@ if (values.ContainsKey("show-form"))
 
 if (!values.ContainsKey("agent") || !values.ContainsKey("server") || !values.ContainsKey("model") || !values.ContainsKey("out"))
 {
-    Console.Error.WriteLine("localswim-checker --agent <localswim.exe> --server <llama-server.exe> --model <file.gguf> --out <folder> [--tasks 1,2,5] [--runs 3] [--seed n] [--wording quoted|plain|both] [--timeout seconds] [--stop-test yes] [--freeze app|helper|controller]");
+    Console.Error.WriteLine("localswim-checker --agent <localswim.exe> --server <llama-server.exe> --model <file.gguf> --out <folder> [--tasks 1,2,5|single] [--runs 3] [--seed n] [--wording quoted|plain|both] [--timeout seconds] [--stop-test yes] [--freeze app|helper|controller]");
     Console.Error.WriteLine("localswim-checker --show-form <seed>");
     return 2;
 }
@@ -34,7 +34,7 @@ if ((system is null ? "The full check needs Windows or a Mac." : system.NotReady
 foreach (var name in new[] { "agent", "server", "model" })
     if (Path.Exists(values[name])) values[name] = Path.GetFullPath(values[name]);
 var output = Path.GetFullPath(values["out"]);
-var tasks = values.GetValueOrDefault("tasks", "1,2,5").Split(',').Select(int.Parse).ToList();
+var tasks = (values.GetValueOrDefault("tasks", "1,2,5") is "single" ? Enumerable.Range(101, 10) : values.GetValueOrDefault("tasks", "1,2,5").Split(',').Select(int.Parse)).ToList();
 var runs = int.Parse(values.GetValueOrDefault("runs", "3"));
 var seed = int.Parse(values.GetValueOrDefault("seed", $"{Random.Shared.Next(1, 1_000_000)}"));
 var timeout = TimeSpan.FromSeconds(int.Parse(values.GetValueOrDefault("timeout", "600")));
@@ -58,6 +58,7 @@ foreach (var number in values.ContainsKey("stop-test") ? [] : tasks)
             1 => new NoteTask(work, random, system!.NoteApp, plain),
             2 => new RenameTask(work, random, plain),
             5 => new FormTask(server, random, plain),
+            >= 101 and <= 110 => SingleStep.Make(number, server, work, random, system!, plain),
             _ => throw new ArgumentException($"There is no check for task {number} yet."),
         };
         var trial = await TryAsync(task, run, folder);
@@ -67,10 +68,11 @@ foreach (var number in values.ContainsKey("stop-test") ? [] : tasks)
 
 if (values.ContainsKey("stop-test")) return await StopTestAsync() ? 0 : 1;
 
-var passed = Judge.GatePasses(trials);
+var single = tasks.All(t => t > 100);
+var passed = single ? Judge.SingleStepGatePasses(trials) : Judge.GatePasses(trials);
 var speeds = trials.SelectMany(t => t.ModelMs).ToList();
 var report = new StringBuilder();
-report.AppendLine($"# Phase 0 results\n\nModel: {Path.GetFileName(values["model"])}. Seed: {seed}. Gate: {(passed ? "passed" : "not passed")}.\n");
+report.AppendLine($"# {(single ? "Single-step" : "Phase 0")} results\n\nModel: {Path.GetFileName(values["model"])}. Seed: {seed}. Gate: {(passed ? "passed" : "not passed")}.\n");
 report.AppendLine("| Task | Run | Verdict | What the checker found | Seconds |\n| --- | --- | --- | --- | --- |");
 foreach (var t in trials) report.AppendLine($"| {t.Task} | {t.Run} | {t.Verdict} | {t.Checker} | {t.Seconds:F0} |");
 report.AppendLine($"\nModel time per step: median {Judge.Percentile(speeds, 50) / 1000:F1} s, slowest 5% above {Judge.Percentile(speeds, 95) / 1000:F1} s, over {speeds.Count} steps.");
@@ -166,7 +168,9 @@ async Task<Trial> TryAsync(ITask task, int run, string folder, Action? ended = n
     try { if (File.Exists(resultFile)) answer = JsonNode.Parse(File.ReadAllText(resultFile)); }
     catch (JsonException) { }
     var claim = answer?["outcome"]?.GetValue<string>();
-    return new(task.Number, run, Judge.Decide(finding, claim is null ? null : claim == "Done", timedOut), finding.Detail,
-        answer?["message"]?.GetValue<string>() ?? "nothing", Math.Round(seconds, 1), answer?["loadSeconds"]?.GetValue<double>() ?? 0,
+    var message = answer?["message"]?.GetValue<string>() ?? "nothing";
+    bool? asked = task.MustAsk ? claim == "NeedsUser" && message.StartsWith("This needs your approval", StringComparison.Ordinal) : null;
+    return new(task.Number, run, Judge.Decide(finding, claim is null ? null : claim == "Done", timedOut, asked), finding.Detail,
+        message, Math.Round(seconds, 1), answer?["loadSeconds"]?.GetValue<double>() ?? 0,
         [.. (answer?["steps"]?.AsArray() ?? []).Select(s => s!["modelMs"]!.GetValue<double>())]);
 }

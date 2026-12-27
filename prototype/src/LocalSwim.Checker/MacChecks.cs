@@ -43,6 +43,7 @@ internal sealed class MacChecks : ISystemChecks
     public void Kill(Process agent, string server) => Run("/usr/bin/pkill", "-TERM", "-f", "LocalSwim.app/Contents/MacOS/LocalSwim run ");
 
     public void Remember() => _before = Notes();
+    public bool FolderIsOpen(string path) => throw new NotSupportedException("Nobody has written this check for a Mac yet.");
     public bool NoteIsOpen() => Notes().Except(_before).Any();
     private static HashSet<int> Notes() => [.. Process.GetProcessesByName("TextEdit").Select(p => p.Id)];
 

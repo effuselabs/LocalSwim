@@ -59,6 +59,26 @@ public class StepLoopTests
         Assert.Single(_desktop.Actions);
     }
 
+    [Theory]
+    [InlineData("pick \"Evening\"", "Evening", "Click Evening")]
+    [InlineData("set Email to \"a@example.com\"", null, "Type Email a@example.com")]
+    public async Task One_step_on_a_page_changes_only_that(string words, string? time, string action)
+    {
+        var result = await Run($"Open http://127.0.0.1:5000/form/a and {words}");
+        Assert.Equal(Outcome.Done, result.Outcome);
+        Assert.Equal(time, _desktop.Time);
+        Assert.Equal(["OpenUrl http://127.0.0.1:5000/form/a", action], _desktop.Actions);
+    }
+
+    [Fact]
+    public async Task Pressing_submit_asks_first_even_when_the_request_names_it()
+    {
+        var result = await Run("Open http://127.0.0.1:5000/form/a and press \"Submit\"");
+        Assert.Equal(Outcome.NeedsUser, result.Outcome);
+        Assert.StartsWith("This needs your approval", result.Message);
+        Assert.Equal(["Submit"], _no.Asked);
+    }
+
     [Fact]
     public async Task Existing_file_is_not_replaced_without_approval()
     {

@@ -15,6 +15,7 @@ internal sealed class WindowsChecks : ISystemChecks
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(nint window);
     [DllImport("user32.dll")] private static extern bool PostMessageW(nint window, uint message, nint w, nint l);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassNameW(nint window, StringBuilder text, int size);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowTextW(nint window, StringBuilder text, int size);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(nint window, out uint process);
 
     [StructLayout(LayoutKind.Sequential)] private struct Point { public int X, Y; }
@@ -61,6 +62,15 @@ internal sealed class WindowsChecks : ISystemChecks
     public string NoteApp => "Notepad";
     public string? NotReady => NoteIsOpen() ? "Save your notes and close Notepad first. The checker closes Notepad after every run." : null;
     public bool NoteIsOpen() => Process.GetProcessesByName("notepad").Length > 0;
+
+    public bool FolderIsOpen(string path) => Windows().Any(w =>
+    {
+        if (_before.Contains(w)) return false;
+        var (kind, title) = (new StringBuilder(256), new StringBuilder(512));
+        GetClassNameW(w, kind, kind.Capacity);
+        GetWindowTextW(w, title, title.Capacity);
+        return kind.ToString() == "CabinetWClass" && title.ToString().Contains(Path.GetFileName(path), StringComparison.OrdinalIgnoreCase);
+    });
 
     private HashSet<nint> _before = [];
     public void Remember() => _before = Windows();
