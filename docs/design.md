@@ -13,7 +13,12 @@ They run separately, so one can fail without taking the others down.
 | **Model server** | llama.cpp. Picks one option from a numbered list | The controller stops and says so |
 | **Stop watchdog** | Watches the stop key and the mouse. Ends the controller if it does not stop in time | The controller refuses to act without it |
 
-The app window starts the controller, and the controller starts the watchdog. They talk over private pipes that only those programs hold, so no other program can join in. The model server listens on `127.0.0.1` only, with a new random key each session. A fifth program, the downloader, runs only when the user starts it, and is the only one the firewall lets out.
+The app window starts the controller, and the controller starts the watchdog. They talk over private pipes that only those programs hold, so no other program can join in. The model server listens on `127.0.0.1` only, with a new random key each session. A fifth program, the downloader, runs only when the user starts it, and is the only one the firewall lets out. It fetches one file and keeps it only if its checksum matches.
+
+**The firewall rules on Windows** block each LocalSwim program in both directions. A small setup program adds them, which needs an administrator. The window and the controller both check them, and LocalSwim won't start a task without them. Two things a rule for one program can't stop:
+
+- **Name lookups,** because Windows itself sends them. LocalSwim's own code never looks up a name. A tampered part could hide a few words in one.
+- **Programs that LocalSwim starts,** such as Edge, because they are not LocalSwim. The model server can't start any program.
 
 ## On a Mac
 

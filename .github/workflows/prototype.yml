@@ -20,7 +20,7 @@ jobs:
           - { os: windows-latest, rid: win-x64 }
           - { os: windows-11-arm, rid: win-arm64 }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -63,10 +63,36 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          foreach ($p in 'src/LocalSwim.App.Windows', 'src/LocalSwim.Controller', 'src/LocalSwim.Watchdog', 'tests/LocalSwim.AppDriver') {
+          foreach ($p in 'src/LocalSwim.App.Windows', 'src/LocalSwim.Controller', 'src/LocalSwim.Watchdog', 'src/LocalSwim.Setup', 'src/LocalSwim.Downloader', 'tests/LocalSwim.AppDriver') {
             dotnet publish $p -c Release -r ${{ matrix.rid }} --self-contained -o swim
             if ($LASTEXITCODE) { exit 1 }
           }
+      # A firewall rule goes by a program's path, so copies of a program that leaks take the place of LocalSwim's.
+      - name: Block the internet, and prove it with a planted leak
+        if: always()
+        shell: pwsh
+        run: |
+          dotnet publish tests/LocalSwim.LeakTest -c Release -r ${{ matrix.rid }} --self-contained -o leak
+          if ($LASTEXITCODE) { exit 1 }
+          $programs = 'LocalSwim.exe', 'localswim-controller.exe', 'localswim-watchdog.exe', 'llama-server.exe'
+          foreach ($p in $programs) { Copy-Item leak/leak-test.exe "leak/$p" }
+          $standin = Resolve-Path prototype/standin/standin-model.exe
+          $failed = 0
+
+          '== Before: LocalSwim must refuse to work'
+          'Rename "C:\a\b.txt" to "C:\a\c.txt"' | Set-Content request.txt
+          swim/localswim-app-driver.exe run --server $standin --model standin --request-file request.txt | Tee-Object before.txt
+          if (-not (Select-String -Quiet 'not blocked yet' before.txt)) { 'WRONG: it did not refuse'; $failed++ }
+          leak/LocalSwim.exe open; if ($LASTEXITCODE) { $failed++ }
+
+          '== After'
+          swim/localswim-setup.exe block-internet $standin @($programs | ForEach-Object { Resolve-Path "leak/$_" })
+          if ($LASTEXITCODE) { $failed++ }
+          foreach ($p in $programs) {
+            [string[]]$more = if ($p -eq 'llama-server.exe') { 'alone' } else { @() }
+            & "leak/$p" blocked @more; if ($LASTEXITCODE) { $failed++ }
+          }
+          exit $failed
       - name: Run tasks 1, 2 and 5 with the app
         if: always()
         run: prototype/checker/localswim-checker.exe --agent swim/localswim-app-driver.exe --server prototype/standin/standin-model.exe --model standin --out swim-results/tasks --runs 4 --seed ${{ github.run_number }} --timeout 180

@@ -1,13 +1,20 @@
 # Third-party notices
 
-LocalSwim includes or is built with work from these projects. Each keeps its own license.
+What LocalSwim and its prototype use from other projects. No model or model server is included in this repository or its builds. They are downloaded from their publishers.
 
-| Project | Used for | License |
-| --- | --- | --- |
-| [Avalonia](https://github.com/AvaloniaUI/Avalonia) | The app window | MIT |
-| [SkiaSharp](https://github.com/mono/SkiaSharp) and [Skia](https://skia.org) | Drawing the window | MIT and BSD-3-Clause |
-| [HarfBuzz](https://github.com/harfbuzz/harfbuzz) | Text layout in the window | Old MIT |
-| [FlaUI](https://github.com/FlaUI/FlaUI) | Reading and using windows on Windows | MIT |
-| [Barlow Semi Condensed](https://github.com/jpt/barlow) | The window's font | [SIL Open Font License 1.1](src/LocalSwim.App/Assets/BarlowSemiCondensed-OFL.txt) |
+| Item | Version | License | How it is used |
+| --- | --- | --- | --- |
+| [FlaUI](https://github.com/FlaUI/FlaUI) | 5.0.0 | MIT, Copyright (c) 2016-2024 | Library in the app and the prototype |
+| [Interop.UIAutomationClient](https://www.nuget.org/packages/Interop.UIAutomationClient) | 10.19041.0 | MIT, Copyright (c) 2019 Roman | Library that FlaUI depends on |
+| [.NET](https://github.com/dotnet/runtime) and ASP.NET Core | 10.0 | MIT, Copyright (c) .NET Foundation and Contributors | Runtime in the app and the prototype |
+| [Avalonia](https://github.com/AvaloniaUI/Avalonia) | 12.2.2 | MIT, Copyright 2013-2026 The AvaloniaUI Project | The app window |
+| [MicroCom](https://github.com/kekekeks/MicroCom) | 0.11.7 | MIT, Copyright 2021 Nikita Tsukanov | Library that Avalonia depends on |
+| [SkiaSharp and HarfBuzzSharp](https://github.com/mono/SkiaSharp) | 3.119.4 and 8.3.1.3 | MIT, Copyright (c) 2015-2016 Xamarin, Inc., Copyright (c) 2017-2018 Microsoft Corporation | Drawing and text in the app window |
+| [Skia](https://skia.org) and [ANGLE](https://chromium.googlesource.com/angle/angle) | as packaged | BSD-3-Clause | Inside SkiaSharp and Avalonia |
+| [HarfBuzz](https://github.com/harfbuzz/harfbuzz) | as packaged | Old MIT | Inside HarfBuzzSharp |
+| [Barlow Semi Condensed](https://github.com/jpt/barlow) | Google Fonts v16 | [SIL Open Font License 1.1](src/LocalSwim.App/Assets/BarlowSemiCondensed-OFL.txt), Copyright 2017 The Barlow Project Authors | The app window's font |
+| [xUnit.net](https://github.com/xunit/xunit) | 2.9.3 | Apache-2.0 | Tests only |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) | latest at download | MIT | Downloaded by the trial script |
+| [Qwen3-VL 2B and 4B Instruct GGUF](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF) | Q4_K_M | Apache-2.0 | Downloaded by the trial script and by the app's downloader |
 
-llama.cpp and the model are downloaded separately and are not in this repository. The installer will need the full license texts of everything it ships.
+The MIT items above are covered by the same permission text as [our own license](LICENSE), under their own copyright lines. An installer has to include the full BSD, HarfBuzz and font license texts as well.

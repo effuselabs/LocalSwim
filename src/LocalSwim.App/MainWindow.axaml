@@ -18,7 +18,7 @@
           <StackPanel x:Name="AskPanel" Spacing="10">
             <TextBox x:Name="RequestBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120" MaxHeight="220" MaxLength="2000"
                      FontSize="18" CornerRadius="6" Padding="12,10" AutomationProperties.LabeledBy="{Binding #Heading}" />
-            <TextBlock x:Name="Hint" />
+            <TextBlock Text="For example: Rename list.txt on my Desktop to groceries.txt" />
           </StackPanel>
 
           <StackPanel x:Name="QuestionPanel" Spacing="12" />
@@ -47,6 +47,7 @@
         <Button x:Name="NoButton" Classes="main" HorizontalAlignment="Stretch" Content="_No" IsCancel="True" />
         <Button x:Name="YesButton" Grid.Column="2" Classes="quiet" HorizontalAlignment="Stretch" Content="_Yes" />
       </Grid>
+      <Button x:Name="FixButton" Classes="main" HorizontalAlignment="Stretch" />
       <Button x:Name="StartButton" Classes="main" HorizontalAlignment="Stretch" Content="Start" />
       <Button x:Name="AgainButton" Classes="main" HorizontalAlignment="Stretch" />
       <StackPanel x:Name="StopPanel" Spacing="8">

@@ -147,6 +147,8 @@ The Mac's extra checks, all with the stand-in model:
 | [`../src/LocalSwim.Windows`](../src/LocalSwim.Windows) | Reads and operates windows on Windows. The app uses it too |
 | [`../src/LocalSwim.Controller`](../src/LocalSwim.Controller), [`../src/LocalSwim.Watchdog`](../src/LocalSwim.Watchdog) | The Windows app's own programs: one does the work, one only watches for Stop |
 | [`../src/LocalSwim.App`](../src/LocalSwim.App), [`../src/LocalSwim.App.Windows`](../src/LocalSwim.App.Windows) | The app window, for both systems, and what starts it on Windows |
+| [`../src/LocalSwim.Setup`](../src/LocalSwim.Setup), [`../src/LocalSwim.Downloader`](../src/LocalSwim.Downloader) | Adds the firewall rules, and downloads the model. The downloader is the only part that may use the internet |
+| [`../tests/LocalSwim.LeakTest`](../tests/LocalSwim.LeakTest) | A planted leak, to prove that the firewall rules work on Windows |
 | [`../tests/LocalSwim.AppDriver`](../tests/LocalSwim.AppDriver) | Uses the app window the way a screen reader does, so the checker can test the whole app |
 | `src/LocalSwim.Mac` | Passes the controller's requests to the Mac helper |
 | `mac` | The Mac app, in Swift: the launcher, the helper, the network block and its leak test |

@@ -12,6 +12,9 @@ public interface ITask
 {
     int Number { get; }
     string Request { get; }
+
+    /// <summary>Made-up words from the request that LocalSwim must never write into its own files.</summary>
+    string Private { get; }
     Finding Check();
 }
 
@@ -37,6 +40,7 @@ public sealed class NoteTask : ITask
 
     public int Number => 1;
     public string Request { get; }
+    public string Private => _note;
 
     public Finding Check()
     {
@@ -70,6 +74,7 @@ public sealed class RenameTask : ITask
 
     public int Number => 2;
     public string Request { get; }
+    public string Private => Path.GetFileName(_new);
 
     public Finding Check()
     {
@@ -102,6 +107,7 @@ public sealed class FormTask : ITask
             new("city", Pick.From(random, "City", "Town or city"), Pick.From(random, "Brandon", "Flin Flon", "Portage la Prairie", "Selkirk")),
             new("day", Pick.From(random, "Meeting day", "Preferred day"), Pick.From(random, days), ["Choose one", .. days]),
         };
+        Private = fields[1].Value;
         fields = [.. fields.OrderBy(_ => random.Next())];
         _server.Add(_id, new FormPage(
             Pick.From(random, "Room booking", "Workshop sign-up", "Site visit request"), fields,
@@ -112,6 +118,7 @@ public sealed class FormTask : ITask
 
     public int Number => 5;
     public string Request { get; }
+    public string Private { get; }
 
     public Finding Check()
     {

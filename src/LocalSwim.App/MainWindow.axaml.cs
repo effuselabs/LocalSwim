@@ -18,6 +18,7 @@ public sealed partial class MainWindow : Window
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly Stopwatch _sinceNews = new();
     private ControllerClient? _controller;
+    private Missing? _missing;
     private Working? _now;
     private int _question;
     private bool _stopping, _closing;
@@ -30,6 +31,7 @@ public sealed partial class MainWindow : Window
         _host = host;
         InitializeComponent();
         StartButton.Click += (_, _) => _ = StartAsync();
+        FixButton.Click += (_, _) => _ = FixAsync();
         AgainButton.Click += (_, _) => ShowAsk();
         StopButton.Click += (_, _) => Stop();
         NoButton.Click += (_, _) => Answer(false);
@@ -53,6 +55,7 @@ public sealed partial class MainWindow : Window
         SetText(Waiting, "");
         AskPanel.IsVisible = StartButton.IsVisible = ask;
         QuestionPanel.IsVisible = AnswerButtons.IsVisible = question;
+        FixButton.IsVisible = false;
         StopPanel.IsVisible = stop;
         AgainButton.IsVisible = again;
         DonePanel.IsVisible = !ask && DoneList.Children.Count > 0;
@@ -67,13 +70,28 @@ public sealed partial class MainWindow : Window
     private void ShowAsk()
     {
         DoneList.Children.Clear();
+        _missing = _host.Missing();
+        if (_missing is not null)
+        {
+            Show("Before you start", _missing.Text);
+            FixButton.Content = _missing.Button;
+            FixButton.IsVisible = FixButton.IsEnabled = _missing.Fix is not null;
+            FixButton.Focus();
+            return;
+        }
         Show("What should I do?", ask: true);
-        var missing = _host.Missing();
-        Hint.Text = missing ?? "For example: Rename list.txt on my Desktop to groceries.txt";
-        RequestBox.IsVisible = missing is null;
-        StartButton.IsEnabled = CanStart && missing is null;
+        StartButton.IsEnabled = CanStart;
         RequestBox.Focus();
         RequestBox.SelectAll();
+    }
+
+    private async Task FixAsync()
+    {
+        if (_missing?.Fix is not { } fix) return;
+        FixButton.IsEnabled = false;
+        var problem = await fix(new Progress<string>(text => SetText(Waiting, text)));
+        ShowAsk(); // Looks again, so the same thing can't be missing without being shown.
+        if (problem is not null && _missing is not null) SetText(Waiting, problem);
     }
 
     private void ShowWorking(Working working)
@@ -241,7 +259,7 @@ public sealed partial class MainWindow : Window
 
     private sealed class NoHost : IControllerHost
     {
-        public string? Missing() => null;
+        public Missing? Missing() => null;
         public ControllerClient Start() => throw new InvalidOperationException("This is only a preview.");
     }
 }

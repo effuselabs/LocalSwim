@@ -26,22 +26,24 @@ public static class Processes
     }
 
     /// <summary>From now on, Windows ends this program when we end, however that happens.</summary>
-    public static void EndWithUs(Process process)
+    /// <param name="alone">It may not start any other program.</param>
+    public static void EndWithUs(Process process, bool alone = false)
     {
-        if (_job == 0)
+        ref var job = ref Jobs[alone ? 1 : 0];
+        if (job == 0)
         {
             const int extendedLimits = 9;
-            const uint killOnClose = 0x2000, notWhatItStarts = 0x1000; // The apps LocalSwim opens must stay open.
-            _job = CreateJobObjectW(0, null);
-            var limits = new ExtendedLimits { Basic = new() { Flags = killOnClose | notWhatItStarts } };
-            if (_job == 0 || !SetInformationJobObject(_job, extendedLimits, ref limits, Marshal.SizeOf<ExtendedLimits>()))
+            const uint killOnClose = 0x2000, notWhatItStarts = 0x1000, onlyOne = 0x8; // The apps LocalSwim opens must stay open.
+            job = CreateJobObjectW(0, null);
+            var limits = new ExtendedLimits { Basic = new() { Flags = killOnClose | (alone ? onlyOne : notWhatItStarts), ActiveProcesses = 1 } };
+            if (job == 0 || !SetInformationJobObject(job, extendedLimits, ref limits, Marshal.SizeOf<ExtendedLimits>()))
                 throw new InvalidOperationException("Windows could not tie LocalSwim's programs together.");
         }
-        if (!AssignProcessToJobObject(_job, process.Handle) && !process.HasExited)
+        if (!AssignProcessToJobObject(job, process.Handle) && !process.HasExited)
             throw new InvalidOperationException("Windows could not tie LocalSwim's programs together.");
     }
 
-    private static nint _job; // Never closed by us. Windows closes it when this program ends.
+    private static readonly nint[] Jobs = new nint[2]; // Never closed by us. Windows closes it when this program ends.
 
     [StructLayout(LayoutKind.Sequential)]
     private struct BasicLimits

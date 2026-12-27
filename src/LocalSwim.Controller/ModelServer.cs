@@ -40,7 +40,8 @@ internal sealed class ModelServer : IDisposable
 
         var log = logPath is null ? null : new StreamWriter(logPath) { AutoFlush = true };
         var process = Process.Start(info) ?? throw new InvalidOperationException("The model server did not start.");
-        Processes.EndWithUs(process); // So a crash can't leave it running and holding graphics memory.
+        // So a crash can't leave it running and holding graphics memory. It can't start a program that has internet access.
+        Processes.EndWithUs(process, alone: true);
         void Write(object _, DataReceivedEventArgs e)
         {
             if (log is null || e.Data is null) return;

@@ -20,13 +20,49 @@ internal sealed class WindowsHost : IControllerHost
 
     /// <summary>The checker's stand-in is not a file, so a name that was given is trusted.</summary>
     private string? Model => _given.GetValueOrDefault("model") ?? (Directory.Exists(Models) ? Directory.GetFiles(Models, "*.gguf").Order().FirstOrDefault() : null);
-    private static string Models => Path.Combine(AppContext.BaseDirectory, "models");
+    /// <summary>In the person's own folder, because the program's folder can't be changed without an administrator.</summary>
+    private static string Models => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LocalSwim", "models");
     private static string? Existing(string path) => File.Exists(path) ? path : null;
 
-    public string? Missing() =>
-        Server is null ? $"The program that runs the model is missing. Put llama.cpp in {Path.Combine(AppContext.BaseDirectory, "engine")} and open LocalSwim again."
-        : Model is null ? $"There is no model yet. Put a .gguf model file in {Models} and open LocalSwim again."
+    public Missing? Missing() =>
+        Server is null ? new($"The program that runs the model is missing. Put llama.cpp in {Path.Combine(AppContext.BaseDirectory, "engine")} and open LocalSwim again.")
+        : Model is null ? new("LocalSwim needs its AI model, a 2.5 GB download from Hugging Face. This is the only time it uses the internet. After that, everything stays on this PC.", "Download the model", DownloadAsync)
+        : NoInternet.Problem(Programs) is { } problem ? new($"{problem} It won't start without that. Windows will ask for an administrator's OK.", "Block LocalSwim's internet access", BlockAsync)
         : null;
+
+    private static async Task<string?> DownloadAsync(IProgress<string> progress)
+    {
+        try
+        {
+            using var downloader = Process.Start(new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "localswim-downloader.exe"), [Models])
+            {
+                UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
+            })!;
+            Processes.EndWithUs(downloader); // Closing LocalSwim stops the download. It carries on next time.
+            var problem = downloader.StandardError.ReadToEndAsync();
+            while (await downloader.StandardOutput.ReadLineAsync() is { } line) progress.Report(line.StartsWith("100%", StringComparison.Ordinal) ? "Checking the file" : $"Downloaded {line}");
+            await downloader.WaitForExitAsync();
+            return downloader.ExitCode == 0 ? null : (await problem).Trim();
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { return $"The download could not start: {e.Message}"; }
+    }
+
+    private IEnumerable<string> Programs => [.. NoInternet.ProgramsIn(AppContext.BaseDirectory), Server!];
+
+    private async Task<string?> BlockAsync(IProgress<string> progress)
+    {
+        try
+        {
+            // Through the shell, so that Windows asks for an administrator.
+            using var setup = Process.Start(new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "localswim-setup.exe"), ["block-internet", Path.GetFullPath(Server!)])
+            {
+                UseShellExecute = true, WindowStyle = ProcessWindowStyle.Hidden,
+            });
+            await setup!.WaitForExitAsync();
+            return setup.ExitCode == 0 ? null : "That did not work.";
+        }
+        catch (System.ComponentModel.Win32Exception e) { return $"That did not work: {e.Message}"; }
+    }
 
     public ControllerClient Start()
     {
