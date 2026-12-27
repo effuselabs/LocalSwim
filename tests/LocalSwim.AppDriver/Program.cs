@@ -30,6 +30,7 @@ try
         .Where(e => string.IsNullOrWhiteSpace(e.Name)).Select(e => e.AutomationId).ToList();
     if (unnamed.Count > 0) Console.WriteLine($"no name for screen readers: {string.Join(", ", unnamed)}");
 
+    if (Wait(() => Find("Heading"), 10, "the heading").Name == "Before you start") throw new InvalidOperationException(Text("Detail"));
     Wait(() => Find("RequestBox"), 10, "the request box").Patterns.Value.Pattern.SetValue(File.ReadAllText(values["request-file"]).Trim());
     Wait(() => Find("StartButton") is { IsEnabled: true } ready ? ready : null, 5, "Start");
     var pressed = clock.Elapsed;

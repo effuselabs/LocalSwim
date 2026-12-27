@@ -29,6 +29,9 @@ try
     using var watchdog = new Watchdog(Path.Combine(folder, "localswim-watchdog.exe"));
     var outcome = await new Controller(window, watchdog, async stop =>
     {
+        // Checked here too, so nothing can use the controller without it.
+        if (NoInternet.Problem([Environment.ProcessPath!, Path.Combine(folder, "localswim-watchdog.exe"), values["server"]]) is { } problem)
+            throw new InvalidOperationException(problem);
         Directory.CreateDirectory(profile);
         desktop = new WindowsDesktop(profile);
         server = await ModelServer.StartAsync(values["server"], values["model"], values.GetValueOrDefault("log"), null, values.GetValueOrDefault("gpu-layers", "99"), stop);

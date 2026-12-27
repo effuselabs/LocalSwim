@@ -6,6 +6,9 @@
     <Project Path="../src/LocalSwim.App.Windows/LocalSwim.App.Windows.csproj" />
     <Project Path="../tests/LocalSwim.App.Tests/LocalSwim.App.Tests.csproj" />
     <Project Path="../src/LocalSwim.Controller/LocalSwim.Controller.csproj" />
+    <Project Path="../src/LocalSwim.Downloader/LocalSwim.Downloader.csproj" />
+    <Project Path="../src/LocalSwim.Setup/LocalSwim.Setup.csproj" />
+    <Project Path="../tests/LocalSwim.LeakTest/LocalSwim.LeakTest.csproj" />
     <Project Path="../src/LocalSwim.Watchdog/LocalSwim.Watchdog.csproj" />
     <Project Path="../tests/LocalSwim.AppDriver/LocalSwim.AppDriver.csproj" />
     <Project Path="../src/LocalSwim.Core/LocalSwim.Core.csproj" />

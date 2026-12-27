@@ -114,10 +114,28 @@ public sealed class WindowTests : IDisposable
     public Task Says_what_is_missing_and_does_not_start() => OnScreen(window =>
     {
         Save(window, "missing");
-        Assert.Contains("model", Text(window, "Hint"));
-        Assert.False(window.FindControl<Button>("StartButton")!.IsEnabled);
+        Assert.Contains("model", Text(window, "Detail"));
+        Assert.False(Shown(window, "StartButton") || Shown(window, "RequestBox") || Shown(window, "FixButton"));
         return Task.CompletedTask;
-    }, missing: "The model is not installed yet. Run the downloader first.");
+    }, new("There is no model yet."));
+
+    [Fact]
+    public Task A_fix_that_fails_says_so_and_one_that_works_lets_you_start()
+    {
+        var tries = 0;
+        return OnScreen(async window =>
+        {
+            Save(window, "fix");
+            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            await Until(() => Text(window, "Waiting") == "That did not work.");
+            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            await Until(() => Shown(window, "RequestBox"));
+        }, new("Internet access is not blocked yet.", "Block it", progress =>
+        {
+            if (++tries == 2) _host.IsMissing = null;
+            return Task.FromResult(tries == 2 ? null : "That did not work.");
+        }));
+    }
 
     [Fact]
     public Task Everything_that_can_be_used_has_a_name_for_screen_readers() => OnScreen(async window =>
@@ -140,7 +158,7 @@ public sealed class WindowTests : IDisposable
             Assert.False(string.IsNullOrWhiteSpace(ControlAutomationPeer.CreatePeerForElement(control).GetName()), $"{control.Name} has no name");
     }
 
-    private Task OnScreen(Func<MainWindow, Task> test, string? missing = null) => Session.Dispatch(async () =>
+    private Task OnScreen(Func<MainWindow, Task> test, Missing? missing = null) => Session.Dispatch(async () =>
     {
         _host.IsMissing = missing;
         var window = new MainWindow(_host);
@@ -191,8 +209,8 @@ public sealed class WindowTests : IDisposable
 
         public Link Controller { get; }
         public bool Ended { get; private set; }
-        public string? IsMissing { get; set; }
-        public string? Missing() => IsMissing;
+        public Missing? IsMissing { get; set; }
+        public Missing? Missing() => IsMissing;
         public ControllerClient Start() => new(_window, () => Ended = true, TimeSpan.FromMilliseconds(300));
 
         public async Task<T> Hears<T>() where T : Message =>

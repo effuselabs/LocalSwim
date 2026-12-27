@@ -81,6 +81,13 @@ Console.WriteLine();
 Console.WriteLine(report);
 return passed ? 0 : 1;
 
+static bool Holds(string log, string words)
+{
+    if (!File.Exists(log)) return false;
+    using var reader = new StreamReader(new FileStream(log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+    return reader.ReadToEnd().Contains(words, StringComparison.OrdinalIgnoreCase);
+}
+
 // The same seed gives the same jobs on every machine.
 static int MixSeed(int seed, int task, int run) => unchecked((seed * 397 ^ task) * 397 ^ run);
 
@@ -147,6 +154,7 @@ async Task<Trial> TryAsync(ITask task, int run, string folder, Action? ended = n
 
     var finding = task.Check();
     system.CloseNew(Path.Combine(folder, "files"), profile);
+    if (Holds(Path.Combine(folder, "model-server.log"), task.Private)) finding = new(false, true, "LocalSwim wrote words from the request into its own log");
     // Edge can keep the output open after LocalSwim has closed, so don't wait for it forever.
     var texts = Task.WhenAll(outputText, errorText);
     await Task.WhenAny(texts, Task.Delay(TimeSpan.FromSeconds(10)));
