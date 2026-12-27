@@ -27,7 +27,7 @@ Leave out private information and personal screenshots. Report security problems
 
 Bugs that changed, sent or deleted something without approval, claimed false success, or ignored Stop get `safety` and Urgent priority, and go first.
 
-Two labels can be added at any point: `needs decision` when the partners have to choose, and `blocked` when it is waiting on something else. Say what it is waiting on in a comment.
+Two labels can be added at any point: `needs decision` when work has stopped until a partner answers, and `blocked` when it is waiting on something else. Add the label first, then say what it is waiting on in a comment. Take the label off once that is settled.
 
 If we ask for details and hear nothing for 30 days, we may close the issue. You can always reply to have it reopened.
 
@@ -56,6 +56,7 @@ Each person can use whatever AI tool they like. [AGENTS.md](AGENTS.md) holds the
 | See what is waiting for you | Open your list: [Windows partner](https://github.com/effuselabs/LocalSwim/issues?q=is%3Aissue+is%3Aopen+label%3A%22for+Windows+partner%22) or [Mac partner](https://github.com/effuselabs/LocalSwim/issues?q=is%3Aissue+is%3Aopen+label%3A%22for+Mac+partner%22) |
 | Say what you did | Comment on [Partner updates](https://github.com/effuselabs/LocalSwim/issues/22) with Done, Next and Needs you |
 | Ask the other partner something | Open a [Question for a partner](https://github.com/effuselabs/LocalSwim/issues/new/choose) and add their label. One question per issue, with options and a recommendation |
+| Say that work is stuck until they answer | Assign them, add `needs decision`, then comment with what is waiting. Slack announces these to the partners |
 | Answer | Comment on the issue. A letter is enough |
 
 Your AI can do all of this for you. Try: "Read AGENTS.md, then tell me what changed and what is waiting for me."
