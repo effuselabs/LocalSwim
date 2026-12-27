@@ -6,7 +6,7 @@ param([string]$Version = '0.1.0', [switch]$OnlyPack) # OnlyPack uses the files f
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
-$llama = @{ url = 'https://github.com/ggml-org/llama.cpp/releases/download/b13723/llama-b13723-bin-win-vulkan-x64.zip'; sha256 = 'NOT-KNOWN-YET' }
+$llama = @{ url = 'https://github.com/ggml-org/llama.cpp/releases/download/b13723/llama-b13723-bin-win-vulkan-x64.zip'; sha256 = '739307e99597efa807d3690d4a3ead65d5a2239006b55f6073b507b4a58776a0' }
 $inno = @{ url = 'https://api.nuget.org/v3-flatcontainer/tools.innosetup/7.1.0/tools.innosetup.7.1.0.nupkg'; sha256 = 'aad15c662593c6f5656457a5c001f4591babd72820cacf63f9706d4af5d93b75' }
 
 function Get-Checked($item, $folder) {
@@ -32,6 +32,8 @@ if (-not $OnlyPack) {
   $from = (Get-ChildItem tools/llama -Recurse -Filter llama-server.exe | Select-Object -First 1).DirectoryName
   Copy-Item "$from/llama-server.exe", "$from/*.dll" stage/engine
 
+  Get-ChildItem $from | ForEach-Object Name | Join-String -Separator ', '
+
   # llama.cpp needs Microsoft's C++ runtime, which a new PC may not have. Microsoft allows shipping these files with an app.
   $vs = & "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe" -latest -products * -property installationPath
   $runtime = Get-ChildItem "$vs/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT" | Sort-Object FullName | Select-Object -Last 1
@@ -50,10 +52,10 @@ if (-not $OnlyPack) {
     if (-not $found) { throw "No license text in $name." }
     $found | ForEach-Object { Copy-Item $_ "$licenses/$name-$($_.BaseName).txt" }
   }
-
 }
 
 $iscc = Get-ChildItem tools/inno -Recurse -Filter ISCC.exe | Select-Object -First 1
 & $iscc.FullName "/DVersion=$Version" LocalSwim.iss
 if ($LASTEXITCODE) { throw 'The installer did not build.' }
+Get-ChildItem stage/licenses | ForEach-Object { "$($_.Name): $(Select-String -Path $_ -Pattern 'Copyright' | Select-Object -First 1 | ForEach-Object Line)" }
 Get-ChildItem out | Select-Object Name, @{ n = 'MB'; e = { [math]::Round($_.Length / 1MB) } }
