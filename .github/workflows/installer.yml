@@ -1,0 +1,58 @@
+# Builds the Windows installer and tries it on a real Windows machine: install, use, update and uninstall.
+name: Installer
+
+on:
+  push:
+    paths: ["installer/**", "src/**", "tests/LocalSwim.AppDriver/**", "Directory.Build.props", ".github/workflows/installer.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Install, use, update and uninstall
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: { dotnet-version: 10.0.x }
+      - name: Build the installer
+        run: installer/build.ps1 -Version 0.1.0
+      - name: Build the test programs
+        run: |
+          foreach ($p in @{ 'tests/LocalSwim.AppDriver' = 'driver'; 'prototype/src/LocalSwim.Checker' = 'checker'; 'prototype/src/LocalSwim.StandIn' = 'standin' }.GetEnumerator()) {
+            dotnet publish $p.Key -c Release -r win-x64 --self-contained -o "trial/$($p.Value)"
+            if ($LASTEXITCODE) { exit 1 }
+          }
+      - name: Install
+        run: installer/try.ps1 install 0.1.0
+      # This machine has no graphics card, so LocalSwim should say so before it offers the big download.
+      - name: Say that this PC is unsuitable
+        run: |
+          'Open Notepad' | Set-Content request.txt
+          $env:LOCALSWIM_APP = "$env:ProgramFiles\LocalSwim\LocalSwim.exe"
+          trial/driver/localswim-app-driver.exe run --request-file request.txt | Tee-Object said.txt
+          if (-not (Select-String -Quiet 'too slow on this PC.*Nothing was downloaded' said.txt)) { 'WRONG: it did not say so'; exit 1 }
+          exit 0
+      - name: Run tasks 1, 2 and 5 with the installed app
+        run: |
+          $env:LOCALSWIM_APP = "$env:ProgramFiles\LocalSwim\LocalSwim.exe"
+          $standin = Resolve-Path trial/standin/standin-model.exe
+          & "$env:ProgramFiles\LocalSwim\localswim-setup.exe" block-internet $standin
+          if ($LASTEXITCODE) { exit 1 }
+          trial/checker/localswim-checker.exe --agent trial/driver/localswim-app-driver.exe --server $standin --model standin --out trial/results --runs 2 --seed ${{ github.run_number }} --timeout 180
+          $result = $LASTEXITCODE
+          & "$env:ProgramFiles\LocalSwim\localswim-setup.exe" remove $standin
+          & "$env:ProgramFiles\LocalSwim\localswim-setup.exe" block-internet
+          exit $result
+      - name: Update
+        run: |
+          installer/build.ps1 -Version 0.1.1 -OnlyPack
+          installer/try.ps1 install 0.1.1
+      - name: Uninstall
+        run: installer/try.ps1 uninstall
+      - uses: actions/upload-artifact@v7
+        with: { name: LocalSwim-setup-unsigned, path: installer/out/LocalSwim-setup.exe }

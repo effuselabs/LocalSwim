@@ -26,6 +26,7 @@ internal sealed class WindowsHost : IControllerHost
 
     public Missing? Missing() =>
         Server is null ? new($"The program that runs the model is missing. Put llama.cpp in {Path.Combine(AppContext.BaseDirectory, "engine")} and open LocalSwim again.")
+        : Model is null && ThisPc.Problem() is { } unsuitable ? new(unsuitable)
         : Model is null ? new("LocalSwim needs its AI model, a 2.5 GB download from Hugging Face. This is the only time it uses the internet. After that, everything stays on this PC.", "Download the model", DownloadAsync)
         : NoInternet.Problem(Programs) is { } problem ? new($"{problem} It won't start without that. Windows will ask for an administrator's OK.", "Block LocalSwim's internet access", BlockAsync)
         : null;
