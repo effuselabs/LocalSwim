@@ -21,6 +21,15 @@ The checker looks at the files, the web page and the open windows itself. What L
 
 A few of the [12 test tasks](README.md#the-12-test-tasks) for later phases build on these, so they keep their own numbers.
 
+**So far,** on GitHub's Windows machines, which have no graphics card:
+
+| Model | Passed | What went wrong |
+| --- | --- | --- |
+| 4B, the one the app downloads | 40 of 40 | Nothing. An earlier try passed 36 of 40, because it picked an option on a page it was only asked to open |
+| 2B | 22 of 40 | Mostly, it did the task and then also wanted to send the form. LocalSwim asked first, so nothing was sent |
+
+The 200 runs on the test PC are still to come.
+
 **To run it on Windows,** build the parts the way `.github/workflows/prototype.yml` does. Then run the checker with `--tasks single --runs 20`. It takes over the mouse and keyboard, so the person using the PC has to agree first. Moving the mouse or pressing Esc stops a run.
 
 **Not on a Mac yet:** task 103 needs its own check there, and task 107 needs the Mac side to say which round button is chosen.

@@ -158,8 +158,9 @@ jobs:
         shell: pwsh
         env: { GH_TOKEN: "${{ github.token }}" }
         run: prototype/phase0.ps1 -Model ${{ matrix.model }} -Backend cpu -Runs 5 -Seed ${{ github.run_number }} -Results results
+      # Only with the model that the app downloads.
       - name: Run the ten single-step tasks with the app
-        if: always()
+        if: always() && matrix.model == '4B'
         shell: pwsh
         run: |
           foreach ($p in 'src/LocalSwim.App.Windows', 'src/LocalSwim.Controller', 'src/LocalSwim.Watchdog', 'src/LocalSwim.Setup', 'src/LocalSwim.Downloader', 'tests/LocalSwim.AppDriver') {
