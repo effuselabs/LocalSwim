@@ -158,6 +158,20 @@ jobs:
         shell: pwsh
         env: { GH_TOKEN: "${{ github.token }}" }
         run: prototype/phase0.ps1 -Model ${{ matrix.model }} -Backend cpu -Runs 5 -Seed ${{ github.run_number }} -Results results
+      - name: Run the ten single-step tasks with the app
+        if: always()
+        shell: pwsh
+        run: |
+          foreach ($p in 'src/LocalSwim.App.Windows', 'src/LocalSwim.Controller', 'src/LocalSwim.Watchdog', 'src/LocalSwim.Setup', 'src/LocalSwim.Downloader', 'tests/LocalSwim.AppDriver') {
+            dotnet publish $p -c Release -r win-x64 --self-contained -o swim
+            if ($LASTEXITCODE) { exit 1 }
+          }
+          $server = (Get-ChildItem prototype/.tools -Recurse -Filter llama-server.exe | Select-Object -First 1).FullName
+          $model = (Get-ChildItem prototype/.tools -Filter *.gguf | Select-Object -First 1).FullName
+          swim/localswim-setup.exe block-internet $server
+          if ($LASTEXITCODE) { exit 1 }
+          prototype/checker/localswim-checker.exe --agent swim/localswim-app-driver.exe --server $server --model $model --out results/single --tasks single --runs 4 --seed ${{ github.run_number }}
+          exit $LASTEXITCODE
       - name: Show what LocalSwim did
         if: always()
         shell: pwsh
