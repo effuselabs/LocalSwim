@@ -89,7 +89,7 @@ jobs:
           swim/localswim-setup.exe block-internet $standin @($programs | ForEach-Object { Resolve-Path "leak/$_" })
           if ($LASTEXITCODE) { $failed++ }
           foreach ($p in $programs) {
-            $more = if ($p -eq 'llama-server.exe') { @('alone') } else { @() }
+            [string[]]$more = if ($p -eq 'llama-server.exe') { 'alone' } else { @() }
             & "leak/$p" blocked @more; if ($LASTEXITCODE) { $failed++ }
           }
           exit $failed

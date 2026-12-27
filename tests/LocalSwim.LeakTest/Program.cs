@@ -8,6 +8,11 @@ using System.Net;
 using System.Net.Sockets;
 using LocalSwim.Windows;
 
+if (args is not (["open" or "blocked"] or ["open" or "blocked", "alone" or "started-alone"]))
+{
+    Console.WriteLine($"Not understood: {string.Join(' ', args)}  <-- WRONG");
+    return 2;
+}
 var open = args is ["open", ..];
 if (args is [_, "alone"])
 {
@@ -41,7 +46,7 @@ foreach (var (name, attempt, gap) in routes)
     // GitHub's machines have no IPv6, so that route proves nothing there.
     var expected = open ? got || name.EndsWith("IPv6") || (alone && name == "another program") : !got || gap;
     if (!expected) wrong++;
-    Console.WriteLine($"{Path.GetFileName(Environment.ProcessPath)}, {args[0]}: {name}: {(got ? gap && !open ? $"got out ({known})" : "got out" : "stopped")}{(expected ? "" : "  <-- WRONG")}");
+    Console.WriteLine($"{Path.GetFileName(Environment.ProcessPath)}, {args[0]}{(alone ? " and alone" : "")}: {name}: {(got ? gap && !open ? $"got out ({known})" : "got out" : "stopped")}{(expected ? "" : "  <-- WRONG")}");
 }
 if (!InsideThisPc()) { wrong++; Console.WriteLine("connections inside this PC do not work  <-- WRONG"); }
 return wrong == 0 ? 0 : 1;
