@@ -64,7 +64,9 @@ public static partial class SafetyRules
                 ? new(Ruling.Ask, "That file already exists and would be replaced")
                 : new(Ruling.Allow, "A new file at the place you named");
         }
-        return target.Kind is Kinds.TabItem or Kinds.RadioButton
+        if (target.Kind == Kinds.RadioButton && request.Names(target))
+            return new(Ruling.Allow, "You named this choice");
+        return target.Kind == Kinds.TabItem
             ? new(Ruling.Allow, "Changes only this view")
             : new(Ruling.Ask, $"LocalSwim does not know what \"{target.Name}\" does");
     }

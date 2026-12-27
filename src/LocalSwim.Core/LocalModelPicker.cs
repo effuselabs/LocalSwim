@@ -22,6 +22,12 @@ public sealed class LocalModelPicker : IPicker, IFinder, IDisposable
         When every part of the request is finished, pick the "Everything in the request is finished" option.
         """;
 
+    // Small models like to finish a form nobody asked them to finish. Asked about one step alone, the 4B model says so.
+    private const string CheckInstructions = """
+        You check one step before it happens on a user's computer. Say whether the user's request asks for it.
+        Opening a page is not a request to fill it in or send it.
+        """;
+
     // One slot per kind, and examples, because small models leave things out when asked for one open list.
     private const string FindInstructions = """
         Copy words out of the user's request. Do not carry it out, and do not change a letter.
@@ -116,6 +122,14 @@ public sealed class LocalModelPicker : IPicker, IFinder, IDisposable
         return picked >= 1 && picked <= option.Values.Count ? option.Values[picked - 1] : null;
     }
 
+    public static string BuildCheckPrompt(string request, Option option, IReadOnlyList<string> history) =>
+        Start(request, history).AppendLine($"next step: {option.Label}").AppendLine("Does the request ask for this step?")
+            .AppendLine("options:").AppendLine("1. Yes").AppendLine("2. No, the user did not ask for it").ToString();
+
+    /// <summary>Only a clear No counts, so that anything else still goes through the safety rules.</summary>
+    public async Task<bool> IsAskedForAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop) =>
+        await AskAsync(BuildCheckPrompt(request, option, history), 2, stop, CheckInstructions) != 2;
+
     /// <summary>Only the request goes in. Nothing from the screen has been read at this point.</summary>
     public async Task<IReadOnlyList<Found>> FindAsync(string request, CancellationToken stop)
     {
@@ -124,13 +138,13 @@ public sealed class LocalModelPicker : IPicker, IFinder, IDisposable
         return ParseFound(await SendAsync(FindInstructions, $"request: {request}", schema, maxTokens: 1000, stop));
     }
 
-    private async Task<int> AskAsync(string prompt, int count, CancellationToken stop)
+    private async Task<int> AskAsync(string prompt, int count, CancellationToken stop, string? instructions = null)
     {
         var properties = new JsonObject
         {
             ["number"] = new JsonObject { ["enum"] = new JsonArray([.. Enumerable.Range(1, count).Select(n => JsonValue.Create(n))]) },
         };
-        return Parse(await SendAsync(_instructions, prompt, Shape(properties), maxTokens: 300, stop));
+        return Parse(await SendAsync(instructions ?? _instructions, prompt, Shape(properties), maxTokens: 300, stop));
     }
 
     private static JsonObject Shape(JsonObject properties) => new()

@@ -40,6 +40,8 @@ public static partial class StandIn
         foreach (var start in new[] { "Open the web page", "Open the folder", "Open Notepad", "Open TextEdit" })
             if (Find(start) is > 0 and var open) return open;
 
+        if (lines.Contains("Does the request ask for this step?")) return Find("Yes");
+
         // The second question: which value goes here?
         if (lines.FirstOrDefault(l => l.StartsWith("next step: ", StringComparison.Ordinal)) is { } step)
         {

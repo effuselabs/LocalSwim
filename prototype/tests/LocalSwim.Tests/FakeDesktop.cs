@@ -59,6 +59,11 @@ internal sealed record Choice(int Number, string Text);
 
 internal sealed class ScriptedPicker(params Func<IReadOnlyList<Option>, Choice>[] picks) : IPicker
 {
+    /// <summary>What it says about a click that the request doesn't name.</summary>
+    public bool AskedFor { get; init; } = true;
+
+    public Task<bool> IsAskedForAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop) => Task.FromResult(AskedFor);
+
     private int _next;
     private string _text = "";
 
@@ -84,6 +89,8 @@ internal sealed class InventingPicker : IPicker
 
     public Task<string?> PickValueAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop) =>
         Task.FromResult<string?>("my own idea");
+
+    public Task<bool> IsAskedForAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop) => Task.FromResult(true);
 }
 
 /// <summary>Uses the real prompts and the stand-in's rules, without a server.</summary>
@@ -94,6 +101,9 @@ internal sealed class StandInPicker : IPicker
 
     public Task<string?> PickValueAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop) =>
         Task.FromResult(option.Values!.ElementAtOrDefault(StandIn.Pick(LocalModelPicker.BuildValuePrompt(request, option, history)) - 1));
+
+    public Task<bool> IsAskedForAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop) =>
+        Task.FromResult(StandIn.Pick(LocalModelPicker.BuildCheckPrompt(request, option, history)) == 1);
 }
 
 internal sealed class Approver(bool answer) : IApprover

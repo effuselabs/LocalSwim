@@ -73,6 +73,9 @@ public interface IPicker
 
     /// <summary>Asks which value belongs in the chosen place. Null means none of them.</summary>
     Task<string?> PickValueAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop);
+
+    /// <summary>A second look at a click the request doesn't name. False when the request doesn't ask for it.</summary>
+    Task<bool> IsAskedForAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop);
 }
 
 public interface IApprover

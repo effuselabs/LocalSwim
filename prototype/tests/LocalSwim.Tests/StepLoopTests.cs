@@ -80,6 +80,31 @@ public class StepLoopTests
     }
 
     [Fact]
+    public async Task A_click_nobody_asked_for_is_left_alone_and_mentioned()
+    {
+        var picker = new ScriptedPicker(Label("Open the web"), Label("Click the radiobutton \"Morning\""), Label("Click the button \"Submit\""),
+            options =>
+            {
+                Assert.DoesNotContain(options, o => o.Kind == ActionKind.Click); // "Evening" would only be the next guess.
+                return Label("Everything")(options);
+            }) { AskedFor = false };
+        var result = await Run("Open http://127.0.0.1:5000/form/a", picker);
+        Assert.Equal(Outcome.Done, result.Outcome);
+        Assert.Equal("Finished and checked. LocalSwim did not click \"Morning\" or \"Submit\", because you did not ask for it.", result.Message);
+        Assert.Single(_desktop.Actions);
+        Assert.Empty(_no.Asked);
+    }
+
+    [Fact]
+    public async Task A_choice_the_request_does_not_name_needs_approval()
+    {
+        var result = await Run("Open http://127.0.0.1:5000/form/a", new ScriptedPicker(Label("Open the web"), Label("Click the radiobutton \"Morning\"")));
+        Assert.Equal(Outcome.NeedsUser, result.Outcome);
+        Assert.Equal(["Morning"], _no.Asked);
+        Assert.Null(_desktop.Time);
+    }
+
+    [Fact]
     public async Task Existing_file_is_not_replaced_without_approval()
     {
         _desktop.Files["/work/note.txt"] = "old";

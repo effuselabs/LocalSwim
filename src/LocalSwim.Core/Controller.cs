@@ -112,5 +112,8 @@ public sealed class Controller(Link window, IWatchdog watchdog, Func<Cancellatio
 
         public Task<string?> PickValueAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop) =>
             inner.PickValueAsync(request, option, history, stop);
+
+        public Task<bool> IsAskedForAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop) =>
+            inner.IsAskedForAsync(request, option, history, stop);
     }
 }

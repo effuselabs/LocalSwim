@@ -45,7 +45,7 @@ The steps below then work from the request with every value written out in quote
 
 1. **Read** the window through Windows UI Automation. Only the window LocalSwim opened, and its own dialogs, are ever read or touched.
 2. **List** what can be done as numbered options, always including "ask the user" and "none of these fits". Password fields are never listed.
-3. **Pick.** The model answers with one number. If the action needs text, a second question asks which of the values the user put in quotes belongs there, or none. Code copies the value, so the model can't mistype a name or path. A used value leaves the list.
+3. **Pick.** The model answers with one number. If the action needs text, a second question asks which of the values the user put in quotes belongs there, or none. Code copies the value, so the model can't mistype a name or path. A used value leaves the list. If the pick is a button or choice that the request doesn't name, a third question asks whether the request asks for it. On a No, LocalSwim leaves it alone and says so at the end. On a Yes, the rules below still apply.
 4. **Check the rules**, in code. The model's reasoning is never an input. Result: allow, ask the user, or block.
 5. **Check the target** is still there, then act. Keys are sent one at a time, each pressed and released together, so a stop never leaves one held.
 6. **Read again** and confirm the effect: the field holds the text, the file is on disk. If nothing happened, try once more. If it may have worked, don't repeat it.
@@ -65,5 +65,6 @@ The steps below then work from the request with every value written out in quote
 ## Not settled
 
 - **Apps that don't expose their controls.** In the [survey on the test PC](../prototype/README.md#app-survey), 8 of 11 apps named nearly all their controls, so vision stays the fallback. Some apps show their controls only after being asked twice, so ask again before giving up on one.
+- **Requests that only imply a step.** Asked to "sign me up" on a page, the 4B model filled in the name and said it was finished, without pressing the button that sends it.
 - **Blocking the internet on a Mac.** The prototype's block works, but Apple doesn't support it in other companies' apps. See [the options](plan/README.md#what-is-different-on-a-mac).
 - **Speed.** Measured on the test PC only: a median of [0.3 s of model time per step](../prototype/README.md#results). Smaller PCs and Macs are not measured yet.

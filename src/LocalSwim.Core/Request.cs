@@ -19,6 +19,9 @@ public sealed partial class Request
     /// <summary>LocalSwim only types words the user wrote. This is what stops a page from choosing the text.</summary>
     public bool Contains(string value) => value.Length > 0 && Text.Contains(value, StringComparison.Ordinal);
 
+    /// <summary>Whether the person named this button or choice.</summary>
+    public bool Names(UiItem item) => Quoted.Contains(item.Name, StringComparer.OrdinalIgnoreCase);
+
     public static bool LooksLikePath(string value) => PathPattern().IsMatch(value);
 
     [GeneratedRegex("\"([^\"]+)\"")]
