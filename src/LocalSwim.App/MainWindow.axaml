@@ -3,6 +3,7 @@
         xmlns:app="using:LocalSwim.App"
         x:Class="LocalSwim.App.MainWindow"
         Title="LocalSwim"
+        Icon="avares://LocalSwim.App/Assets/LocalSwim.ico"
         Width="400" Height="520" MinWidth="340" MinHeight="460"
         Topmost="True"
         WindowStartupLocation="Manual"

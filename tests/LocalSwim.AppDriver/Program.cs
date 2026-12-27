@@ -10,7 +10,8 @@ var values = new Dictionary<string, string>();
 for (var i = 1; i < args.Length; i++)
     if (args[i] != "--unattended" && i + 1 < args.Length) values[args[i][2..]] = args[++i];
 
-var info = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "LocalSwim.exe")) { UseShellExecute = false };
+// LOCALSWIM_APP names another copy to use, such as the installed one.
+var info = new ProcessStartInfo(Environment.GetEnvironmentVariable("LOCALSWIM_APP") ?? Path.Combine(AppContext.BaseDirectory, "LocalSwim.exe")) { UseShellExecute = false };
 foreach (var name in new[] { "server", "model", "log", "browser-profile", "gpu-layers" })
     if (values.TryGetValue(name, out var value)) { info.ArgumentList.Add("--" + name); info.ArgumentList.Add(value); }
 
