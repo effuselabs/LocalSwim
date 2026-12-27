@@ -30,6 +30,14 @@ A few of the [12 test tasks](README.md#the-12-test-tasks) for later phases build
 
 The 200 runs on the test PC are still to come.
 
-**To run it on Windows,** build the parts the way `.github/workflows/prototype.yml` does. Then run the checker with `--tasks single --runs 20`. It takes over the mouse and keyboard, so the person using the PC has to agree first. Moving the mouse or pressing Esc stops a run.
+**To run it on Windows,** publish the programs into one folder, then run the script. The model and llama.cpp come from an earlier [Phase 0 trial](../../prototype/README.md).
+
+```powershell
+foreach ($p in 'src/LocalSwim.App.Windows', 'src/LocalSwim.Controller', 'src/LocalSwim.Watchdog', 'src/LocalSwim.Setup', 'tests/LocalSwim.AppDriver') { dotnet publish $p -c Release -r win-x64 --self-contained -o kit/app }
+dotnet publish prototype/src/LocalSwim.Checker -c Release -r win-x64 --self-contained -o kit/checker
+tests/single-step.ps1 -Kit kit -Tools prototype/.tools
+```
+
+It takes over the mouse and keyboard, so the person using the PC has to agree first. Moving the mouse or pressing Esc stops the run it is on, and that run then counts as not passed.
 
 **Not on a Mac yet:** task 103 needs its own check there, and task 107 needs the Mac side to say which round button is chosen.
