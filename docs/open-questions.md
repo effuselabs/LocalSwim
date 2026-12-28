@@ -27,6 +27,7 @@ What we still need to find out or decide. This page is public, so leave out name
 | Which older Macs do we support, and do Intel Macs count? Proposed in [the plan](plan/README.md): Apple silicon only, 16 GB of memory, macOS 26 or later | Which models we test, and who can use it | The partners |
 | Is it fine that the web page tasks need Chrome or Edge on a Mac? Safari can't be opened with an empty profile | Whether people who only use Safari can use LocalSwim for web pages | The partners |
 | Can people connect their own outside AI service, when privacy is the point? [Issue 50](https://github.com/effuselabs/LocalSwim/issues/50) | What we can promise about privacy | Both partners |
+| Which apps get the first built-in skills, and how do people add their own later? [Issue 52](https://github.com/effuselabs/LocalSwim/issues/52) | What LocalSwim knows about each app, and how fast it stays | The partners |
 | Who sets up app signing for Windows and Mac, and pays for it? | Whether people can open the app without security warnings | The partners |
 
 ## Needed before a public launch
