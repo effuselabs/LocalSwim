@@ -58,6 +58,7 @@ Each person can use whatever AI tool they like. [AGENTS.md](AGENTS.md) holds the
 | Ask the other partner something | Open a [Question for a partner](https://github.com/effuselabs/LocalSwim/issues/new/choose) and add their label. One question per issue, with options and a recommendation |
 | Say that work is stuck until they answer | Assign them, add `needs decision`, then comment with what is waiting. Slack announces these to the partners |
 | Answer | Comment on the issue. A letter is enough |
+| Know who has the final say | See [who decides what](docs/decisions/0003-who-decides.md) |
 
 Your AI can do all of this for you. Try: "Read AGENTS.md, then tell me what changed and what is waiting for me."
 

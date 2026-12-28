@@ -38,6 +38,7 @@ LocalSwim is a collaboration between partners, with AI agents doing much of the 
 
 | Document | What it covers |
 | --- | --- |
+| [North Star](docs/north-star.md) | Where we want to end up. A living draft |
 | [Design](docs/design.md) | How the app is put together, on one page |
 | [Prototype](prototype/README.md) | The Phase 0 trial, and how to run it |
 | [Open questions](docs/open-questions.md) | What is still undecided, and who can answer it |
