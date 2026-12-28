@@ -77,7 +77,7 @@ Both partners need to agree on these, because the code follows the [development 
 | Drawing on screen | In version 1 | Not planned | Do it last, and drop it if it delays the release | [44](https://github.com/effuselabs/LocalSwim/issues/44) |
 | Tests | 10 tasks and 5 problems | 12 tasks | Use the plan's 12 tasks plus the 5 problems, so there is one list | [45](https://github.com/effuselabs/LocalSwim/issues/45) |
 | Which PCs it runs on | One about as capable as an M2 Pro Mac. A gaming graphics card is a bonus | Needs at least 8 GB of graphics memory. PCs without a suitable card are left out | Keep the plan's minimum for the first release, and measure a PC without a gaming card early. Many people this is for won't own one | [47](https://github.com/effuselabs/LocalSwim/issues/47) |
-| Speed | Simple commands in under half a second, each AI step in under 2 seconds | 3 seconds for a typical AI step, 8 for the slowest 5% | Not proposed yet | [46](https://github.com/effuselabs/LocalSwim/issues/46) |
+| Speed | Simple commands in under half a second, each AI step in under 2 seconds | 3 seconds for a typical AI step, 8 for the slowest 5% | Keep the plan's limits until an ordinary computer has been measured, then tighten them | [46](https://github.com/effuselabs/LocalSwim/issues/46) |
 | Your own server | Later, only if needed | Not planned. The model must be on the same computer | Leave it out of the first release and decide afterwards | [48](https://github.com/effuselabs/LocalSwim/issues/48) |
 
 **Also open:** whether people may connect their own outside AI service, which would change the third main choice above. Not agreed yet. See [issue 50](https://github.com/effuselabs/LocalSwim/issues/50).
