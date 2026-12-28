@@ -6,8 +6,8 @@
 
 | Area | Who has the final say |
 | --- | --- |
-| Product and code | The partner testing on Windows |
-| Name, brand and marketing | The partner testing on a Mac |
+| Product and code | [jshields-ca](https://github.com/jshields-ca), the partner testing on Windows |
+| Name, brand and marketing | [codex-can](https://github.com/codex-can), the partner testing on a Mac |
 | Safety, privacy and license | Both partners agree |
 
 **What follows**

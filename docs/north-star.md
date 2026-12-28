@@ -1,6 +1,6 @@
 # LocalSwim north star: a private computer helper for Mac and PC
 
-By Jeremy of [Effuse Labs](https://effuse.io) and partner. Started 26 December 2026, this version 28 December 2026.
+By Jeremy of [Effuse Labs](https://effuse.io) and [codex-can](https://github.com/codex-can). Started 26 December 2026, this version 28 December 2026.
 
 > **This is a living draft.** It describes where we want to end up, and it is still being revised. Where it differs from the [development plan](plan/README.md), the code follows the plan until both partners agree. The [differences](#where-this-doc-and-the-development-plan-differ) each have an issue.
 
