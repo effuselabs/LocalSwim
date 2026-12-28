@@ -1,6 +1,6 @@
 # Open questions
 
-What we still need to find out or decide. This page is public, so leave out names, contact details and anything else personal.
+What we still need to find out or decide. This page is public, so leave out contact details and anything else personal.
 
 **To answer one,** comment on its issue if it has one, or edit this page in a pull request. **To put one in front of a partner,** open a [Question for a partner](https://github.com/effuselabs/LocalSwim/issues/new/choose) and link it here. **When it is settled,** move it to "Answered" with the date and a link. Bigger choices also get a page in [`docs/decisions/`](decisions/).
 
@@ -44,6 +44,6 @@ What we still need to find out or decide. This page is public, so leave out name
 | --- | --- | --- |
 | Do we build on an existing project? | No, [we build our own](decisions/0001-build-our-own.md) | 26 December 2026 |
 | Who decides what? | One partner leads product and code, the other leads the name, brand and marketing. Safety, privacy and license need both ([decision](decisions/0003-who-decides.md)) | 28 December 2026 |
-| Which license, and whose name is on it? | [MIT](../LICENSE), copyright LocalSwim contributors | 26 December 2026 |
+| Which license, and whose name is on it? | [MIT](../LICENSE), copyright Jeremy of Effuse Labs and Denny Muljadi | 28 December 2026 |
 | Windows only, or Mac too? | Both. Each has a [prototype](../prototype/README.md) | 26 December 2026 |
 | Does Mac ship together with Windows, or after? | We build both together, and release each when it is ready ([decision](decisions/0002-mac-and-windows.md)) | 26 December 2026 |

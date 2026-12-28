@@ -8,7 +8,7 @@
 AppId={{7B0C1F62-5C2B-4C4E-9B7B-2E6E5F0E6D11}
 AppName=LocalSwim
 AppVersion={#Version}
-AppPublisher=LocalSwim contributors
+AppPublisher=Jeremy of Effuse Labs and Denny Muljadi
 AppPublisherURL=https://github.com/effuselabs/LocalSwim
 DefaultDirName={autopf}\LocalSwim
 DisableProgramGroupPage=yes

@@ -36,7 +36,7 @@ Everything you need is in this repo. If a decision was made in a private chat, i
 - Run the checks for the folder you changed. Never skip, delete or weaken a test to make it pass.
 - Report results as they are. Say what failed and what you did not test.
 - Don't add a dependency, model, font or copied code without following [`docs/licensing.md`](docs/licensing.md).
-- LocalSwim is a collaboration. In files, issues and pull requests, call people by role or GitHub username, such as "the partners" or `codex-can`. Don't use a real name unless that person has agreed, and don't call anyone the owner.
+- LocalSwim is a joint project. Where credit is given, write "Jeremy of Effuse Labs and Denny Muljadi", and don't call it an Effuse Labs project. Elsewhere in files, issues and pull requests, call people by role or GitHub username, such as "the partners" or `codex-can`. Don't use anyone else's real name unless that person has agreed, and don't call anyone the owner.
 - Never commit keys, personal data, real screenshots or logs from someone's computer.
 
 ## Ask a person first

@@ -9,7 +9,7 @@ body:
 
         If work is stopped until they answer, also add **needs decision**, then leave a short comment so Slack announces it.
 
-        This page is public, so leave out names and anything private.
+        This page is public, so leave out anything private.
   - type: textarea
     id: question
     attributes:
