@@ -51,6 +51,6 @@ LocalSwim is a joint project by Jeremy of [Effuse Labs](https://effuse.io) and D
 
 ## License
 
-[MIT](LICENSE). Copyright (c) 2026 Jeremy of [Effuse Labs](https://effuse.io) and Denny Muljadi.
+[MIT](LICENSE). Copyright (c) 2026 Jeremy Shields of [Effuse Labs](https://effuse.io) and Denny Muljadi.
 
 LocalSwim is an independent project. It is not affiliated with or endorsed by OpenAI. OpenAI and Skydive are names belonging to their owner and are used here only to describe what inspired this project.

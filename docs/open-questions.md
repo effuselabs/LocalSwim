@@ -44,6 +44,6 @@ What we still need to find out or decide. This page is public, so leave out cont
 | --- | --- | --- |
 | Do we build on an existing project? | No, [we build our own](decisions/0001-build-our-own.md) | 26 December 2026 |
 | Who decides what? | One partner leads product and code, the other leads the name, brand and marketing. Safety, privacy and license need both ([decision](decisions/0003-who-decides.md)) | 28 December 2026 |
-| Which license, and whose name is on it? | [MIT](../LICENSE), copyright Jeremy of Effuse Labs and Denny Muljadi | 28 December 2026 |
+| Which license, and whose name is on it? | [MIT](../LICENSE), copyright Jeremy Shields of Effuse Labs and Denny Muljadi | 28 December 2026 |
 | Windows only, or Mac too? | Both. Each has a [prototype](../prototype/README.md) | 26 December 2026 |
 | Does Mac ship together with Windows, or after? | We build both together, and release each when it is ready ([decision](decisions/0002-mac-and-windows.md)) | 26 December 2026 |
