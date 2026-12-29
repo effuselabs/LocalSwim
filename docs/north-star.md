@@ -8,7 +8,7 @@ By Jeremy of [Effuse Labs](https://effuse.io) and Denny Muljadi. Started 26 Dece
 
 **LocalSwim (dev name) is a private helper that lives on your computer.** You tell it what you want or what is wrong, in your own words. It does the job or fixes the problem while you watch. When it gets stuck, it looks for another way. When nothing works, it says so plainly.
 
-The AI runs on your own computer, or later on a server you control. Nothing goes to an AI company. It is not meant to beat Skydive. It is meant to be the IT person you trust.
+The AI runs on your own computer, or later on a server you control. Nothing goes to an AI company. Only you can change that. The first release has no outside AI option at all. It is not meant to beat Skydive. It is meant to be the IT person you trust.
 
 **Who it is for:** people who don't know computers well and need help using one. You describe what you want or what is wrong in your own words. That sets four rules:
 
@@ -46,7 +46,7 @@ The first seven make up version 1. Status is as of December 28, 2026.
 
 1. **The model decides, and the app does the rest.** The app gives a small model a short numbered list of possible steps. The model picks one and says how sure it is. The app carries it out, checks that it worked, and asks you when the model is unsure.
 2. **Build on [the prototype](../prototype/README.md).** It already reads buttons on both Mac and Windows, checks each step and stops on Esc or a mouse move. This replaces Nanodive, which can't read buttons on Windows.
-3. **No vendor option at all.** The prototype already refuses any AI model that is not on the same computer. The only choice added later is a server address you type in yourself.
+3. **No outside AI service in the first release.** The prototype already refuses any AI model that is not on the same computer. Later, people who want a stronger model can choose to connect an outside AI service. It is off by default, a plain warning says what is sent and to whom, and a sign stays visible while it is on. A server address you type in yourself may also come later.
 
 Both versions share one set of code and one small model, sized for an M2 Pro Mac with 16 GB of memory. The PC version assumes a machine at least that capable, so a gaming graphics card is a bonus and not a requirement. The app has to pass a 10-task test before any more work goes into it.
 
@@ -80,7 +80,7 @@ Both partners need to agree on these, because the code follows the [development 
 | Speed | Simple commands in under half a second, each AI step in under 2 seconds | 3 seconds for a typical AI step, 8 for the slowest 5% | Keep the plan's limits until an ordinary computer has been measured, then tighten them | [46](https://github.com/effuselabs/LocalSwim/issues/46) |
 | Your own server | Later, only if needed | Not planned. The model must be on the same computer | Leave it out of the first release and decide afterwards | [48](https://github.com/effuselabs/LocalSwim/issues/48) |
 
-**Also open:** whether people may connect their own outside AI service, which would change the third main choice above. Not agreed yet. See [issue 50](https://github.com/effuselabs/LocalSwim/issues/50).
+**Agreed on 29 December 2026:** people may connect their own outside AI service after the first release, off by default. See [issue 50](https://github.com/effuselabs/LocalSwim/issues/50).
 
 ## Tests
 
@@ -185,6 +185,7 @@ The gap is proof. Of the nine projects read for this plan, eight can be pointed 
 
 LocalSwim can make a stronger promise that anyone can check:
 
+- Nothing goes to an AI company. Only you can change that. The first release has no outside AI option at all.
 - It works with Wi-Fi off after one model download, except for web look-ups.
 - A web look-up sends only the search words, and only after you allow searches for that job. You see every search, and it never sends your screen or voice.
 - It has no analytics and no account.
