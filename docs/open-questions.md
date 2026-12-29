@@ -22,7 +22,6 @@ What we still need to find out or decide. This page is public, so leave out cont
 | Which older Macs do we support, and do Intel Macs count? Proposed in [the plan](plan/README.md): Apple silicon only, 16 GB of memory, macOS 26 or later | Which models we test, and who can use it | The partners |
 | Is it fine that the web page tasks need Chrome or Edge on a Mac? Safari can't be opened with an empty profile | Whether people who only use Safari can use LocalSwim for web pages | The partners |
 | Can people connect their own outside AI service, when privacy is the point? [Issue 50](https://github.com/effuselabs/LocalSwim/issues/50) | What we can promise about privacy | Both partners |
-| Which apps get the first built-in skills, and how do people add their own later? [Issue 52](https://github.com/effuselabs/LocalSwim/issues/52) | What LocalSwim knows about each app, and how fast it stays | The partners |
 | Who sets up app signing for Windows and Mac, and pays for it? | Whether people can open the app without security warnings | The partners |
 
 ## Needed before a public launch
@@ -37,6 +36,7 @@ What we still need to find out or decide. This page is public, so leave out cont
 
 | Question | Answer | Date |
 | --- | --- | --- |
+| Which apps get the first built-in skills, and how do people add their own later? | Settings, the browser, then mail. People's own skills come after version 1 ([decision](decisions/0007-skills.md)) | 29 December 2026 |
 | What goes into version 1, and what do we test? | Problem solving is in, and voice waits for version 2. One [test list](plan/README.md#the-12-test-tasks): 12 tasks, a YouTube search and 5 problems ([decision](decisions/0005-version-1.md)) | 29 December 2026 |
 | May LocalSwim search the web? | Yes, after one yes per job, in a browser you can see ([decision](decisions/0006-web-search-and-outside-ai.md)) | 29 December 2026 |
 | How do we block the internet on a Mac? | Apple's App Sandbox where it works, and our own block for the helper only ([decision](decisions/0004-mac-internet-block.md)) | 29 December 2026 |

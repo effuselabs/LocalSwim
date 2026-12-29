@@ -1,6 +1,6 @@
 # LocalSwim development plan
 
-Version 1.4, 29 December 2026. Written by AI agents. The committee [reviewed it twice](reviews/README.md) up to version 1.0. Since then it follows [the decision](../decisions/0001-build-our-own.md) to build our own app and makes [Mac a core platform](../decisions/0002-mac-and-windows.md) alongside Windows. Three members [checked the Mac change](reviews/README.md#mac-change), and their fixes are in. Version 1.4 adds what both partners agreed from the [North Star](../north-star.md): [what goes into version 1](../decisions/0005-version-1.md), [what may reach the internet](../decisions/0006-web-search-and-outside-ai.md) and [how the Mac is kept offline](../decisions/0004-mac-internet-block.md). The committee has not reviewed those changes. "Version 1" and "v0.1" both mean the first public release. The facts behind it are in [evidence.md](evidence.md).
+Version 1.4, 29 December 2026. Written by AI agents. The committee [reviewed it twice](reviews/README.md) up to version 1.0. Since then it follows [the decision](../decisions/0001-build-our-own.md) to build our own app and makes [Mac a core platform](../decisions/0002-mac-and-windows.md) alongside Windows. Three members [checked the Mac change](reviews/README.md#mac-change), and their fixes are in. Version 1.4 adds what both partners agreed from the [North Star](../north-star.md): [what goes into version 1](../decisions/0005-version-1.md), [what may reach the internet](../decisions/0006-web-search-and-outside-ai.md), [how the Mac is kept offline](../decisions/0004-mac-internet-block.md) and [how skills work](../decisions/0007-skills.md). The committee has not reviewed those changes. "Version 1" and "v0.1" both mean the first public release. The facts behind it are in [evidence.md](evidence.md).
 
 ## Verdict
 
@@ -84,7 +84,7 @@ Details:
 - **Stop:** a configurable key, a large button, or moving the mouse. No new action within 250 ms, even if the model hangs. The watchdog releases any held keys. Moving the mouse to answer a question does not cancel the task. It never resumes unasked.
 - **Voice (version 2):** hold or press once to talk, with the transcript shown. Unclear speech gets a question, not a guess. Speech alone never approves anything. Spoken "stop" ships with voice.
 - **Drawing on the screen:** circles and numbered steps, so people can do it themselves. It comes last, and is dropped if it delays the release.
-- **Skills (planned, scope still open):** plain text files that teach LocalSwim about one app: its menus, shortcuts and steps for common jobs. Version 1 has a few that we write ourselves. After that, people can add their own, and sharing comes later. Only the part a step needs is loaded, to keep the model fast. A skill is advice only: it can't run code, skip a confirmation or change a safety rule. The details are in [issue 52](https://github.com/effuselabs/LocalSwim/issues/52), and the estimates below don't include this work.
+- **[Skills](#skills):** plain text files that teach LocalSwim about one app. Advice only.
 - **Privacy:** only a separate downloader may use the internet, and it runs only when the user starts it. On Windows, firewall rules block every other part. On a Mac this needs a different answer, described below. No audio or screenshots are saved. The log records action types, not typed text, is readable only by the user's own account, and is deleted after 7 days.
 
 ### Solving problems
@@ -110,8 +110,18 @@ LocalSwim's own programs stay blocked from the internet. A search opens in a bro
 
 Taking private details out needs its own test before release.
 
+### Skills
+
+A skill is a plain text file about one app: its menus, shortcuts and steps for common jobs. Both partners [agreed](../decisions/0007-skills.md) on how they work.
+
+- **Advice only.** A skill can't run code, skip a confirmation or change a safety rule.
+- **Version 1 has only ready-made skills,** written by us: the settings screens first, then the web browser, then mail.
+- **Short.** Only the part a step needs is loaded, about 300 words. That number is a guess until a speed test.
+
 ### After the first release
 
+- **Your own skills.** People describe the steps, LocalSwim writes the skill, and they check it before it is saved. Whether the small model can write a good one needs its own test.
+- **Shared skills.** Each one gets an automatic scan for harmful instructions, then a person approves it. The two partners do that at first. Nobody can share skills until this is set up.
 - **Outside AI services.** People may connect their own. It is off by default, a plain warning says what is sent and to whom, and a sign stays visible while it is on. Our own model, on the person's computer, comes first.
 - **A model on your own server.** Decided after the first release.
 
