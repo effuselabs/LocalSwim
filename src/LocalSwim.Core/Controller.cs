@@ -90,11 +90,10 @@ public sealed class Controller(Link window, IWatchdog watchdog, Func<Cancellatio
         public ActionResult Act(Option option, string text, CancellationToken stop)
         {
             var action = text.Length > 0 ? $"{option.Label}: \"{text}\"" : option.Label;
-            if (!watchdog.IsWatching())
-            {
-                stop.ThrowIfCancellationRequested();
+            var watching = watchdog.IsWatching();
+            stop.ThrowIfCancellationRequested();
+            if (!watching)
                 return ActionResult.NothingChanged("the part that watches for Stop is not answering");
-            }
             window.Send(new Working(Phase.Acting, action));
             var result = inner.Act(option, text, stop);
             window.Send(new StepDone(action, result.Ok));
