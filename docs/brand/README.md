@@ -1,6 +1,6 @@
 # Brand starter
 
-This is a first pass to give the project a face while it is being planned. Everything here is open to change by whoever leads the branding.
+This is a first pass to give the project a face while it is being planned. Everything here is open to change by the partner testing on a Mac, who leads the name, branding and marketing.
 
 ## The idea
 
