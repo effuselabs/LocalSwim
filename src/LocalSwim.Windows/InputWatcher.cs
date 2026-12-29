@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using LocalSwim.Core;
 
 namespace LocalSwim.Windows;
 
@@ -10,21 +11,14 @@ public sealed class InputWatcher : IDisposable
 {
     private const int KeyboardHook = 13, MouseHook = 14, KeyDown = 0x100, SystemKeyDown = 0x104, MouseMove = 0x200, VkEscape = 0x1B;
     private const uint Quit = 0x12, Ping = 0x8000, Timer = 0x113, LookEveryMs = 40;
-    private const int MovedPixels = 15;
-
-    /// <summary>After the person clicks Go or Yes, their hand is still on the mouse.</summary>
-    private static readonly TimeSpan Settle = TimeSpan.FromSeconds(1);
 
     private readonly Action _stop;
     private readonly Action<int> _alive;
     private readonly HookProc _key, _mouse; // Kept here so they are not cleaned up while Windows still calls them.
     private readonly ManualResetEventSlim _ready = new();
+    private PointerWatch _pointer = new(0, 0);
     private uint _thread;
     private bool _hooked;
-    private volatile bool _asking;
-    private long _settledAt = Environment.TickCount64 + (long)Settle.TotalMilliseconds;
-    private Native.Point _anchor; // Where the pointer should be.
-    private bool _wasAway;
 
     /// <param name="stop">Called on the hook's own thread, so it must be quick.</param>
     /// <param name="alive">Called with the number given to <see cref="AskIfAlive"/>, from the thread that hears the input.</param>
@@ -39,16 +33,14 @@ public sealed class InputWatcher : IDisposable
     public void AskIfAlive(int number) => PostThreadMessageW(_thread, Ping, number, 0);
 
     /// <summary>While a question is open, the person needs the mouse and keyboard to answer it.</summary>
-    public void Asking(bool asking)
-    {
-        if (!asking) Interlocked.Exchange(ref _settledAt, Environment.TickCount64 + (long)Settle.TotalMilliseconds);
-        _asking = asking;
-    }
+    public void Asking(bool asking) =>
+        _pointer.Asking(asking, Native.GetCursorPos(out var now) ? (now.X, now.Y) : null);
 
     private void Run()
     {
         _thread = Native.GetCurrentThreadId();
-        Native.GetCursorPos(out _anchor);
+        Native.GetCursorPos(out var start);
+        _pointer = new(start.X, start.Y);
         PeekMessageW(out _, 0, 0, 0, 0); // Gives this thread a message queue.
         var module = GetModuleHandleW(null);
         var key = SetWindowsHookExW(KeyboardHook, _key, module, 0);
@@ -67,7 +59,7 @@ public sealed class InputWatcher : IDisposable
 
     private nint OnKey(int code, nint kind, nint data)
     {
-        if (code >= 0 && kind is KeyDown or SystemKeyDown && !_asking)
+        if (code >= 0 && kind is KeyDown or SystemKeyDown && !_pointer.IsAsking)
         {
             var key = Marshal.PtrToStructure<KeyEvent>(data);
             if (key.Vk == VkEscape && key.Extra != SafeInput.Tag) _stop();
@@ -80,8 +72,7 @@ public sealed class InputWatcher : IDisposable
         if (code >= 0 && kind == MouseMove)
         {
             var mouse = Marshal.PtrToStructure<MouseEvent>(data);
-            if (mouse.Extra == SafeInput.Tag || !Watching) _anchor = mouse.At;
-            else if (IsAway(mouse.At)) _stop();
+            if (_pointer.Moved(mouse.At.X, mouse.At.Y, mouse.Extra == SafeInput.Tag)) _stop();
         }
         return CallNextHookEx(0, code, kind, data);
     }
@@ -92,15 +83,8 @@ public sealed class InputWatcher : IDisposable
     /// </summary>
     private void Look()
     {
-        if (!Native.GetCursorPos(out var now)) return;
-        if (!Watching) _anchor = now;
-        var away = IsAway(now);
-        if (away && _wasAway) _stop();
-        _wasAway = away;
+        if (Native.GetCursorPos(out var now) ? _pointer.Looked(now.X, now.Y) : _pointer.LookFailed()) _stop();
     }
-
-    private bool Watching => !_asking && Environment.TickCount64 >= Interlocked.Read(ref _settledAt);
-    private bool IsAway(Native.Point at) => Math.Abs(at.X - _anchor.X) > MovedPixels || Math.Abs(at.Y - _anchor.Y) > MovedPixels;
 
     public void Dispose() => PostThreadMessageW(_thread, Quit, 0, 0);
 
