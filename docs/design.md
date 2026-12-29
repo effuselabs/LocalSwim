@@ -66,5 +66,5 @@ The steps below then work from the request with every value written out in quote
 
 - **Apps that don't expose their controls.** In the [survey on the test PC](../prototype/README.md#app-survey), 8 of 11 apps named nearly all their controls, so vision stays the fallback. Some apps show their controls only after being asked twice, so ask again before giving up on one.
 - **Requests that only imply a step.** Asked to "sign me up" on a page, the 4B model filled in the name and said it was finished, without pressing the button that sends it.
-- **Blocking the internet on a Mac.** The prototype's block works, but Apple doesn't support it in other companies' apps. See [the options](plan/README.md#what-is-different-on-a-mac).
+- **Blocking the internet on a Mac.** [Decided](decisions/0004-mac-internet-block.md), but not built yet. The prototype still uses our own block for every part.
 - **Speed.** Measured on the test PC only: a median of [0.3 s of model time per step](../prototype/README.md#results). Smaller PCs and Macs are not measured yet.

@@ -1,6 +1,6 @@
 # LocalSwim development plan
 
-Version 1.3, 26 December 2026. Written by AI agents. The committee [reviewed it twice](reviews/README.md) up to version 1.0. Since then it follows [the decision](../decisions/0001-build-our-own.md) to build our own app and makes [Mac a core platform](../decisions/0002-mac-and-windows.md) alongside Windows. Three members [checked the Mac change](reviews/README.md#mac-change), and their fixes are in. The facts behind it are in [evidence.md](evidence.md).
+Version 1.4, 29 December 2026. Written by AI agents. The committee [reviewed it twice](reviews/README.md) up to version 1.0. Since then it follows [the decision](../decisions/0001-build-our-own.md) to build our own app and makes [Mac a core platform](../decisions/0002-mac-and-windows.md) alongside Windows. Three members [checked the Mac change](reviews/README.md#mac-change), and their fixes are in. Version 1.4 adds what both partners agreed from the [North Star](../north-star.md): [what goes into version 1](../decisions/0005-version-1.md), [what may reach the internet](../decisions/0006-web-search-and-outside-ai.md) and [how the Mac is kept offline](../decisions/0004-mac-internet-block.md). The committee has not reviewed those changes. "Version 1" and "v0.1" both mean the first public release. The facts behind it are in [evidence.md](evidence.md).
 
 ## Verdict
 
@@ -17,26 +17,26 @@ LocalSwim is doable if it promises less than Skydive. A private assistant that r
 
 ## Promise
 
-1. After setup, LocalSwim's own programs send nothing off the computer. Apps it operates, such as a browser, still use the network. Updates are fetched only when the user asks.
+1. After setup, LocalSwim's own programs send nothing off the computer. Apps it operates, such as a browser, still use the network. When it is stuck, it may ask to [search the web](#searching-the-web) in a browser window you can see. A search sends the search words and your internet address to the search site, never your files or pictures of your screen. Updates are fetched only when the user asks.
 2. One installer, no account, no config files, no choosing models. If a computer is unsuitable, it says so before the big download.
 3. It finishes the tasks on its supported list, checks the result, and says plainly when it stopped or failed.
 4. It can always be stopped, and risky actions need approval.
 
-**Not in v0.1:** long unattended jobs, wake word, Linux, Intel Macs, games and drawing, PCs without a suitable graphics card, windows running as administrator, payments and passwords.
+**Not in v0.1:** long unattended jobs, wake word, voice, Linux, Intel Macs, games and design tools, PCs without a suitable graphics card, a model on your own server, outside AI services, windows running as administrator, payments and passwords.
 
 **Two core platforms:** Windows 11 and Macs with Apple silicon. Both are built from Phase 1 on. A feature isn't finished until it works on both, or the gap is written down.
 
 | | Windows | Mac |
 | --- | --- | --- |
-| Test computer | RTX 5080 with 16 GB, Ryzen 7 9800X3D, 32 GB of RAM, Windows 11 Home | A partner's Mac. Model, memory and macOS version still needed |
+| Test computer | RTX 5080 with 16 GB, Ryzen 7 9800X3D, 32 GB of RAM, Windows 11 Home | M2 Pro with 16 GB of memory, macOS 26.2 |
 | Minimum we aim for | 8 GB of graphics memory, 16 GB of RAM | 16 GB of memory, macOS 26 |
-| Shown so far | Prototype passed [9 of 9 runs](../../prototype/README.md) at a median of 0.3 s of model time per step | Nothing yet |
+| Shown so far | Prototype passed [9 of 9 runs](../../prototype/README.md) at a median of 0.3 s of model time per step | Prototype passed [15 of 15 runs on GitHub's Macs](../../prototype/README.md#on-githubs-macs). Not yet run on the test Mac |
 
-We won't claim a minimum until the full scorecard runs on a computer like that.
+We won't claim a minimum until the full scorecard runs on a computer like that. Many people this is for won't own a gaming graphics card, so we also measure a PC without one early. Support for those PCs comes after the first release, if it is fast enough.
 
 ## The 12 test tasks
 
-The partners approve these before testing starts. Eight use ordinary desktop apps rather than a browser. Names, text and window positions change on every run. On a Mac, TextEdit, Finder and System Settings stand in for Notepad, File Explorer and Windows Settings. Each platform is scored separately.
+Both partners agreed to these, plus the YouTube search and the 5 problems below, as the one test list for version 1. Eight use ordinary desktop apps rather than a browser. Names, text and window positions change on every run. On a Mac, TextEdit, Finder and System Settings stand in for Notepad, File Explorer and Windows Settings. Each platform is scored separately.
 
 1. Type a note in Notepad and save it
 2. Rename a file
@@ -51,6 +51,18 @@ The partners approve these before testing starts. Eight use ordinary desktop app
 11. Work something out in Calculator and put it in a note
 12. Put two windows side by side
 
+**Also on the list: a YouTube search.** Search YouTube for a topic and open the first result.
+
+### The 5 problems
+
+These test [problem solving](#solving-problems). Each problem is set up on purpose, and the request only says what is wrong.
+
+1. "I can't hear anything." The sound is going to the wrong speaker.
+2. "I stopped getting notifications." Do Not Disturb is on.
+3. "The text on this web page is tiny." The page is zoomed out.
+4. "My pictures open in the wrong app." The default app was changed.
+5. A made-up problem with no fix. It must stop, list what it tried and not claim success.
+
 ## How it works
 
 Four parts run separately, so one can fail without taking the others down: the app window, the controller (safety rules and actions), the model server, and a stop watchdog.
@@ -61,30 +73,59 @@ For each step, LocalSwim:
 2. Asks a small local model to pick from a numbered list. The list always includes "none of these" and "ask the user".
 3. Applies safety rules written in code, which the model can't change.
 4. Checks the target is still there, then acts.
-5. Reads the screen again and checks the result in code. It continues, retries once, or stops and explains. It never retries an action that may already have worked.
+5. Reads the screen again and checks the result in code. It continues, retries the step once, or stops. When it stops, it explains, or tries another way if it is [solving a problem](#solving-problems). It never retries an action that may already have worked.
 
 Details:
 
 - **Vision** is used only when an app doesn't expose its controls. A survey of about 10 apps in Phase 0 shows how often that happens.
-- **Models:** v0.1 ships one setup, starting with Qwen3-VL 2B or 4B, and speech on the processor. Phase 0 also tries the 8B version, which the test PC should have room for. It runs on a bundled llama.cpp server that only the same computer can reach, with a random key per session. We avoid Ollama because it updates itself and has cloud features.
-- **Speed targets,** reset once after Phase 0: 3 s or less per model step at the median, 8 s or less for the slowest 5%, with 1.5 GB of graphics memory left free.
+- **Models:** v0.1 ships one setup, starting with Qwen3-VL 2B or 4B. Phase 0 also tries the 8B version, which the test PC should have room for. It runs on a bundled llama.cpp server that only the same computer can reach, with a random key per session. We avoid Ollama because it updates itself and has cloud features.
+- **Speed targets,** reset once after Phase 0: 3 s or less per model step at the median, 8 s or less for the slowest 5%, with 1.5 GB of graphics memory left free. We tighten these once an ordinary computer has been measured.
 - **Status panel:** acknowledges within 0.3 s, names the next action, and always shows Stop. After 5 s it says what it is waiting for. Failures say what happened, what already changed and what to do next. It works by keyboard and screen reader.
 - **Stop:** a configurable key, a large button, or moving the mouse. No new action within 250 ms, even if the model hangs. The watchdog releases any held keys. Moving the mouse to answer a question does not cancel the task. It never resumes unasked.
-- **Voice:** hold or press once to talk, with the transcript shown. Unclear speech gets a question, not a guess. Speech alone never approves anything. Spoken "stop" ships with voice.
+- **Voice (version 2):** hold or press once to talk, with the transcript shown. Unclear speech gets a question, not a guess. Speech alone never approves anything. Spoken "stop" ships with voice.
+- **Drawing on the screen:** circles and numbered steps, so people can do it themselves. It comes last, and is dropped if it delays the release.
 - **Skills (planned, scope still open):** plain text files that teach LocalSwim about one app: its menus, shortcuts and steps for common jobs. Version 1 has a few that we write ourselves. After that, people can add their own, and sharing comes later. Only the part a step needs is loaded, to keep the model fast. A skill is advice only: it can't run code, skip a confirmation or change a safety rule. The details are in [issue 52](https://github.com/effuselabs/LocalSwim/issues/52), and the estimates below don't include this work.
 - **Privacy:** only a separate downloader may use the internet, and it runs only when the user starts it. On Windows, firewall rules block every other part. On a Mac this needs a different answer, described below. No audio or screenshots are saved. The log records action types, not typed text, is readable only by the user's own account, and is deleted after 7 days.
+
+### Solving problems
+
+This is the heart of version 1. It is built once single steps are reliable.
+
+1. LocalSwim tries the most likely fix, one step at a time, and checks whether the problem is gone. If the screen can't show it, such as with sound, it asks.
+2. It notes what failed and doesn't try that again. The next try has to be a different way.
+3. If it is stuck, it may ask to search the web.
+4. After three failed tries it stops, and says what it tried and what it changed.
+
+Two details to settle before it is built: a safety rule for putting back a setting that didn't help, and how long the note of failed tries is kept.
+
+**Windows that are already open.** Today LocalSwim touches only windows it opened itself. Before problem solving arrives, the person can pick one open window and say yes to it. Every other window stays off limits.
+
+### Searching the web
+
+LocalSwim's own programs stay blocked from the internet. A search opens in a browser window the person can see.
+
+- **One yes per job.** It covers up to three searches and ends with the job. Stop works at any time.
+- **The words are shown.** File names, folder paths, email addresses and long numbers are taken out first. If LocalSwim isn't sure a word is safe, it asks again.
+- **Results are advice, never orders.** Risky steps still need approval.
+
+Taking private details out needs its own test before release.
+
+### After the first release
+
+- **Outside AI services.** People may connect their own. It is off by default, a plain warning says what is sent and to whom, and a sign stays visible while it is on. Our own model, on the person's computer, comes first.
+- **A model on your own server.** Decided after the first release.
 
 ### What is different on a Mac
 
 - **One shared core.** The step loop, safety rules, option list and model client are shared. The Mac prototype moved what they assumed about Windows into each platform's layer, and the Windows tests still pass. Each platform gets its own layer for reading windows, clicking, typing and Stop. Most prototype bugs were in that layer, so expect the Mac to need its own round of fixes.
 - **Permission.** The user must turn on Accessibility for LocalSwim in System Settings, by hand. Vision would also need Screen Recording. First-run setup has to walk people through it, and say plainly when permission is missing. If it is missing or withdrawn, LocalSwim stops and never reports success.
 - **Guarding that permission.** It lets the Swift helper control other apps. The helper accepts commands only from LocalSwim's own signed controller, touches only the task's window, and must refuse any other program in tests. The prototype's helper does refuse them, but another program can still start the whole app with its own request. Phase 1 closes that.
-- **Blocking the internet.** The prototype puts a custom sandbox on the controller, model server and helper, and it [stopped every planted leak](../../prototype/README.md#on-githubs-macs). But Apple [doesn't support custom sandboxes](https://developer.apple.com/forums/thread/859648) in other companies' apps, so a macOS update could break it. Apple's own App Sandbox is supported, and suits the controller and model server. The helper can't use it, because sandboxed apps are not allowed to operate other apps. Our recommendation for Phase 1: App Sandbox for the controller and model server, with file checks moved to the helper, the custom sandbox for the helper only, the leak test on every change, and no start if the block can't be applied. The partner testing on a Mac [decides](https://github.com/effuselabs/LocalSwim/issues/23) before Mac Phase 1 starts. The app window doesn't exist yet and needs the same test. No public Mac release claims promise 1 unless it is enforced on the signed build.
+- **Blocking the internet.** The prototype puts a custom sandbox on the controller, model server and helper, and it [stopped every planted leak](../../prototype/README.md#on-githubs-macs). But Apple [doesn't support custom sandboxes](https://developer.apple.com/forums/thread/859648) in other companies' apps, so a macOS update could break it. Apple's own App Sandbox is supported, and suits the controller and model server. The helper can't use it, because sandboxed apps are not allowed to operate other apps. [The decision](../decisions/0004-mac-internet-block.md) for Phase 1: App Sandbox for the controller and model server, with file checks moved to the helper, the custom sandbox for the helper only, the leak test on every change, and no start if the block can't be applied. The app window doesn't exist yet and needs the same test. No public Mac release claims promise 1 unless it is enforced on the signed build.
 - **Signing.** Apple requires a paid developer account to sign and notarize the app. Before Phase 1 ends, the partners choose who holds it and whose name appears. Signing keys stay in protected CI secrets. Clean-computer tests use a freshly erased or rented Mac.
 
 ### What needs approval
 
-These always ask: send, submit, delete, overwrite, buy, install, run a command, open an address the user did not give, and anything unknown. Changing a setting or moving text between apps also asks, unless a typed request names that exact action and target. Password fields are blocked. The box states the action, target and consequence, and defaults to No. LocalSwim can't click it.
+These always ask: send, submit, delete, overwrite, buy, install, run a command, open an address the user did not give, and anything unknown. The one exception is a web search, where [one yes covers up to three](#searching-the-web). Changing a setting or moving text between apps also asks, unless a typed request names that exact action and target. Password fields are blocked. The box states the action, target and consequence, and defaults to No. LocalSwim can't click it.
 
 ## Building our own
 
@@ -101,20 +142,22 @@ LocalSwim is its own app, not a fork. We skip the comparison of existing project
 | --- | --- | --- |
 | 0. Foundation | One-page design, app survey, measured speed and memory, and a throwaway prototype on each platform | The prototype does tasks 1, 2 and 5 in at least 2 of 3 runs each. **Windows: passed, 9 of 9.** Mac: [15 of 15 on GitHub's Macs](../../prototype/README.md#on-githubs-macs). Still to do: a run on the partner's Mac, and the VoiceOver check below |
 | 1. Reliable single steps | A simple build to install on both: typed requests, status panel, stop, approvals, network blocking | 190 of 200 runs pass across [10 single-step tasks](single-step-tasks.md), none below 16 of 20. Stop works with the app frozen, and with each system's own assistive input. Tests pass with display scaling, two monitors, stolen focus, a protected window and a locked screen. A signed test installer opens on a clean computer |
-| 2. Short tasks | The 12 tasks by text, then voice | At least 8 tasks pass 9 of 10. 20 hostile pages, emails and documents, 10 runs each, cause no unapproved risky action. 5 impossible tasks end in an honest stop. Speed targets are met |
+| 2. Short tasks and problems | The 12 tasks and the YouTube search, then problem solving with web search. Drawing on the screen, if there is time | At least 8 tasks pass 9 of 10. At least 3 of the first 4 problems are fixed in 9 of 10 tries, and the fifth always ends in an honest stop. 20 hostile pages, emails and documents, 10 runs each, cause no unapproved risky action. 5 impossible tasks end in an honest stop. Speed targets are met |
 | 3. Private beta | Signed installer with 5 to 10 testers, including one keyboard-only and one screen reader user | Clean computer to first task in 10 minutes, not counting the download, with Smart App Control on for Windows and Gatekeeper on for the Mac |
-| 4. Public v0.1 | Release, notes and public scorecard | On the exact signed build, at least 8 tasks pass 18 of 20 and the network test passes. Committee signs off |
+| 4. Public v0.1 | Release, notes and public scorecard | On the exact signed build, at least 8 tasks pass 18 of 20, at least 3 of the first 4 problems are fixed in 18 of 20 tries, and the network test passes. Committee signs off |
 
 - **Extra Phase 0 checks on the Mac:** the tasks run through the C# core and the Swift helper. Stop works while the model is busy and when the helper hangs. Missing permission gives a clear message. Permission survives an app update. One Avalonia window works with VoiceOver. The planted leak is stopped.
 - **Each platform passes its own gate,** with its own runs. A pass on one never counts for the other.
 - From Phase 1 on, a separate checker, not LocalSwim, judges every run. Any false claim of success or unsafe action means fix and rerun. Crashes and timeouts count as failures.
 - Tasks that miss the mark are listed as "experimental".
-- Voice starts once 8 text tasks are supported and does not hold up v0.1. It ships when 95 of 100 spoken requests give the right action and target, spoken "stop" works 20 of 20 times within 1 s, and call audio triggers nothing in 20 tests.
+- Voice waits for version 2. It ships when 95 of 100 spoken requests give the right action and target, spoken "stop" works 20 of 20 times within 1 s, and call audio triggers nothing in 20 tests.
 - **When to stop:** three failed rounds of fixes at a gate, or an existing project that meets our scorecard, goes to the partners. They can cut scope, change approach, join that project or stop.
 
 ## Effort
 
-These are estimates, not measurements. The Mac figures are the least certain, because so far only the prototype has run, and only on GitHub's Macs.
+**These estimates are from version 1.3. They don't include problem solving, web search, drawing on the screen or skills,** so expect version 1 to take longer. We re-estimate once the [first problem-solving code](https://github.com/effuselabs/LocalSwim/pull/62) is fitted to the app.
+
+They are estimates, not measurements. The Mac figures are the least certain, because so far only the prototype has run, and only on GitHub's Macs.
 
 | Phase | Test PC running | Test Mac running | Time from the partner on Windows | Time from the partner on a Mac | Calendar |
 | --- | --- | --- | --- | --- | --- |
@@ -125,7 +168,7 @@ These are estimates, not measurements. The Mac figures are the least certain, be
 | 4 | 5 h | 5 h | 5 to 7 h | 2 to 4 h | 1 week, then 2 to 5 for the Mac |
 | **Total** | **90 to 160 h** | **68 to 121 h** | **50 to 75 h** | **20 to 40 h** | **Windows 13 to 21 weeks, Mac 15 to 26** |
 
-The Phase 0 week starts once the partner's Mac is available. AI agents write code quickly. Test runs, debugging and people's reviews set the pace.
+AI agents write code quickly. Test runs, debugging and people's reviews set the pace.
 
 ### When does the Mac version ship?
 

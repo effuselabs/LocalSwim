@@ -5,7 +5,7 @@
 
 **Talk to your computer. Only your computer.**
 
-LocalSwim is a planned desktop agent for Windows and Mac that you control by voice or text. You ask, and it clicks, types and moves between your apps. The goal is to run all of it on your own machine, with nothing sent to an AI vendor.
+LocalSwim is a planned desktop agent for Windows and Mac that you control by typing, and later by voice. You ask, and it clicks, types and moves between your apps. The goal is to run all of it on your own machine, with nothing sent to an AI vendor.
 
 > [!NOTE]
 > **Status: early prototype.** There is nothing to install yet, only a [throwaway trial](prototype/README.md) for Windows and Mac. The Mac version has run only on GitHub's Macs so far. This page describes what we intend to build, and it will change as decisions are made.
@@ -16,8 +16,8 @@ OpenAI's Skydive showed how useful it is to hand your computer a task out loud. 
 
 ## What we are aiming for
 
-- **Local by default.** Speech, screen reading and decisions all happen on your computer. No account and no telemetry.
-- **Simple.** Install it, talk to it, and it works. No model shopping or config files to get started.
+- **Local by default.** Screen reading and decisions happen on your computer, and speech will too. No account and no telemetry.
+- **Simple.** Install it, tell it what you want, and it works. No model shopping or config files to get started.
 - **Robust.** It should finish everyday tasks reliably, and tell you plainly when it can't.
 - **You stay in charge.** You can stop it at any moment, and it asks before anything hard to undo, such as sending a message or deleting a file.
 

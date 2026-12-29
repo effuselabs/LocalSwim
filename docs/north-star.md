@@ -2,7 +2,7 @@
 
 By Jeremy of [Effuse Labs](https://effuse.io) and Denny Muljadi. Started 26 December 2026, this version 28 December 2026.
 
-> **This is a living draft.** It describes where we want to end up, and it is still being revised. Where it differs from the [development plan](plan/README.md), the code follows the plan until both partners agree. The [differences](#where-this-doc-and-the-development-plan-differ) each have an issue.
+> **This is a living draft.** It describes where we want to end up, and it is still being revised. Where it differs from the [development plan](plan/README.md), the code follows the plan until both partners agree. The [first set of differences](#where-this-doc-and-the-development-plan-differ) is settled.
 
 ## What it is
 
@@ -66,7 +66,7 @@ Both versions share one set of code and one small model, sized for an M2 Pro Mac
 
 ### Where this doc and the development plan differ
 
-Both partners need to agree on these, because the code follows the [development plan](plan/README.md) today. The proposed answers are not agreed yet. Answer in the issue.
+Both partners agreed to the proposed answers on 29 December 2026, and the [development plan](plan/README.md) now follows them. The "Development plan" column shows what the plan said before.
 
 | Topic | This doc | Development plan | Proposed answer | Issue |
 | --- | --- | --- | --- | --- |
@@ -75,7 +75,7 @@ Both partners need to agree on these, because the code follows the [development 
 | Windows already open | Helps with a problem in the app in front of you | Touches only windows it opened itself. Web pages open without your sign-ins | Keep that limit for now. Before the loop, let the person choose one open window and say yes to it | [42](https://github.com/effuselabs/LocalSwim/issues/42) |
 | Voice | Version 2 | After 8 typed tasks work, without delaying the first release | Keep it in version 2 | [43](https://github.com/effuselabs/LocalSwim/issues/43) |
 | Drawing on screen | In version 1 | Not planned | Do it last, and drop it if it delays the release | [44](https://github.com/effuselabs/LocalSwim/issues/44) |
-| Tests | 10 tasks and 5 problems | 12 tasks | Use the plan's 12 tasks plus the 5 problems, so there is one list | [45](https://github.com/effuselabs/LocalSwim/issues/45) |
+| Tests | 10 tasks and 5 problems | 12 tasks | Use the plan's 12 tasks plus a YouTube search and the 5 problems, so there is one list | [45](https://github.com/effuselabs/LocalSwim/issues/45) |
 | Which PCs it runs on | One about as capable as an M2 Pro Mac. A gaming graphics card is a bonus | Needs at least 8 GB of graphics memory. PCs without a suitable card are left out | Keep the plan's minimum for the first release, and measure a PC without a gaming card early. Many people this is for won't own one | [47](https://github.com/effuselabs/LocalSwim/issues/47) |
 | Speed | Simple commands in under half a second, each AI step in under 2 seconds | 3 seconds for a typical AI step, 8 for the slowest 5% | Keep the plan's limits until an ordinary computer has been measured, then tighten them | [46](https://github.com/effuselabs/LocalSwim/issues/46) |
 | Your own server | Later, only if needed | Not planned. The model must be on the same computer | Leave it out of the first release and decide afterwards | [48](https://github.com/effuselabs/LocalSwim/issues/48) |

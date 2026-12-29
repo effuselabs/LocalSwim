@@ -8,10 +8,6 @@ What we still need to find out or decide. This page is public, so leave out cont
 
 | Question | What it affects | Who can answer |
 | --- | --- | --- |
-| Which Mac will we test on? Chip (such as M2 or M4), memory and macOS version. [Issue 24](https://github.com/effuselabs/LocalSwim/issues/24) | Which AI model it can run, and the Mac speed targets | The partner testing on a Mac |
-| Is the Mac prototype's way of blocking the internet acceptable? It works, but Apple doesn't support it in other companies' apps. [Issue 23](https://github.com/effuselabs/LocalSwim/issues/23) has the options | Whether Mac Phase 1 can start, and how firmly we can promise that nothing leaves a Mac | The partner testing on a Mac |
-| Are the [12 test tasks](plan/README.md#the-12-test-tasks) the right ones, on Windows and on Mac? | What "it works" means | The partners |
-| Where the [North Star](north-star.md) and the [development plan](plan/README.md) differ, which one do we follow? [Nine issues](north-star.md#where-this-doc-and-the-development-plan-differ), one per difference | What goes into version 1, and what we promise about privacy | Both partners |
 | Which similar tools failed, and how? | Failures worth adding to our tests | Anyone who has tried them |
 | Which everyday apps matter most? In the [app survey](../prototype/README.md#app-survey), 3 of 11 apps showed no controls or few names | Which apps we support first, and how early we need to read the screen from pictures | The partners |
 | Who can read through the prototype's code? No person has reviewed it yet | How far we can trust its safety rules | A contributor who reads C# |
@@ -22,7 +18,6 @@ What we still need to find out or decide. This page is public, so leave out cont
 
 | Question | What it affects | Who can answer |
 | --- | --- | --- |
-| When does a change need a second person's approval? | The merge rule on `main`. Suggested: as soon as a second person can merge | The partners |
 | Which AI tools will contributors use? | Whether [AGENTS.md](../AGENTS.md) reaches all of them, or needs a pointer file for one | Each contributor |
 | Which older Macs do we support, and do Intel Macs count? Proposed in [the plan](plan/README.md): Apple silicon only, 16 GB of memory, macOS 26 or later | Which models we test, and who can use it | The partners |
 | Is it fine that the web page tasks need Chrome or Edge on a Mac? Safari can't be opened with an empty profile | Whether people who only use Safari can use LocalSwim for web pages | The partners |
@@ -42,6 +37,11 @@ What we still need to find out or decide. This page is public, so leave out cont
 
 | Question | Answer | Date |
 | --- | --- | --- |
+| What goes into version 1, and what do we test? | Problem solving is in, and voice waits for version 2. One [test list](plan/README.md#the-12-test-tasks): 12 tasks, a YouTube search and 5 problems ([decision](decisions/0005-version-1.md)) | 29 December 2026 |
+| May LocalSwim search the web? | Yes, after one yes per job, in a browser you can see ([decision](decisions/0006-web-search-and-outside-ai.md)) | 29 December 2026 |
+| How do we block the internet on a Mac? | Apple's App Sandbox where it works, and our own block for the helper only ([decision](decisions/0004-mac-internet-block.md)) | 29 December 2026 |
+| Which Mac do we test on? | M2 Pro with 16 GB of memory, macOS 26.2 | 29 December 2026 |
+| When does a change need a second person's approval? | Always. `main` requires one approval | 28 December 2026 |
 | Do we build on an existing project? | No, [we build our own](decisions/0001-build-our-own.md) | 26 December 2026 |
 | Who decides what? | One partner leads product and code, the other leads the name, brand and marketing. Safety, privacy and license need both ([decision](decisions/0003-who-decides.md)) | 28 December 2026 |
 | Which license, and whose name is on it? | [MIT](../LICENSE), copyright Jeremy Shields of Effuse Labs and Denny Muljadi | 28 December 2026 |
