@@ -8,7 +8,7 @@ By Jeremy of [Effuse Labs](https://effuse.io) and Denny Muljadi. Started 26 Dece
 
 **LocalSwim (dev name) is a private helper that lives on your computer.** You tell it what you want or what is wrong, in your own words. It does the job or fixes the problem while you watch. When it gets stuck, it looks for another way. When nothing works, it says so plainly.
 
-The AI runs on your own computer, or later on a server you control. Nothing goes to an AI company unless you turn it on, and the first release has no such option. It is not meant to beat Skydive. It is meant to be the IT person you trust.
+The AI runs on your own computer, or later on a server you control. Nothing goes to an AI company unless *you* specifically turn it on. The first release has no such option. It is not meant to beat Skydive. It is meant to be the IT person you trust.
 
 **Who it is for:** people who don't know computers well and need help using one. You describe what you want or what is wrong in your own words. That sets four rules:
 
@@ -185,7 +185,7 @@ The gap is proof. Of the nine projects read for this plan, eight can be pointed 
 
 LocalSwim can make a stronger promise that anyone can check:
 
-- Nothing goes to an AI company unless you turn it on. The first release has no such option.
+- Nothing goes to an AI company unless *you* specifically turn it on. The first release has no such option.
 - It works with Wi-Fi off after one model download, except for web look-ups.
 - A web look-up sends only the search words, and only after you allow searches for that job. You see every search, and it never sends your screen or voice.
 - It has no analytics and no account.
