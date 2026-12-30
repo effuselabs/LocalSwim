@@ -58,6 +58,7 @@ internal static class SafeInput
             MoveTo(x, y);
             Native.GetCursorPos(out _expected);
         }
+        stop.ThrowIfCancellationRequested();
         Send(Mouse(LeftDown), Mouse(LeftUp));
     }
 

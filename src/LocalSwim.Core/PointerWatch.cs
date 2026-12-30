@@ -8,19 +8,22 @@ public sealed class PointerWatch
 {
     public const int NormalLimit = 15, SettleLimit = 60, SettleMs = 1000, MaxFailedReads = 5;
 
+    private enum Mode { Starting, AfterAnswer, Watching }
+
     private readonly Func<long> _clock;
     private readonly Lock _gate = new();
     private int _anchorX, _anchorY, _lastX, _lastY;
-    private long _settledAt;
-    private bool _asking, _reanchor, _wasAway;
+    private long _until;
+    private Mode _mode;
+    private bool _asking, _wasAway;
     private int _failedReads;
 
     public PointerWatch(int x, int y, Func<long>? clockMs = null)
     {
         _clock = clockMs ?? (() => Environment.TickCount64);
         (_anchorX, _anchorY, _lastX, _lastY) = (x, y, x, y);
-        _settledAt = _clock() + SettleMs;
-        _reanchor = true;
+        _mode = Mode.Starting;
+        _until = _clock() + SettleMs;
     }
 
     public bool IsAsking { get { lock (_gate) return _asking; } }
@@ -37,14 +40,14 @@ public sealed class PointerWatch
             {
                 _asking = true;
                 (_anchorX, _anchorY) = (_lastX, _lastY);
-                _reanchor = false;
+                _mode = Mode.Watching;
             }
             else
             {
                 _asking = false;
                 (_anchorX, _anchorY) = (_lastX, _lastY);
-                _settledAt = _clock() + SettleMs;
-                _reanchor = true;
+                _mode = Mode.AfterAnswer;
+                _until = _clock() + SettleMs;
             }
         }
     }
@@ -55,13 +58,14 @@ public sealed class PointerWatch
         lock (_gate)
         {
             _failedReads = 0;
-            if (tagged || _asking)
+            if (!_asking) Advance();
+            if (tagged || _asking || _mode == Mode.Starting)
             {
                 (_anchorX, _anchorY, _lastX, _lastY) = (x, y, x, y);
                 _wasAway = false;
                 return false;
             }
-            var limit = CurrentLimit();
+            var limit = _mode == Mode.AfterAnswer ? SettleLimit : NormalLimit;
             (_lastX, _lastY) = (x, y);
             return IsAway(x, y, limit);
         }
@@ -73,13 +77,14 @@ public sealed class PointerWatch
         lock (_gate)
         {
             _failedReads = 0;
-            if (_asking)
+            if (!_asking) Advance();
+            if (_asking || _mode == Mode.Starting)
             {
                 (_anchorX, _anchorY, _lastX, _lastY) = (x, y, x, y);
                 _wasAway = false;
                 return false;
             }
-            var limit = CurrentLimit();
+            var limit = _mode == Mode.AfterAnswer ? SettleLimit : NormalLimit;
             var away = IsAway(x, y, limit);
             if (!away) (_lastX, _lastY) = (x, y);
             var stop = away && _wasAway;
@@ -102,16 +107,12 @@ public sealed class PointerWatch
         }
     }
 
-    private int CurrentLimit()
+    private void Advance()
     {
-        if (_clock() < _settledAt) return SettleLimit;
-        if (_reanchor)
-        {
-            (_anchorX, _anchorY) = (_lastX, _lastY);
-            _reanchor = false;
-            _wasAway = false;
-        }
-        return NormalLimit;
+        if (_mode == Mode.Watching || _clock() < _until) return;
+        (_anchorX, _anchorY) = (_lastX, _lastY);
+        _mode = Mode.Watching;
+        _wasAway = false;
     }
 
     private bool IsAway(int x, int y, int limit) =>

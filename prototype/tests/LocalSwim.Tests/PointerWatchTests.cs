@@ -111,6 +111,48 @@ public class PointerWatchTests
     }
 
     [Fact]
+    public void Starting_a_run_ignores_movement_for_a_second_then_uses_fifteen_pixels()
+    {
+        var now = 0L;
+        var watch = new PointerWatch(100, 100, () => now);
+
+        now = 300;
+        Assert.False(watch.Moved(300, 100));
+
+        now = 1000;
+        Assert.False(watch.Moved(310, 100));
+        Assert.True(watch.Moved(320, 100));
+    }
+
+    [Fact]
+    public void A_question_answered_during_the_first_second_uses_the_answer_rule()
+    {
+        var now = 0L;
+        var watch = new PointerWatch(100, 100, () => now);
+
+        now = 100;
+        watch.Asking(true, (100, 100));
+        now = 200;
+        watch.Asking(false, (100, 100));
+
+        now = 400;
+        Assert.False(watch.Moved(140, 100));
+        Assert.True(watch.Moved(200, 100));
+    }
+
+    [Fact]
+    public void Failed_reads_still_count_during_the_first_second_after_creation()
+    {
+        var now = 0L;
+        var watch = new PointerWatch(100, 100, () => now);
+
+        now = 200;
+        for (var i = 1; i < PointerWatch.MaxFailedReads; i++)
+            Assert.False(watch.LookFailed());
+        Assert.True(watch.LookFailed());
+    }
+
+    [Fact]
     public void Looked_stops_only_when_away_twice_in_a_row()
     {
         var now = 0L;
