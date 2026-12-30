@@ -97,6 +97,17 @@ public sealed class ControllerTests : IDisposable
     }
 
     [Fact]
+    public async Task Stop_while_asking_the_watchdog_does_not_act()
+    {
+        var checks = 0;
+        _watchdog.OnCheck = () => { if (++checks == 2) _watchdog.Source.Cancel(); };
+        _ = StartController();
+        var result = await Ask(Quoted);
+        Assert.Equal(Outcome.Stopped, result.Outcome);
+        Assert.Empty(_desktop.Actions);
+    }
+
+    [Fact]
     public async Task A_watchdog_that_goes_silent_part_way_ends_the_run()
     {
         _desktop.Interfere = _ => { _watchdog.Watching = false; return null; };
@@ -160,9 +171,10 @@ public sealed class ControllerTests : IDisposable
     {
         public CancellationTokenSource Source { get; } = new();
         public volatile bool Watching = true, Asking;
+        public Action? OnCheck { get; set; }
         public bool Lost { get; set; }
         public CancellationToken Stop => Source.Token;
-        public bool IsWatching() => Watching;
+        public bool IsWatching() { OnCheck?.Invoke(); return Watching; }
         public IDisposable WhileAsking() { Asking = true; return this; }
         public void Dispose() => Asking = false;
     }

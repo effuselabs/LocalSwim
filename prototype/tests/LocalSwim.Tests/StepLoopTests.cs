@@ -226,6 +226,30 @@ public class StepLoopTests
     }
 
     [Fact]
+    public async Task Stop_while_checking_the_target_does_not_act()
+    {
+        using var stop = new CancellationTokenSource();
+        _desktop.OnStillThere = _ => stop.Cancel();
+        var result = await Run(NoteRequest, stop: stop.Token);
+        Assert.Equal(Outcome.Stopped, result.Outcome);
+        Assert.Equal(["OpenApp Notepad"], _desktop.Actions);
+    }
+
+    [Fact]
+    public async Task Stop_during_a_first_try_that_changed_nothing_does_not_try_again()
+    {
+        using var stop = new CancellationTokenSource();
+        _desktop.Interfere = _ =>
+        {
+            stop.Cancel();
+            return ActionResult.NothingChanged("missed");
+        };
+        var result = await Run(NoteRequest, stop: stop.Token);
+        Assert.Equal(Outcome.Stopped, result.Outcome);
+        Assert.Single(_desktop.Actions);
+    }
+
+    [Fact]
     public async Task Stop_during_an_action_ends_the_run_and_says_so()
     {
         using var stop = new CancellationTokenSource();

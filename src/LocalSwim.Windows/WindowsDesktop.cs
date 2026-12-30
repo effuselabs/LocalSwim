@@ -245,6 +245,7 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
     private bool Open(ProcessStartInfo info, string app, Func<nint, bool> matches, CancellationToken stop)
     {
         var before = TopLevelWindows().ToHashSet();
+        stop.ThrowIfCancellationRequested();
         using var process = Process.Start(info);
         nint found = 0;
         if (!Wait(() => (found = TopLevelWindows().FirstOrDefault(w => !before.Contains(w) && matches(w))) != 0,
@@ -273,6 +274,7 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
         // Autocorrect or dropped keys. Setting the whole value is safe to do after a partial attempt.
         if (element.Patterns.Value.TryGetPattern(out var value) && !value.IsReadOnly.ValueOrDefault)
         {
+            stop.ThrowIfCancellationRequested();
             value.SetValue(expected);
             if (Wait(() => ValueOf(element) == expected, 2, stop)) return ActionResult.Success("typed, corrected and read back");
         }
@@ -340,9 +342,21 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
         // Invoke can block while a new dialog is open, so don't wait on it.
         var press = Task.Run(() =>
         {
-            if (element.Patterns.Invoke.TryGetPattern(out var invoke)) invoke.Invoke();
-            else if (element.Patterns.Toggle.TryGetPattern(out var toggle)) toggle.Toggle();
-            else if (element.Patterns.SelectionItem.TryGetPattern(out var item)) item.Select();
+            if (element.Patterns.Invoke.TryGetPattern(out var invoke))
+            {
+                stop.ThrowIfCancellationRequested();
+                invoke.Invoke();
+            }
+            else if (element.Patterns.Toggle.TryGetPattern(out var toggle))
+            {
+                stop.ThrowIfCancellationRequested();
+                toggle.Toggle();
+            }
+            else if (element.Patterns.SelectionItem.TryGetPattern(out var item))
+            {
+                stop.ThrowIfCancellationRequested();
+                item.Select();
+            }
             else
             {
                 var point = element.GetClickablePoint();
@@ -351,6 +365,7 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
             }
         }, stop);
         var changed = Wait(() => press.IsFaulted || !Native.IsWindow(_window) || Read().Fingerprint() != before, 5, stop);
+        if (press.IsCanceled) stop.ThrowIfCancellationRequested();
         if (press.IsFaulted) return ActionResult.Unsure("the click failed");
         return changed ? ActionResult.Success("clicked, and the window changed") : ActionResult.Unsure("nothing visible changed");
     }

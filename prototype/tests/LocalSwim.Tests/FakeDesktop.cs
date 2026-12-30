@@ -10,6 +10,7 @@ internal sealed class FakeDesktop : IDesktop
     public string? Time { get; private set; }
     public List<string> Actions { get; } = [];
     public Func<Option, ActionResult?>? Interfere { get; set; }
+    public Action<UiItem>? OnStillThere { get; set; }
     public bool TargetsVanish { get; set; }
 
     private string _app = "", _folder = "", _note = "", _saveName = "";
@@ -18,7 +19,11 @@ internal sealed class FakeDesktop : IDesktop
     public Platform Platform { get; init; } = Platform.Windows;
     public bool FileExists(string path) => Files.ContainsKey(path);
     public string? ReadFile(string path) => Files.GetValueOrDefault(path);
-    public bool StillThere(UiItem target) => !TargetsVanish;
+    public bool StillThere(UiItem target)
+    {
+        OnStillThere?.Invoke(target);
+        return !TargetsVanish;
+    }
 
     public Screen Observe(CancellationToken stop) => _app switch
     {

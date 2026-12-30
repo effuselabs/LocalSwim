@@ -151,6 +151,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                     continue;
                 }
 
+                stop.ThrowIfCancellationRequested();
                 clock.Restart();
                 ActionResult result;
                 try
@@ -158,6 +159,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                     result = desktop.Act(option, text, stop);
                     if (!result.Ok && !result.MayHaveHappened)
                     {
+                        stop.ThrowIfCancellationRequested();
                         log($"   nothing changed ({result.Detail}), trying once more");
                         result = desktop.Act(option, text, stop);
                     }
