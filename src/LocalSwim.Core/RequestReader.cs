@@ -48,8 +48,8 @@ public sealed partial class RequestReader(IFinder finder, IPlaces places)
 
     public async Task<Understanding> ReadAsync(string text, CancellationToken stop)
     {
-        var spans = Locate(text, await finder.FindAsync(text, stop));
-        try { return Write(text, spans); }
+        var (spans, ask) = Locate(text, await finder.FindAsync(text, stop));
+        try { return Write(text, spans, ask); }
         catch (UnclearException e) { return new(text, [], true, e.Message); }
     }
 
@@ -57,22 +57,29 @@ public sealed partial class RequestReader(IFinder finder, IPlaces places)
     /// Keeps only words that are really in the request. The person's own quotes always win, then folders that exist
     /// on disk, then the model. File names the model overlooked are added last.
     /// </summary>
-    private List<Span> Locate(string text, IReadOnlyList<Found> found)
+    private (List<Span> Spans, bool Ask) Locate(string text, IReadOnlyList<Found> found)
     {
         var spans = QuotedPattern().Matches(text)
             .Select(m => new Span(m.Index, m.Index + m.Length, m.Groups[1].Value, GuessKind(m.Groups[1].Value), Quoted: true)).ToList();
         var addresses = AddressPattern().Matches(text).Select(m => (m.Index, End: m.Index + m.Length)).ToList();
+        var ask = false;
         bool Free(int start, int end) => !spans.Any(s => start < s.End && s.Start < end) && !addresses.Any(a => start < a.End && a.Index < end);
 
         foreach (Match drive in DrivePattern().Matches(text))
-            if (LongestFolder(text, drive.Index) is { } folder && Free(drive.Index, folder))
+        {
+            if (LongestFolder(text, drive.Index) is not { } folder) continue;
+            if (UnquotedFileEnd(text, folder) is { } fileEnd && Free(drive.Index, fileEnd))
+                spans.Add(new(drive.Index, fileEnd, text[drive.Index..fileEnd], FoundAs.File, Quoted: false));
+            else if ((folder == text.Length || text[folder] is not ('/' or '\\') || folder + 1 >= text.Length || char.IsWhiteSpace(text[folder + 1]))
+                && Free(drive.Index, folder))
                 spans.Add(new(drive.Index, folder, text[drive.Index..folder], FoundAs.Folder, Quoted: false));
+        }
 
         var from = 0;
         var kind = FoundAs.Text;
         foreach (var item in addresses.Count > 0 ? WithoutLabels(found) : found)
         {
-            var words = item.Words.Trim().Trim('"').Trim();
+            var words = Unwrap(item.Words);
             if (words.Length == 0) continue;
             if (item.As != kind) (kind, from) = (item.As, 0); // Words are listed in order within each kind.
             if (Find(text, words, from) is not { } start) continue;
@@ -87,23 +94,85 @@ public sealed partial class RequestReader(IFinder finder, IPlaces places)
             }
             if (addresses.Any(a => start < a.End && a.Index < end)) continue;
 
-            var clash = spans.FindIndex(s => start < s.End && s.Start < end);
-            if (clash < 0) spans.Add(new(start, end, text[start..end], FileName().Match(text, start, end - start).Length == end - start ? FoundAs.File : item.As, Quoted: false));
-            else if (spans[clash].Quoted)
+            var matched = text[start..end];
+            var overlaps = spans.Where(s => start < s.End && s.Start < end).ToList();
+            if (overlaps.Count == 0)
             {
-                var span = spans[clash];
-                var matched = text[start..end];
+                spans.Add(new(start, end, matched, FileName().Match(text, start, end - start).Length == end - start ? FoundAs.File : item.As, Quoted: false));
+            }
+            else if (overlaps.Count == 1 && overlaps[0].Quoted
+                && (overlaps[0].Words == matched
+                    || (item.As == FoundAs.Text && start == overlaps[0].Start + 1 && end <= overlaps[0].End - 1 && !HasWord(text[end..(overlaps[0].End - 1)]))))
+            {
+                var span = overlaps[0];
                 if (span.Words == matched && GuessKind(span.Words) == FoundAs.Text)
-                    spans[clash] = span with { As = item.As };
+                    spans[spans.IndexOf(span)] = span with { As = item.As };
                 else if (item.As == FoundAs.File && Request.LooksLikePath(span.Words) && !places.FolderExists(Request.TrimSlash(span.Words))
-                    && (span.Words == matched || string.Equals(Request.FileNameOf(span.Words), matched, StringComparison.Ordinal)))
-                    spans[clash] = span with { As = FoundAs.File };
+                    && span.Words == matched)
+                    spans[spans.IndexOf(span)] = span with { As = FoundAs.File };
+            }
+            else if (item.As == FoundAs.File && overlaps.Count == 1 && overlaps[0].Quoted)
+            {
+                var span = overlaps[0];
+                if (Request.LooksLikePath(span.Words) && !places.FolderExists(Request.TrimSlash(span.Words))
+                    && string.Equals(Request.FileNameOf(span.Words), matched, StringComparison.Ordinal))
+                    spans[spans.IndexOf(span)] = span with { As = FoundAs.File };
+            }
+            else if (item.As == FoundAs.Text && addresses.Count == 0)
+            {
+                if (overlaps.Any(s => s.As != FoundAs.Text || !s.Quoted || start > s.Start || end < s.End))
+                {
+                    if (overlaps.Any(s => s.Quoted)) ask = true;
+                }
+                else if (HasWord(text[overlaps.Min(s => s.End)..end]))
+                {
+                    spans.RemoveAll(overlaps.Contains);
+                    spans.Add(new(start, end, matched, FoundAs.Text, Quoted: false));
+                }
             }
         }
+
+        var ordered = spans.OrderBy(s => s.Start).ToList();
+        for (var i = ordered.Count - 2; i >= 0; i--)
+        {
+            var (left, right) = (ordered[i], ordered[i + 1]);
+            if (!left.Quoted && !right.Quoted && left.As == FoundAs.Folder && right.As == FoundAs.File
+                && left.End + 1 == right.Start && text[left.End] is '/' or '\\')
+            {
+                ordered[i] = new(left.Start, right.End, text[left.Start..right.End], FoundAs.File, Quoted: false);
+                ordered.RemoveAt(i + 1);
+            }
+        }
+        spans = ordered;
+
         foreach (Match name in FileName().Matches(text))
             if (Free(name.Index, name.Index + name.Length))
                 spans.Add(new(name.Index, name.Index + name.Length, name.Value, FoundAs.File, Quoted: false));
-        return [.. spans.OrderBy(s => s.Start)];
+        return ([.. spans.OrderBy(s => s.Start)], ask);
+    }
+
+    private static string Unwrap(string raw)
+    {
+        var s = raw.Trim();
+        return s.Length >= 2 && s[0] == '"' && s[^1] == '"' && s.IndexOf('"', 1, s.Length - 2) < 0
+            ? s[1..^1].Trim()
+            : s;
+    }
+
+    private static bool HasWord(string text) => text.Any(char.IsLetterOrDigit);
+
+    private static int? UnquotedFileEnd(string text, int folderEnd)
+    {
+        if (folderEnd >= text.Length || text[folderEnd] is not ('/' or '\\')) return null;
+        var end = folderEnd + 1;
+        while (end < text.Length && !char.IsWhiteSpace(text[end]) && text[end] != '"')
+            end++;
+        while (end > folderEnd + 1 && text[end - 1] is '.' or ',' or '!' or '?' or ')' or ';' or ':')
+            end--;
+        if (end <= folderEnd + 1) return null;
+        var name = text[(folderEnd + 1)..end];
+        if (name.IndexOfAny(['/', '\\']) >= 0 || !Path.HasExtension(name)) return null;
+        return end;
     }
 
     /// <summary>
@@ -150,7 +219,7 @@ public sealed partial class RequestReader(IFinder finder, IPlaces places)
         return Path.HasExtension(Request.FileNameOf(trimmed)) ? FoundAs.File : FoundAs.Folder;
     }
 
-    private Understanding Write(string text, List<Span> spans)
+    private Understanding Write(string text, List<Span> spans, bool ask)
     {
         var folders = spans.Where(s => s.As == FoundAs.Folder).ToList();
         var files = spans.Where(s => s.As == FoundAs.File).ToList();
@@ -199,7 +268,7 @@ public sealed partial class RequestReader(IFinder finder, IPlaces places)
 
         var meanings = values.OrderBy(v => v.Key.Start).Select(v => new Meaning(v.Key.Words, v.Value, v.Key.As)).ToList();
         if (extra is not null) meanings.Add(extra);
-        return new(written.ToString(), meanings, extra is not null || values.Any(v => !v.Key.Quoted || v.Key.Words != v.Value));
+        return new(written.ToString(), meanings, ask || extra is not null || values.Any(v => !v.Key.Quoted || v.Key.Words != v.Value));
     }
 
     private string FullPath(Span file, List<Span> folders)

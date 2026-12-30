@@ -253,6 +253,58 @@ public sealed class ControllerTests : IDisposable
         Assert.Equal(["/work/v0.1/b.txt"], _desktop.Files.Keys);
     }
 
+    [Fact]
+    public async Task Request_with_quotes_inside_note_asks_and_saves_whole_sentence()
+    {
+        const string whole = "Remember to say \"thank you\" to Mom";
+        _found = [new(whole, FoundAs.Text), new("/work/note.txt", FoundAs.File)];
+        var confirmed = false;
+        _ = StartController();
+        var result = await Ask($"Open Notepad, write {whole} and save it as \"/work/note.txt\".", m =>
+        {
+            if (m is not ConfirmValues c) return;
+            confirmed = true;
+            Assert.Contains(c.Values, v => v.As == FoundAs.Text && v.Value == whole);
+            _client.Answer(c.Question, true);
+        });
+        Assert.True(confirmed);
+        Assert.Equal(Outcome.Done, result.Outcome);
+        Assert.Equal(whole, _desktop.Files["/work/note.txt"]);
+    }
+
+    [Fact]
+    public async Task Quoted_note_request_with_words_before_quote_does_not_ask()
+    {
+        _found = [new("the note \"Buy milk.\"", FoundAs.Text), new("/work/n.txt", FoundAs.File)];
+        var confirmed = false;
+        _ = StartController();
+        var result = await Ask("Open Notepad, type the note \"Buy milk.\" and save it as \"/work/n.txt\".", m =>
+        {
+            if (m is ConfirmValues c) { confirmed = true; _client.Answer(c.Question, false); }
+        });
+        Assert.False(confirmed);
+        Assert.Equal(Outcome.Done, result.Outcome);
+        Assert.Equal("Buy milk.", _desktop.Files["/work/n.txt"]);
+    }
+
+    [Fact]
+    public async Task Unquoted_full_path_to_new_file_asks_and_saves()
+    {
+        _found = [new("Buy milk.", FoundAs.Text), new("/work/n.txt", FoundAs.File)];
+        var confirmed = false;
+        _ = StartController();
+        var result = await Ask("Open Notepad, type the note \"Buy milk.\" and save it as /work/n.txt", m =>
+        {
+            if (m is not ConfirmValues c) return;
+            confirmed = true;
+            Assert.Contains(c.Values, v => v.As == FoundAs.File && v.Value == "/work/n.txt");
+            _client.Answer(c.Question, true);
+        });
+        Assert.True(confirmed);
+        Assert.Equal(Outcome.Done, result.Outcome);
+        Assert.Equal("Buy milk.", _desktop.Files["/work/n.txt"]);
+    }
+
     private sealed class FakeWatchdog : IWatchdog, IDisposable
     {
         public CancellationTokenSource Source { get; } = new();

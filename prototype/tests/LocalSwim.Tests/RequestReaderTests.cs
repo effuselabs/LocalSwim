@@ -200,6 +200,114 @@ public class RequestReaderTests
             read.Values);
     }
 
+    [Fact]
+    public async Task Words_after_a_quote_keep_the_whole_text_and_ask()
+    {
+        const string whole = "Remember to say \"thank you\" to Mom";
+        var read = await Read($"write {whole} and save it as \"/work/note.txt\"",
+            (whole, FoundAs.Text), ("/work/note.txt", FoundAs.File));
+        Assert.Null(read.Problem);
+        Assert.True(read.NeedsConfirming);
+        Assert.Equal([new Meaning(whole, whole, FoundAs.Text), new Meaning("/work/note.txt", "/work/note.txt", FoundAs.File)], read.Values);
+        Assert.True(new Request(read.Request, read.Values).Contains(whole));
+
+        const string quoteFirst = "\"thank you\" to Mom";
+        var startQuoted = await Read($"write {quoteFirst} and save it as \"/work/note.txt\"",
+            (quoteFirst, FoundAs.Text), ("/work/note.txt", FoundAs.File));
+        Assert.True(startQuoted.NeedsConfirming);
+        Assert.Contains(new Meaning(quoteFirst, quoteFirst, FoundAs.Text), startQuoted.Values);
+
+        const string twoQuotes = "Say \"hi\" and \"bye\"";
+        var multi = await Read($"write {twoQuotes} and save it as \"/work/note.txt\"",
+            (twoQuotes, FoundAs.Text), ("/work/note.txt", FoundAs.File));
+        Assert.True(multi.NeedsConfirming);
+        Assert.Contains(new Meaning(twoQuotes, twoQuotes, FoundAs.Text), multi.Values);
+    }
+
+    [Theory]
+    [InlineData("Type the note \"Buy milk.\" and save it as \"/work/n.txt\"", "Buy milk.")]
+    [InlineData("Type the note \"Buy milk.\" and save it as \"/work/n.txt\"", "the note \"Buy milk.\"")]
+    [InlineData("Type the note \"Buy milk.\" and save it as \"/work/n.txt\"", "Type the note \"Buy milk.\"")]
+    [InlineData("Type the note \"Buy milk.\" and save it as \"/work/n.txt\"", "Buy milk")]
+    [InlineData("Type the note \"Buy milk.\". Save it as \"/work/n.txt\"", "the note \"Buy milk.\".")]
+    public async Task Words_only_before_a_quote_or_punctuation_after_keep_the_quote_without_asking(string request, string modelText)
+    {
+        var read = await Read(request, (modelText, FoundAs.Text), ("/work/n.txt", FoundAs.File));
+        Assert.Null(read.Problem);
+        Assert.False(read.NeedsConfirming);
+        Assert.Equal([new Meaning("Buy milk.", "Buy milk.", FoundAs.Text), new Meaning("/work/n.txt", "/work/n.txt", FoundAs.File)], read.Values);
+    }
+
+    [Fact]
+    public async Task Model_text_overlapping_quoted_file_folder_or_part_of_quote_keeps_quote_and_asks()
+    {
+        var overFile = await Read("Open Notepad, type \"Buy milk.\" and save it as \"/work/note.txt\".",
+            ("and save it as \"/work/note.txt\"", FoundAs.Text));
+        Assert.Null(overFile.Problem);
+        Assert.True(overFile.NeedsConfirming);
+        Assert.Contains(new Meaning("/work/note.txt", "/work/note.txt", FoundAs.File), overFile.Values);
+
+        _places.Files["/work"] = ["a.txt"];
+        var overFolder = await Read("In \"/work\", rename \"a.txt\" to \"b.txt\".", ("In \"/work\"", FoundAs.Text));
+        Assert.Null(overFolder.Problem);
+        Assert.True(overFolder.NeedsConfirming);
+        Assert.Contains(new Meaning("/work", "/work", FoundAs.Folder), overFolder.Values);
+
+        var partialStart = await Read("write Remember to say \"thank you\" to Mom", ("Remember to say \"thank", FoundAs.Text));
+        Assert.True(partialStart.NeedsConfirming);
+        Assert.Equal([new Meaning("thank you", "thank you", FoundAs.Text)], partialStart.Values);
+
+        var partialEnd = await Read("write Remember to say \"thank you\" to Mom", ("you\" to Mom", FoundAs.Text));
+        Assert.True(partialEnd.NeedsConfirming);
+        Assert.Equal([new Meaning("thank you", "thank you", FoundAs.Text)], partialEnd.Values);
+
+        var partialInside = await Read("Type \"Buy milk.\"", ("milk", FoundAs.Text));
+        Assert.True(partialInside.NeedsConfirming);
+        Assert.Equal([new Meaning("Buy milk.", "Buy milk.", FoundAs.Text)], partialInside.Values);
+    }
+
+    [Fact]
+    public async Task Form_request_with_web_address_keeps_quoted_values_separate()
+    {
+        const string request = "Open http://127.0.0.1:5000/form/a and fill in the form. Full name is \"Ada Tran\", Email is \"a@example.com\", Meeting day is \"Friday\". Do not submit it.";
+        var read = await Read(request,
+            ("Full name is \"Ada Tran\", Email is \"a@example.com\"", FoundAs.Text),
+            ("Ada", FoundAs.Text));
+        Assert.Null(read.Problem);
+        Assert.False(read.NeedsConfirming);
+        Assert.Equal(["Ada Tran", "a@example.com", "Friday"], read.Values.Select(v => v.Value));
+    }
+
+    [Fact]
+    public async Task Unquoted_full_path_to_new_file_gives_that_file_however_model_splits_it()
+    {
+        const string request = "Write \"Buy milk.\" and save it as /work/n.txt";
+        (string Words, FoundAs As)[][] splits =
+        [
+            [("Buy milk.", FoundAs.Text), ("/work/n.txt", FoundAs.File)],
+            [("Buy milk.", FoundAs.Text), ("/work", FoundAs.Folder), ("n.txt", FoundAs.File)],
+            [("Buy milk.", FoundAs.Text)],
+            [("Buy milk.", FoundAs.Text), ("/work/n.txt", FoundAs.Folder)],
+        ];
+        foreach (var found in splits)
+        {
+            var read = await Read(request, found);
+            Assert.Null(read.Problem);
+            Assert.True(read.NeedsConfirming);
+            Assert.Equal("Write \"Buy milk.\" and save it as \"/work/n.txt\"", read.Request);
+            Assert.Equal([new Meaning("Buy milk.", "Buy milk.", FoundAs.Text), new Meaning("/work/n.txt", "/work/n.txt", FoundAs.File)], read.Values);
+        }
+
+        var withPeriod = await Read("Write \"Buy milk.\" and save it as /work/n.txt.", ("Buy milk.", FoundAs.Text), ("/work/n.txt", FoundAs.File));
+        Assert.Equal("Write \"Buy milk.\" and save it as \"/work/n.txt\".", withPeriod.Request);
+        Assert.Contains(new Meaning("/work/n.txt", "/work/n.txt", FoundAs.File), withPeriod.Values);
+
+        _places.Known.Add("C:/Work");
+        var windowsPath = await Read("Write \"Buy milk.\" and save it as C:\\Work\\n.txt", ("Buy milk.", FoundAs.Text), ("C:\\Work\\n.txt", FoundAs.File));
+        Assert.Equal("Write \"Buy milk.\" and save it as \"C:\\Work\\n.txt\"", windowsPath.Request);
+        Assert.Contains(new Meaning("C:\\Work\\n.txt", "C:\\Work\\n.txt", FoundAs.File), windowsPath.Values);
+    }
+
     [Theory]
     [InlineData("nonsense")]
     [InlineData("{\"folder\":\"a\"}")]
