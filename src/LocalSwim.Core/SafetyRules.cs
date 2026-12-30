@@ -12,7 +12,8 @@ public sealed record Decision(Ruling Ruling, string Reason);
 /// </summary>
 public static partial class SafetyRules
 {
-    public static Decision Check(Option option, string text, Request request, Screen screen, Func<string, bool> fileExists)
+    public static Decision Check(Option option, string text, Request request, Screen screen, Func<string, bool> fileExists,
+        IReadOnlyCollection<string>? unused = null)
     {
         if (option.Target?.IsPassword == true)
             return new(Ruling.Block, "LocalSwim never types in password fields");
@@ -41,19 +42,19 @@ public static partial class SafetyRules
                     ? new(Ruling.Allow, "You named this file and its new name")
                     : new(Ruling.Ask, "You did not name this exact rename");
             case ActionKind.Click:
-                return CheckClick(option.Target!, request, screen, fileExists);
+                return CheckClick(option.Target!, request, unused ?? request.Quoted, screen, fileExists);
             default:
                 return new(Ruling.Ask, "Unknown action");
         }
     }
 
-    private static Decision CheckClick(UiItem target, Request request, Screen screen, Func<string, bool> fileExists)
+    private static Decision CheckClick(UiItem target, Request request, IReadOnlyCollection<string> unused, Screen screen, Func<string, bool> fileExists)
     {
         if (Overwrite().IsMatch(screen.Title + " " + screen.Text))
             return new(Ruling.Ask, "This could replace or delete something");
         if (Risky().IsMatch(target.Name))
             return new(Ruling.Ask, $"\"{target.Name}\" can't be undone easily");
-        if (target.Name == "Cancel")
+        if (screen.IsDialog && target.Name == "Cancel")
             return new(Ruling.Allow, "Cancel is safe");
         if (screen.IsDialog && target.Name == "Save")
         {
@@ -64,7 +65,7 @@ public static partial class SafetyRules
                 ? new(Ruling.Ask, "That file already exists and would be replaced")
                 : new(Ruling.Allow, "A new file at the place you named");
         }
-        if (target.Kind == Kinds.RadioButton && request.Names(target))
+        if (target.Kind == Kinds.RadioButton && request.Names(target, unused))
             return new(Ruling.Allow, "You named this choice");
         return target.Kind == Kinds.TabItem
             ? new(Ruling.Allow, "Changes only this view")
