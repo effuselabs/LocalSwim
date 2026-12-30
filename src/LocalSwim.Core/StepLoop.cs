@@ -57,7 +57,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                     stop.ThrowIfCancellationRequested();
                 }
                 // A click can't be undone the way typing can, so one that the person didn't name gets a second look.
-                var notAskedFor = option is { Kind: ActionKind.Click, Target: { } click } && !screen.IsDialog && !request.Names(click)
+                var notAskedFor = option is { Kind: ActionKind.Click, Target: { } click } && !screen.IsDialog && !request.Names(click, unused)
                     && !await picker.IsAskedForAsync(request.Text, option, history, stop);
                 stop.ThrowIfCancellationRequested();
                 var modelMs = clock.Elapsed.TotalMilliseconds;
@@ -98,7 +98,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                     leftAlone.Add(option.Target!.Name);
                     history.Add($"{option.Label}: left alone, the user did not ask for it");
                     // The others of its kind would only be the next guess.
-                    foreach (var item in screen.Items.Where(i => i.Kind == option.Target.Kind && !request.Names(i)))
+                    foreach (var item in screen.Items.Where(i => i.Kind == option.Target.Kind && !request.Names(i, unused)))
                         finished.Add(OptionBuilder.Key(option.Kind, item, ""));
                     continue;
                 }
@@ -127,7 +127,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                     continue;
                 }
 
-                var decision = SafetyRules.Check(option, text, request, screen, desktop.FileExists);
+                var decision = SafetyRules.Check(option, text, request, screen, desktop.FileExists, unused);
                 if (decision.Ruling == Ruling.Block)
                 {
                     if (BadPick(decision.Reason))

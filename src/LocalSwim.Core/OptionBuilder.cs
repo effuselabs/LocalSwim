@@ -20,7 +20,7 @@ public static class OptionBuilder
         {
             if (finished.Contains(Key(kind, target, argument))) return;
             var option = new Option(options.Count + 1, kind, label, target, argument, values, hint);
-            if (values is null && SafetyRules.Check(option, "", request, screen, fileExists).Ruling == Ruling.Ask)
+            if (values is null && SafetyRules.Check(option, "", request, screen, fileExists, unused).Ruling == Ruling.Ask)
                 option = option with { Hint = "needs the user's approval" };
             options.Add(option);
         }

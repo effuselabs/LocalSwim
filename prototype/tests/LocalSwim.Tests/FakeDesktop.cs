@@ -9,6 +9,7 @@ internal sealed class FakeDesktop : IDesktop
     public Dictionary<string, string> Form { get; } = new() { ["Full name"] = "", ["Email"] = "", ["Meeting day"] = "", ["Comments"] = "" };
     public string? Time { get; private set; }
     public List<string> Actions { get; } = [];
+    public List<UiItem> ExtraPageItems { get; } = [];
     public Func<Option, ActionResult?>? Interfere { get; set; }
     public Action<UiItem>? OnStillThere { get; set; }
     public bool TargetsVanish { get; set; }
@@ -33,7 +34,7 @@ internal sealed class FakeDesktop : IDesktop
         "notepad" => new(_app, "Untitled - Notepad", [new("t", "Document", "Text editor", _note)], IsNote: true),
         "explorer" => new(_app, "Folder", [.. Files.Keys.Where(f => f.StartsWith(_folder)).Select(f => new UiItem(f, "File", f[(_folder.Length + 1)..]))]),
         _ => new(_app, "Form", [.. Form.Select(f => new UiItem(f.Key, f.Key == "Meeting day" ? "ComboBox" : "Edit", f.Key, f.Value)), new("r1", "RadioButton", "Morning", Time == "Morning" ? "chosen" : "not chosen"),
-            new("r2", "RadioButton", "Evening", Time == "Evening" ? "chosen" : "not chosen"), new("b", "Button", "Submit")]),
+            new("r2", "RadioButton", "Evening", Time == "Evening" ? "chosen" : "not chosen"), new("b", "Button", "Submit"), .. ExtraPageItems]),
     };
 
     public ActionResult Act(Option option, string text, CancellationToken stop)
@@ -66,8 +67,13 @@ internal sealed class ScriptedPicker(params Func<IReadOnlyList<Option>, Choice>[
 {
     /// <summary>What it says about a click that the request doesn't name.</summary>
     public bool AskedFor { get; init; } = true;
+    public List<string> CheckedClicks { get; } = [];
 
-    public Task<bool> IsAskedForAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop) => Task.FromResult(AskedFor);
+    public Task<bool> IsAskedForAsync(string request, Option option, IReadOnlyList<string> history, CancellationToken stop)
+    {
+        CheckedClicks.Add(option.Target!.Name);
+        return Task.FromResult(AskedFor);
+    }
 
     private int _next;
     private string _text = "";

@@ -266,6 +266,69 @@ public class StepLoopTests
     }
 
     [Fact]
+    public async Task Cancel_on_a_page_asks_even_when_the_model_says_the_request_wants_it()
+    {
+        _desktop.ExtraPageItems.Add(new("cancel", Kinds.Button, "Cancel"));
+        var picker = new ScriptedPicker(Label("Open the web"), Label("Click the button \"Cancel\"")) { AskedFor = true };
+        var result = await Run("Open http://127.0.0.1:5000/form/a", picker);
+        Assert.Equal(Outcome.NeedsUser, result.Outcome);
+        Assert.Equal(["Cancel"], _no.Asked);
+        Assert.Equal(["OpenUrl http://127.0.0.1:5000/form/a"], _desktop.Actions);
+    }
+
+    [Fact]
+    public async Task Radio_button_named_after_an_already_typed_value_gets_a_second_look_and_asks()
+    {
+        _desktop.ExtraPageItems.Add(new("r3", Kinds.RadioButton, "Ada Tran", "not chosen"));
+        var picker = new ScriptedPicker(
+            Label("Open the web"),
+            Label("Type into \"Full name\"", "Ada Tran"),
+            options =>
+            {
+                var radio = options.Single(o => o.Target?.Name == "Ada Tran");
+                Assert.Equal("needs the user's approval", radio.Hint);
+                return new(radio.Number, "");
+            }) { AskedFor = true };
+        var result = await Run("Open http://127.0.0.1:5000/form/a and set Full name to \"Ada Tran\"", picker);
+        Assert.Equal(Outcome.NeedsUser, result.Outcome);
+        Assert.Equal(["Ada Tran"], picker.CheckedClicks);
+        Assert.Equal(["Ada Tran"], _no.Asked);
+        Assert.Equal(["OpenUrl http://127.0.0.1:5000/form/a", "Type Full name Ada Tran"], _desktop.Actions);
+    }
+
+    [Fact]
+    public async Task Radio_button_named_after_an_already_typed_value_is_left_alone_when_second_look_says_no()
+    {
+        _desktop.ExtraPageItems.Add(new("r3", Kinds.RadioButton, "Ada Tran", "not chosen"));
+        var picker = new ScriptedPicker(
+            Label("Open the web"),
+            Label("Type into \"Full name\"", "Ada Tran"),
+            Label("Click the radiobutton \"Ada Tran\""),
+            options =>
+            {
+                Assert.DoesNotContain(options, o => o.Target?.Kind == Kinds.RadioButton);
+                return Label("Everything")(options);
+            }) { AskedFor = false };
+        var result = await Run("Open http://127.0.0.1:5000/form/a and set Full name to \"Ada Tran\"", picker);
+        Assert.Equal(Outcome.Done, result.Outcome);
+        Assert.Equal(["Ada Tran"], picker.CheckedClicks);
+        Assert.Empty(_no.Asked);
+        Assert.Equal(["OpenUrl http://127.0.0.1:5000/form/a", "Type Full name Ada Tran"], _desktop.Actions);
+    }
+
+    [Fact]
+    public async Task Pick_Morning_with_Morning_unused_works_with_no_question()
+    {
+        var picker = new ScriptedPicker(Label("Open the web"), Label("Click the radiobutton \"Morning\""), Label("Everything"));
+        var result = await Run("Open http://127.0.0.1:5000/form/a and pick \"Morning\"", picker);
+        Assert.Equal(Outcome.Done, result.Outcome);
+        Assert.Equal("Morning", _desktop.Time);
+        Assert.Empty(_no.Asked);
+        Assert.Empty(picker.CheckedClicks);
+        Assert.Equal(["OpenUrl http://127.0.0.1:5000/form/a", "Click Morning"], _desktop.Actions);
+    }
+
+    [Fact]
     public async Task Never_runs_forever()
     {
         _desktop.Interfere = _ => ActionResult.Success("but nothing changes");
@@ -286,6 +349,14 @@ public class RuleTests
         var screen = new Screen("browser", "Sign in", [secret]);
         Assert.DoesNotContain(OptionBuilder.Build(Rename, screen, Rename.Quoted, new HashSet<string>(), _ => false, Platform.Windows), o => o.Target == secret);
         Assert.Equal(Ruling.Block, SafetyRules.Check(new(1, ActionKind.Type, "", secret), "a.txt", Rename, screen, _ => false).Ruling);
+    }
+
+    [Fact]
+    public void Cancel_is_allowed_only_in_a_dialog()
+    {
+        var cancel = new UiItem("c", Kinds.Button, "Cancel");
+        Assert.Equal(Ruling.Ask, SafetyRules.Check(new(1, ActionKind.Click, "", cancel), "", Rename, new("browser", "Page", [cancel], IsDialog: false), _ => false).Ruling);
+        Assert.Equal(Ruling.Allow, SafetyRules.Check(new(1, ActionKind.Click, "", cancel), "", Rename, new("notepad", "Save As", [cancel], IsDialog: true), _ => false).Ruling);
     }
 
     [Theory]
