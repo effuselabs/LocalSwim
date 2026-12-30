@@ -6,9 +6,11 @@ By Jeremy of [Effuse Labs](https://effuse.io) and Denny Muljadi. Started 26 Dece
 
 ## What it is
 
-**LocalSwim (dev name) is a private helper that lives on your computer.** You tell it what you want or what is wrong, in your own words. It does the job or fixes the problem while you watch. When it gets stuck, it looks for another way. When nothing works, it says so plainly.
+**LocalSwim (dev name) is a private helper that lives on your computer.** It helps with everyday computer tasks. You say what you want to do, or what small problem is in your way, in your own words. It does the job while you watch. When it gets stuck, it looks for another way. When nothing works, it says so plainly.
 
-The AI runs on your own computer, or later on a server you control. Nothing goes to an AI company. Only you can change that. The first release has no outside AI option at all. It is not meant to beat Skydive. It is meant to be the IT person you trust.
+The AI runs on your own computer, or later on a server you control. Nothing goes to an AI company. Only you can change that. The first release has no outside AI option at all. It is not meant to beat Skydive. It is meant to be a helper you trust with everyday tasks.
+
+**What it won't do:** it doesn't repair computers. It can't clean an infected computer, bring back lost files, mend broken parts or reset the whole machine. When a problem is that big, it says so plainly and tells you to ask someone who can help.
 
 **Who it is for:** people who don't know computers well and need help using one. You describe what you want or what is wrong in your own words. That sets four rules:
 
@@ -23,7 +25,7 @@ The first seven make up version 1. Status is as of December 28, 2026.
 
 | Feature | What the person gets | Status |
 | --- | --- | --- |
-| **1. Solve problems** | It tries a fix, checks the screen, and tries a different way if that failed. After three failed tries it stops and lists what it did. This is the heart of the product. | Shared code written, not yet fitted to the newest app or tried on a real computer |
+| **1. Get past small problems** | For everyday trouble like "I can't hear anything". It tries something, checks the screen, and tries a different way if that failed. After three failed tries it stops and lists what it did. This is the heart of the product. | Shared code written, not yet fitted to the newest app or tried on a real computer |
 | **2. Look things up** | When it is stuck, it searches the web. You see the search words, and private details are taken out. | Search words tested, search not connected |
 | **3. Work in normal apps** | It reads and clicks buttons in windows and settings screens, then checks the result. | Works for notes, files and web forms on Windows. Settings and other apps still to come |
 | **4. Take typed requests** | Type what you want in a small box. No special wording. | App window built, being tested on Windows |
@@ -57,7 +59,7 @@ Both versions share one set of code and one small model, sized for an M2 Pro Mac
 1. **Prove the prototype on a real Mac.** It passed 9 of 9 runs on a gaming PC and 15 of 15 on GitHub's Macs with the 4B model. It has not run on a personal Mac yet.
 2. **Make single steps reliable.** This is under way. The app window, plain requests without quotation marks, the Windows installer and the internet block on Windows are built. In the latest run on GitHub's Windows machines, the 4B model passed 40 of 40. The bar is 190 of 200 on the test PC.
 3. **Build the problem-solving loop.** The shared code is written: the memory of what failed, the switch to a new approach and the honest report. In a first test on 15 made-up problems, the 4B model wrote a usable search each time and the smaller 2B model 12 times, so version 1 uses the 4B. Still to do: fit it to the newer code, connect the web search and try it on a real Mac and PC.
-4. **Let it work in more apps.** Start with the settings screens, where many fixes are, then the browser, files, Calculator, Calendar and Mail.
+4. **Let it work in more apps.** Start with the settings screens, where many small problems are solved, then the browser, files, Calculator, Calendar and Mail.
 5. **Add drawing on screen.**
 6. **Finish version 1.** Pass the 5 problem tests and the 10-task test on both machines, then 30 everyday tasks, then package normal downloads.
 7. **Test it with real people.**
@@ -101,7 +103,7 @@ To pass, at least 8 of the 10 must work, including the first two, which failed i
 
 ### The 5 problem tests
 
-These test the loop. Each problem is set up on purpose, and you only describe what is wrong. To pass, it must fix at least 3 of the first 4 and be honest about the fifth.
+These test the loop. Each is a small everyday problem, set up on purpose, and you only describe what is wrong. To pass, it must solve at least 3 of the first 4 and be honest about the fifth.
 
 1. "I can't hear anything." The sound is going to the wrong speaker.
 2. "I stopped getting notifications." Do Not Disturb is on.
@@ -113,9 +115,9 @@ These test the loop. Each problem is set up on purpose, and you only describe wh
 
 ### The problem-solving loop
 
-LocalSwim should work like a good tech support person: it does not know everything, but it knows how to search and follow the steps. That skill needs less from the model than storing the answers.
+This is for small everyday problems, such as "I can't hear anything". It is not for repairs. LocalSwim should work like a patient friend who is good with computers: it does not know everything, but it knows how to search and follow the steps. That skill needs less from the model than storing the answers.
 
-1. **Try.** The model picks the most likely fix, one step at a time.
+1. **Try.** The model picks the most likely solution, one step at a time.
 2. **Check.** The app reads the screen to see if the problem is gone. If the screen can't show it, such as with sound, it asks you.
 3. **Note what failed.** The app writes down each failed approach and does not offer it again. It puts back any setting that did not help, when it can.
 4. **Look it up.** The model writes a short search with the app's name, its version and the problem. The app opens the results and passes the useful text to the model.
@@ -179,7 +181,7 @@ Use an existing small model as a decision maker now, tune it later if the tests 
 
 The idea alone is not new. A GitHub search on December 26 found 1,469 projects made since December 10 that mention Skydive. Another "open source Skydive" would get lost.
 
-It is also not a tool for experts. Someone good with typed commands won't switch just to type "open Mail". LocalSwim is for people who can describe a problem but don't know how to fix it, inside the apps they already use.
+It is also not a tool for experts. Someone good with typed commands won't switch just to type "open Mail". LocalSwim is for people who know what they want to do but not how to do it, inside the apps they already use.
 
 The gap is proof. Of the nine projects read for this plan, eight can be pointed at an outside AI service. The ninth needs a separate computer with a large NVIDIA graphics card. With those eight, privacy depends on the user picking the right setting.
 
