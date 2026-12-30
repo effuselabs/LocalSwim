@@ -28,7 +28,7 @@ public static class OptionBuilder
         if (screen.App.Length == 0)
         {
             Add(ActionKind.OpenApp, $"Open {platform.NoteApp}", argument: platform.NoteApp);
-            foreach (var folder in request.Quoted.Where(Request.LooksLikePath).Where(p => !Path.HasExtension(p)))
+            foreach (var folder in request.Folders)
                 Add(ActionKind.OpenFolder, $"Open the folder {folder}", argument: folder);
             foreach (var url in request.Urls)
                 Add(ActionKind.OpenUrl, $"Open the web page {url}", argument: url);
@@ -42,7 +42,7 @@ public static class OptionBuilder
         }
 
         // The Save button waits until the file name from the request is in its box.
-        var nameIsWaiting = screen.IsDialog && unused.Any(Request.LooksLikePath) && screen.Items.Any(i => i.Kind == Kinds.Edit);
+        var nameIsWaiting = screen.IsDialog && unused.Any(request.IsFilePath) && screen.Items.Any(i => i.Kind == Kinds.Edit);
 
         foreach (var item in screen.Items)
         {
@@ -53,12 +53,12 @@ public static class OptionBuilder
             if (item.Kind is Kinds.Edit or Kinds.Document)
                 // A Save As box needs a full path. Anything else would save somewhere unexpected.
                 // A path is where a note goes, not what it says.
-                AddWithValues(ActionKind.Type, $"Type into \"{name}\"", item, unused.Where(v => screen.IsDialog ? Request.LooksLikePath(v) : !screen.IsNote || !Request.LooksLikePath(v)), Now(item));
+                AddWithValues(ActionKind.Type, $"Type into \"{name}\"", item, unused.Where(v => screen.IsDialog ? request.IsFilePath(v) : !screen.IsNote || !request.IsPathValue(v)), Now(item));
             else if (item.Kind == Kinds.ComboBox)
                 AddWithValues(ActionKind.Choose, $"Choose from the list \"{name}\"", item, unused, Now(item));
             else if (item.Kind == Kinds.File)
                 AddWithValues(ActionKind.Rename, $"Rename the file \"{name}\"", item,
-                    unused.Where(v => !Request.LooksLikePath(v) && screen.Items.All(other => other.Name != v)));
+                    unused.Where(v => !request.IsPathValue(v) && screen.Items.All(other => other.Name != v)));
             else if (Clickable.Contains(item.Kind))
             {
                 var hintValue = item.Kind != Kinds.Hyperlink ? ScreenText.Clean(item.Value) : "";

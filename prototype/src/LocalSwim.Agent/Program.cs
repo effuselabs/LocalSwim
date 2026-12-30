@@ -66,7 +66,7 @@ async Task<int> RunAsync()
         var read = await new RequestReader(picker, Host.Places()).ReadAsync(request, host.Stop);
         result = read.Problem is not null ? new(Outcome.NeedsUser, read.Problem, [])
             : read.NeedsConfirming && !Confirm(read) ? new(Outcome.NeedsUser, "You said that is not what you meant, so nothing was done.", [])
-            : await new StepLoop(desktop, picker, new ConsoleApprover(unattended, host), Console.WriteLine).RunAsync(read.Request, host.Stop);
+            : await new StepLoop(desktop, picker, new ConsoleApprover(unattended, host), Console.WriteLine).RunAsync(new Request(read.Request, read.Values), host.Stop);
     }
     catch (OperationCanceledException) { result = new(Outcome.Stopped, "Stopped by you. Nothing was changed.", []); }
     catch (Exception e) { result = new(Outcome.Failed, $"LocalSwim hit a problem: {e.Message}", []); }

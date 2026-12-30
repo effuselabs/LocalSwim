@@ -194,6 +194,26 @@ public class StepLoopTests
     }
 
     [Fact]
+    public async Task Old_file_containing_the_note_does_not_count_as_saved()
+    {
+        var result = await Run(NoteRequest, new ScriptedPicker(
+            Label("Open Notepad"), Label("Type into", "Buy milk."), Label("Save"), Label("Type into", "/work/note.txt"), Label("Click the button \"Save"),
+            options => { _desktop.Files["/work/note.txt"] = "Buy milk. And eggs."; return Label("Everything")(options); }));
+        Assert.Equal(Outcome.Failed, result.Outcome);
+        Assert.Contains("after it was saved", result.Message);
+    }
+
+    [Fact]
+    public async Task Exact_note_match_with_Windows_line_endings_counts_as_saved()
+    {
+        const string request = "Open Notepad, type the note \"Line 1\nLine 2\" and save it as \"/work/note.txt\".";
+        var result = await Run(request, new ScriptedPicker(
+            Label("Open Notepad"), Label("Type into", "Line 1\nLine 2"), Label("Save"), Label("Type into", "/work/note.txt"), Label("Click the button \"Save"),
+            options => { _desktop.Files["/work/note.txt"] = "Line 1\r\nLine 2\r\n"; return Label("Everything")(options); }));
+        Assert.Equal(Outcome.Done, result.Outcome);
+    }
+
+    [Fact]
     public async Task Each_value_is_used_only_once()
     {
         var result = await Run(FormRequest, new ScriptedPicker(Label("Open the web"), Label("Type into \"Email\"", "Ada Tran"),

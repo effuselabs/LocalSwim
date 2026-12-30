@@ -89,8 +89,16 @@ public sealed partial class RequestReader(IFinder finder, IPlaces places)
 
             var clash = spans.FindIndex(s => start < s.End && s.Start < end);
             if (clash < 0) spans.Add(new(start, end, text[start..end], FileName().Match(text, start, end - start).Length == end - start ? FoundAs.File : item.As, Quoted: false));
-            else if (spans[clash].Quoted && spans[clash].Words == text[start..end] && GuessKind(spans[clash].Words) == FoundAs.Text)
-                spans[clash] = spans[clash] with { As = item.As };
+            else if (spans[clash].Quoted)
+            {
+                var span = spans[clash];
+                var matched = text[start..end];
+                if (span.Words == matched && GuessKind(span.Words) == FoundAs.Text)
+                    spans[clash] = span with { As = item.As };
+                else if (item.As == FoundAs.File && Request.LooksLikePath(span.Words) && !places.FolderExists(Request.TrimSlash(span.Words))
+                    && (span.Words == matched || string.Equals(Request.FileNameOf(span.Words), matched, StringComparison.Ordinal)))
+                    spans[clash] = span with { As = FoundAs.File };
+            }
         }
         foreach (Match name in FileName().Matches(text))
             if (Free(name.Index, name.Index + name.Length))
@@ -133,9 +141,14 @@ public sealed partial class RequestReader(IFinder finder, IPlaces places)
         left < 0 || right >= text.Length || !(char.IsLetterOrDigit(text[left]) && char.IsLetterOrDigit(text[right]));
 
     /// <summary>What a value plainly is, whatever the model thinks. Text means that it could be anything.</summary>
-    private static FoundAs GuessKind(string value) => !Request.LooksLikePath(value)
-        ? FileName().Match(value).Length == value.Length ? FoundAs.File : FoundAs.Text
-        : Path.HasExtension(value) ? FoundAs.File : FoundAs.Folder;
+    private FoundAs GuessKind(string value)
+    {
+        if (!Request.LooksLikePath(value))
+            return FileName().Match(value).Length == value.Length ? FoundAs.File : FoundAs.Text;
+        var trimmed = Request.TrimSlash(value);
+        if (places.FolderExists(trimmed)) return FoundAs.Folder;
+        return Path.HasExtension(Request.FileNameOf(trimmed)) ? FoundAs.File : FoundAs.Folder;
+    }
 
     private Understanding Write(string text, List<Span> spans)
     {
@@ -167,7 +180,11 @@ public sealed partial class RequestReader(IFinder finder, IPlaces places)
         }
         else
         {
-            foreach (var file in files) values[file] = file.Words;
+            foreach (var file in files)
+            {
+                if (Request.LooksLikePath(file.Words)) CheckParentExists(file.Words);
+                values[file] = file.Words;
+            }
             foreach (var folder in folders) values[folder] = FolderPath(folder);
         }
 
@@ -188,7 +205,11 @@ public sealed partial class RequestReader(IFinder finder, IPlaces places)
     private string FullPath(Span file, List<Span> folders)
     {
         if (folders.Count > 1) throw new UnclearException("The request names more than one folder. Say which one the file goes in.");
-        if (Request.LooksLikePath(file.Words)) return file.Quoted || Path.HasExtension(file.Words) ? file.Words : file.Words + ".txt";
+        if (Request.LooksLikePath(file.Words))
+        {
+            CheckParentExists(file.Words);
+            return file.Quoted || Path.HasExtension(Request.FileNameOf(file.Words)) ? file.Words : file.Words + ".txt";
+        }
         var name = CheckName(file.Words);
         if (!Path.HasExtension(name)) name += ".txt";
         var folder = folders.Count == 1 ? FolderPath(folders[0])
@@ -199,9 +220,11 @@ public sealed partial class RequestReader(IFinder finder, IPlaces places)
     private (string Folder, (Span Span, string Name) From, (Span Span, string Name) To) ReadRename(List<Span> files, List<Span> folders)
     {
         if (folders.Count > 1) throw new UnclearException("The request names more than one folder. Say which one the file is in.");
-        var names = files.Select(f => (Span: f, Name: CheckName(Request.LooksLikePath(f.Words) ? Path.GetFileName(f.Words) : f.Words))).ToList();
+        var names = files.Select(f => (Span: f, Name: CheckName(Request.LooksLikePath(f.Words) ? Request.FileNameOf(f.Words) : f.Words))).ToList();
         var given = folders.Count == 1 ? FolderPath(folders[0])
-            : files.Where(f => Request.LooksLikePath(f.Words)).Select(f => Path.GetDirectoryName(f.Words)).FirstOrDefault(f => f is not null);
+            : files.Where(f => Request.LooksLikePath(f.Words)).Select(f => Request.ParentOf(f.Words)).FirstOrDefault(f => f is not null);
+        if (given is not null && !places.FolderExists(given))
+            throw new UnclearException($"There is no folder \"{given}\".");
 
         // Which of the two is on disk says which is the old name, whatever order the person wrote them in.
         var matches = new List<(string Folder, int Old, string Real)>();
@@ -236,12 +259,19 @@ public sealed partial class RequestReader(IFinder finder, IPlaces places)
     {
         if (Request.LooksLikePath(folder.Words))
         {
-            var path = Path.TrimEndingDirectorySeparator(folder.Words);
+            var path = Request.TrimSlash(folder.Words);
             return places.FolderExists(path) ? path : throw new UnclearException($"There is no folder \"{path}\".");
         }
         var name = FolderWords().Replace(folder.Words, "").Trim();
         return places.Named(name)
             ?? throw new UnclearException($"LocalSwim can't tell which folder \"{folder.Words}\" is. Give its full path.");
+    }
+
+    private void CheckParentExists(string path)
+    {
+        var parent = Request.ParentOf(path);
+        if (parent is null || !places.FolderExists(parent))
+            throw new UnclearException($"There is no folder \"{parent ?? path}\".");
     }
 
     private static string CheckName(string name) =>

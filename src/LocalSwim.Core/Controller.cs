@@ -45,7 +45,7 @@ public sealed class Controller(Link window, IWatchdog watchdog, Func<Cancellatio
         if (read.NeedsConfirming && !Ask(question => new ConfirmValues(question, read.Values)))
             return new(Outcome.NeedsUser, "You said that is not what you meant, so nothing was done.", []);
         return await new StepLoop(new WatchedDesktop(tools.Desktop, watchdog, window), new ToldPicker(tools.Picker, window), this, _ => { })
-            .RunAsync(read.Request, _stop);
+            .RunAsync(new Request(read.Request, read.Values), _stop);
     }
 
     public bool Approve(string action, string target, string consequence) =>
