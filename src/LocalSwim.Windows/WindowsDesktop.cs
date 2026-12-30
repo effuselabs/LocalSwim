@@ -136,6 +136,18 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
             "RadioButton" or "CheckBox" => IsChosen(element) switch { true => "chosen", false => "not chosen", null => "" },
             _ => "",
         };
+        if (kind == "Hyperlink")
+        {
+            static string Probe(Func<(bool Has, string Value)> read)
+            {
+                try { var (has, v) = read(); return $"{has}:\"{v}\""; }
+                catch (Exception e) { return $"error:{e.GetType().Name}"; }
+            }
+            var valPat = Probe(() => element.Patterns.Value.TryGetPattern(out var p) ? (true, Clean(p.Value.ValueOrDefault)) : (false, ""));
+            var txtPat = Probe(() => element.Patterns.Text.TryGetPattern(out var p) ? (true, Clean(p.DocumentRange.GetText(-1))) : (false, ""));
+            var legPat = Probe(() => element.Patterns.LegacyIAccessible.TryGetPattern(out var p) ? (true, Clean(p.Value.ValueOrDefault)) : (false, ""));
+            Console.Error.WriteLine($"[LINK-PROBE] name=\"{name}\" ValuePattern={valPat} TextPattern={txtPat} LegacyIAccessiblePattern={legPat} Stored=\"{value}\"");
+        }
         return new(id, kind, name, value, secret);
     }
 
