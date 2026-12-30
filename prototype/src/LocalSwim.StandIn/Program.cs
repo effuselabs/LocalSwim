@@ -69,14 +69,10 @@ public static partial class StandIn
     /// <summary>Finds the values in the checker's own wording, without quotes. It understands nothing else.</summary>
     public static JsonObject Find(string prompt)
     {
-        var line = prompt.Replace("\n", "");
-        var matches = PlainWording().Matches(line);
+        var matches = PlainWording().Matches(prompt.Replace("\n", ""));
         IEnumerable<string> All(string kind) => matches.SelectMany(m => m.Groups[kind].Captures).Select(c => c.Value);
-        var files = All("file").ToList();
-        if (files.Count == 0 && Regex.Match(line, """save it as "(?<file>[^"]+\\README)"\.""") is { Success: true } readme)
-            files.Add(readme.Groups["file"].Value);
-        JsonArray Words(IEnumerable<string> items) => new([.. items.Select(w => JsonValue.Create(w))]);
-        return new() { ["folder"] = All("folder").FirstOrDefault() ?? "", ["files"] = Words(files), ["text"] = Words(All("text")) };
+        JsonArray Words(string kind) => new([.. All(kind).Select(w => JsonValue.Create(w))]);
+        return new() { ["folder"] = All("folder").FirstOrDefault() ?? "", ["files"] = Words("file"), ["text"] = Words("text") };
     }
 
     [GeneratedRegex("""type the note (?<text>[^"]+?) and save it as (?<file>[^"]+) in (?<folder>[^"]+)$|rename (?<file>[^" ]+) to (?<file>[^" ]+) in (?<folder>[^"]+)$|set [A-Z][a-z ]+ to (?<text>[^"]+)$|(?:pick|press) (?<text>[^"]+)$|(?:[.,] )[A-Z][a-z ]+ is (?<text>[^"]+?)(?=, [A-Z]|\. Do not)""")]

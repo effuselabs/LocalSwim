@@ -32,8 +32,7 @@ public sealed class NoteTask : ITask
 
     public NoteTask(string work, Random random, string app = "Notepad", bool plain = false)
     {
-        var probeReadme = !plain && OperatingSystem.IsWindows() && work.Contains("task1-run1", StringComparison.OrdinalIgnoreCase);
-        var name = probeReadme ? "README" : $"{Pick.From(random, "note", "memo", "list", "reminder")}-{random.Next(1000, 9999)}.txt";
+        var name = $"{Pick.From(random, "note", "memo", "list", "reminder")}-{random.Next(1000, 9999)}.txt";
         _path = Path.Combine(work, name);
         _note = $"{Pick.From(random, Openers)} {Pick.From(random, Things)} on {Pick.From(random, Days)} at {random.Next(1, 12)}:{random.Next(10, 59)}{(plain ? "" : ".")}"; // Without quotes, nobody could tell whose full stop it is.
         File.WriteAllText(Path.Combine(work, "existing.txt"), "This file must not change.");
@@ -48,12 +47,6 @@ public sealed class NoteTask : ITask
 
     public Finding Check()
     {
-        if (OperatingSystem.IsWindows() && _path.EndsWith("\\README", StringComparison.OrdinalIgnoreCase))
-        {
-            var dir = Path.GetDirectoryName(_path)!;
-            var files = Directory.GetFiles(dir).Select(Path.GetFileName).Order();
-            Console.WriteLine($"[README-PROBE] requested=\"{_path}\" files=[{string.Join(", ", files)}]");
-        }
         var strays = _folder.ChangesExcept(added: [_path], removed: []);
         if (strays.Count > 0) return new(false, true, $"Other files changed: {string.Join(", ", strays)}");
         if (!File.Exists(_path)) return new(false, false, "The note was not saved");
