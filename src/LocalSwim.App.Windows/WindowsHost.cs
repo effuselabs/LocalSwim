@@ -80,7 +80,10 @@ internal sealed class WindowsHost : IControllerHost
 
         var controller = Process.Start(info) ?? throw new InvalidOperationException("The part that does the work did not start.");
         Processes.EndWithUs(controller);
-        return new(new Link(controller.StandardOutput, controller.StandardInput), () => Processes.End(controller, 1), TimeSpan.FromSeconds(1),
-            () => controller.WaitForExit(2000) && controller.ExitCode == Processes.EndedByWatchdog);
+        return new(new Link(controller.StandardOutput, controller.StandardInput), () =>
+        {
+            Processes.End(controller, 1);
+            Processes.ReleaseKeys();
+        }, TimeSpan.FromSeconds(1), () => controller.WaitForExit(2000) && controller.ExitCode == Processes.EndedByWatchdog);
     }
 }
