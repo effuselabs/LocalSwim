@@ -58,6 +58,7 @@ internal static class SafeInput
             MoveTo(x, y);
             Native.GetCursorPos(out _expected);
         }
+        stop.ThrowIfCancellationRequested();
         Send(Mouse(LeftDown), Mouse(LeftUp));
     }
 
@@ -81,8 +82,18 @@ internal static class SafeInput
     public static void ReleaseEverything()
     {
         const int leftButton = 0x01;
-        if ((Native.GetAsyncKeyState(Control) & 0x8000) != 0) Send(Key(Control, '\0', KeyUp));
-        if ((Native.GetAsyncKeyState(leftButton) & 0x8000) != 0) Send(Mouse(LeftUp));
+        TryRelease(Control, Key(Control, '\0', KeyUp));
+        TryRelease(leftButton, Mouse(LeftUp));
+    }
+
+    private static void TryRelease(int key, Native.Input up)
+    {
+        try
+        {
+            if ((Native.GetAsyncKeyState(key) & 0x8000) != 0)
+                _ = Native.SendInput(1, [up], Marshal.SizeOf<Native.Input>());
+        }
+        catch { /* Releasing is a safety net and must never stop the caller. */ }
     }
 
     public static void Nudge() => Send(Mouse(0));
