@@ -146,6 +146,60 @@ public class RequestReaderTests
     public async Task An_unknown_folder_is_asked_about() =>
         Assert.Contains("full path", (await Read("Open the Invoices folder", ("the Invoices folder", FoundAs.Folder))).Problem);
 
+    [Fact]
+    public async Task Quoted_and_unquoted_folder_with_a_dot_is_a_folder()
+    {
+        _places.Known.Add("/work/v0.1");
+        var quoted = await Read("Open \"/work/v0.1\"", ("/work/v0.1", FoundAs.File));
+        Assert.Null(quoted.Problem);
+        Assert.False(quoted.NeedsConfirming);
+        Assert.Equal([new Meaning("/work/v0.1", "/work/v0.1", FoundAs.Folder)], quoted.Values);
+
+        var unquoted = await Read("Open /work/v0.1");
+        Assert.Null(unquoted.Problem);
+        Assert.True(unquoted.NeedsConfirming);
+        Assert.Equal([new Meaning("/work/v0.1", "/work/v0.1", FoundAs.Folder)], unquoted.Values);
+    }
+
+    [Fact]
+    public async Task Quoted_new_file_without_ending_is_a_file_when_model_calls_it_one()
+    {
+        const string request = "Open Notepad, type the note \"Buy milk.\" and save it as \"/work/README\".";
+        var fullMatch = await Read(request, ("Buy milk.", FoundAs.Text), ("/work/README", FoundAs.File));
+        Assert.Null(fullMatch.Problem);
+        Assert.False(fullMatch.NeedsConfirming);
+        Assert.Contains(new Meaning("/work/README", "/work/README", FoundAs.File), fullMatch.Values);
+
+        var nameMatch = await Read(request, ("Buy milk.", FoundAs.Text), ("README", FoundAs.File));
+        Assert.Null(nameMatch.Problem);
+        Assert.False(nameMatch.NeedsConfirming);
+        Assert.Contains(new Meaning("/work/README", "/work/README", FoundAs.File), nameMatch.Values);
+
+        var notCalledAFile = await Read(request, ("Buy milk.", FoundAs.Text));
+        Assert.Equal("There is no folder \"/work/README\".", notCalledAFile.Problem);
+    }
+
+    [Fact]
+    public async Task Quoted_path_in_missing_parent_folder_is_refused()
+    {
+        var read = await Read("Open Notepad, type the note \"Buy milk.\" and save it as \"/nope/note.txt\".");
+        Assert.Equal("There is no folder \"/nope\".", read.Problem);
+        Assert.Empty(read.Values);
+    }
+
+    [Fact]
+    public async Task Rename_in_folder_with_a_dot_works()
+    {
+        _places.Known.Add("/work/v0.1");
+        _places.Files["/work/v0.1"] = ["a.txt"];
+        var read = await Read("In the folder \"/work/v0.1\", rename \"a.txt\" to \"b.txt\".");
+        Assert.Null(read.Problem);
+        Assert.False(read.NeedsConfirming);
+        Assert.Equal(
+            [new Meaning("/work/v0.1", "/work/v0.1", FoundAs.Folder), new Meaning("a.txt", "a.txt", FoundAs.File), new Meaning("b.txt", "b.txt", FoundAs.File)],
+            read.Values);
+    }
+
     [Theory]
     [InlineData("nonsense")]
     [InlineData("{\"folder\":\"a\"}")]
@@ -179,8 +233,8 @@ public class RequestReaderTests
         public Dictionary<string, string[]> Files { get; } = [];
         public IReadOnlyList<string> Usual => ["/home/sam/Documents", "/home/sam/Desktop", "/home/sam/Downloads"];
         public string? Named(string name) => Usual.FirstOrDefault(p => p.EndsWith("/" + name));
-            public List<string> Known { get; } = ["/work", "/home/sam/Documents", "/home/sam/Desktop", "/home/sam/Downloads"];
-        public bool FolderExists(string path) => Known.Contains(path);
-        public IReadOnlyList<string> FilesIn(string folder) => Files.GetValueOrDefault(folder, []);
+        public List<string> Known { get; } = ["/work", "/home/sam/Documents", "/home/sam/Desktop", "/home/sam/Downloads"];
+        public bool FolderExists(string path) => Known.Contains(path.Replace('\\', '/'));
+        public IReadOnlyList<string> FilesIn(string folder) => Files.GetValueOrDefault(folder.Replace('\\', '/'), []);
     }
 }

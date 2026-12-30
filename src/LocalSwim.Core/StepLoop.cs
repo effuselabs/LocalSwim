@@ -14,9 +14,11 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
     public const int MaxSteps = 15;
     private const int MaxBadPicks = 3;
 
-    public async Task<RunResult> RunAsync(string requestText, CancellationToken stop)
+    public Task<RunResult> RunAsync(string requestText, CancellationToken stop) =>
+        RunAsync(new Request(requestText), stop);
+
+    public async Task<RunResult> RunAsync(Request request, CancellationToken stop)
     {
-        var request = new Request(requestText);
         var steps = new List<StepRecord>();
         var history = new List<string>();
         var finished = new HashSet<string>();
@@ -208,16 +210,24 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
 
     /// <summary>
     /// "Done" is only accepted when every quoted value was used, every named file is on disk,
-    /// and the last thing typed in a note is really in its file.
+    /// and the saved file holds the exact note that was typed.
     /// </summary>
     private string? Missing(Request request, List<string> unused, string note)
     {
         if (unused.Count > 0) return $"\"{unused[0]}\" has not been used yet";
-        var files = request.Quoted.Where(q => Request.LooksLikePath(q) && Path.HasExtension(q)).ToList();
+        var files = request.FilePaths.ToList();
         if (files.FirstOrDefault(f => !desktop.FileExists(f)) is { } missing) return $"the file \"{missing}\" is not there yet";
-        return note.Length > 0 && files.Count > 0 && !files.Any(f => desktop.ReadFile(f)?.Contains(note) == true)
-            ? "the note was changed after it was saved" : null;
+        if (note.Length > 0 && files.Count > 0)
+        {
+            var expected = CleanLineEndings(note);
+            if (!files.Any(f => desktop.ReadFile(f) is { } saved && CleanLineEndings(saved) == expected))
+                return "the note was changed after it was saved";
+        }
+        return null;
     }
+
+    private static string CleanLineEndings(string text) =>
+        text.Replace("\r\n", "\n").Replace('\r', '\n').TrimEnd('\n');
 }
 
 public sealed class PickerException(string message) : Exception(message);

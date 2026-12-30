@@ -10,6 +10,7 @@ public sealed class ControllerTests : IDisposable
     private readonly AnonymousPipeServerStream _up = new(PipeDirection.In), _down = new(PipeDirection.Out);
     private readonly FakeDesktop _desktop = new();
     private readonly FakeWatchdog _watchdog = new();
+    private readonly NoPlaces _places = new();
     private readonly List<Message> _heard = [];
     private readonly Link _window;
     private readonly ControllerClient _client;
@@ -33,7 +34,7 @@ public sealed class ControllerTests : IDisposable
         var link = new Link(new StreamReader(new AnonymousPipeClientStream(PipeDirection.In, _down.ClientSafePipeHandle)),
             new StreamWriter(new AnonymousPipeClientStream(PipeDirection.Out, _up.ClientSafePipeHandle)));
         return Task.Run(() => new Controller(link, _watchdog, load ?? (_ => Task.FromResult(
-            new Tools(_desktop, new StandInPicker(), new FixedFinder(_found), new NoPlaces())))).RunAsync());
+            new Tools(_desktop, new StandInPicker(), new FixedFinder(_found), _places)))).RunAsync());
     }
 
     private Task<Finished> Ask(string request, Action<Message>? react = null) =>
@@ -166,7 +167,7 @@ public sealed class ControllerTests : IDisposable
             ScriptedPicker.Label("Open the web"),
             options => new(options.Single(o => o.Target?.Id == "f1").Number, "Ada Tran"),
             ScriptedPicker.Label("Everything"));
-        _ = StartController(_ => Task.FromResult(new Tools(_desktop, picker, new FixedFinder([]), new NoPlaces())));
+        _ = StartController(_ => Task.FromResult(new Tools(_desktop, picker, new FixedFinder([]), _places)));
         var result = await Ask("Open http://127.0.0.1:5000/form/a and enter \"Ada Tran\"");
         Assert.Equal(Outcome.Done, result.Outcome);
         var step = Assert.Single(_heard.OfType<StepDone>(), s => s.Action.Contains("Ada Tran"));
@@ -185,6 +186,71 @@ public sealed class ControllerTests : IDisposable
         var result = await Ask(Quoted);
         Assert.Equal(Outcome.Failed, result.Outcome);
         Assert.Contains("model server closed", result.Message);
+    }
+
+    [Theory]
+    [InlineData("Open \"/work/v0.1\"")]
+    [InlineData("Open /work/v0.1")]
+    public async Task Folder_with_a_dot_opens_quoted_and_unquoted(string request)
+    {
+        _places.Known.Add("/work/v0.1");
+        _ = StartController();
+        var result = await Ask(request, m => { if (m is ConfirmValues c) _client.Answer(c.Question, true); });
+        Assert.Equal(Outcome.Done, result.Outcome);
+        Assert.Equal(["OpenFolder /work/v0.1"], _desktop.Actions);
+    }
+
+    [Fact]
+    public async Task File_without_ending_can_be_saved()
+    {
+        _found = [new("Buy milk.", FoundAs.Text), new("/work/README", FoundAs.File)];
+        _ = StartController();
+        var result = await Ask("Open Notepad, type the note \"Buy milk.\" and save it as \"/work/README\".");
+        Assert.Equal(Outcome.Done, result.Outcome);
+        Assert.Equal("Buy milk.", _desktop.Files["/work/README"]);
+    }
+
+    [Fact]
+    public async Task File_without_ending_that_never_appears_is_not_done()
+    {
+        _found = [new("Buy milk.", FoundAs.Text), new("/work/README", FoundAs.File)];
+        var picker = new ScriptedPicker(
+            ScriptedPicker.Label("Open Notepad"),
+            ScriptedPicker.Label("Type into", "Buy milk."),
+            ScriptedPicker.Label("Save"),
+            ScriptedPicker.Label("Type into", "/work/README"),
+            ScriptedPicker.Label("Click the button \"Save\""),
+            options =>
+            {
+                _desktop.Files.Remove("/work/README");
+                return ScriptedPicker.Label("Everything")(options);
+            });
+        _ = StartController(_ => Task.FromResult(new Tools(_desktop, picker, new FixedFinder(_found), _places)));
+        var result = await Ask("Open Notepad, type the note \"Buy milk.\" and save it as \"/work/README\".");
+        Assert.Equal(Outcome.Failed, result.Outcome);
+        Assert.Contains("/work/README", result.Message);
+    }
+
+    [Fact]
+    public async Task Quoted_path_in_missing_parent_opens_nothing()
+    {
+        _ = StartController();
+        var result = await Ask("Open Notepad, type the note \"Buy milk.\" and save it as \"/nope/note.txt\".");
+        Assert.Equal(Outcome.NeedsUser, result.Outcome);
+        Assert.Contains("There is no folder \"/nope\"", result.Message);
+        Assert.Empty(_desktop.Actions);
+    }
+
+    [Fact]
+    public async Task Rename_in_folder_with_a_dot_works_end_to_end()
+    {
+        _places.Known.Add("/work/v0.1");
+        _places.Files["/work/v0.1"] = ["a.txt"];
+        _desktop.Files["/work/v0.1/a.txt"] = "A";
+        _ = StartController();
+        var result = await Ask("In the folder \"/work/v0.1\", rename \"a.txt\" to \"b.txt\".");
+        Assert.Equal(Outcome.Done, result.Outcome);
+        Assert.Equal(["/work/v0.1/b.txt"], _desktop.Files.Keys);
     }
 
     private sealed class FakeWatchdog : IWatchdog, IDisposable
@@ -206,9 +272,11 @@ public sealed class ControllerTests : IDisposable
 
     private sealed class NoPlaces : IPlaces
     {
+        public List<string> Known { get; } = ["/docs", "/work"];
+        public Dictionary<string, string[]> Files { get; } = [];
         public IReadOnlyList<string> Usual => ["/docs"];
         public string? Named(string name) => null;
-        public bool FolderExists(string path) => path == "/docs";
-        public IReadOnlyList<string> FilesIn(string folder) => [];
+        public bool FolderExists(string path) => Known.Contains(path.Replace('\\', '/'));
+        public IReadOnlyList<string> FilesIn(string folder) => Files.GetValueOrDefault(folder.Replace('\\', '/'), []);
     }
 }
