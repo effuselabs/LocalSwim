@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Globalization;
 using System.Text;
 
@@ -18,26 +19,35 @@ public static class ScreenText
 
         var builder = new StringBuilder(Math.Min(text.Length, limit));
         var pendingSpace = false;
-        foreach (var ch in text)
+        Span<char> buffer = stackalloc char[2];
+        var span = text.AsSpan();
+        while (!span.IsEmpty)
         {
-            if (char.IsWhiteSpace(ch))
+            var status = Rune.DecodeFromUtf16(span, out var rune, out var consumed);
+            span = span[Math.Max(consumed, 1)..];
+            if (status != OperationStatus.Done) continue;
+
+            if (Rune.IsWhiteSpace(rune))
             {
                 pendingSpace = true;
                 continue;
             }
-            if (char.IsControl(ch) || CharUnicodeInfo.GetUnicodeCategory(ch) == UnicodeCategory.Format)
+            if (Rune.IsControl(rune)
+                || Rune.GetUnicodeCategory(rune) == UnicodeCategory.Format
+                || rune.Value is >= 0xE0000 and <= 0xE007F)
                 continue;
 
-            if (pendingSpace && builder.Length > 0) builder.Append(' ');
+            var needSpace = pendingSpace && builder.Length > 0;
+            var needed = (needSpace ? 1 : 0) + rune.Utf16SequenceLength;
+            if (needed > limit - builder.Length)
+                return builder.ToString().TrimEnd() + "...";
+
+            if (needSpace) builder.Append(' ');
             pendingSpace = false;
-            builder.Append(ch);
+            builder.Append(buffer[..rune.EncodeToUtf16(buffer)]);
         }
 
-        var result = builder.ToString();
-        if (result.Length <= limit) return result;
-        var cut = limit;
-        if (cut > 0 && char.IsHighSurrogate(result[cut - 1])) cut--;
-        return result[..cut].TrimEnd() + "...";
+        return builder.ToString();
     }
 
     public static string OneLine(string? text) => Clean(text, int.MaxValue);

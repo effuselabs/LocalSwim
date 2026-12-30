@@ -379,7 +379,7 @@ public class StepLoopTests
         var result = await Run("Open http://127.0.0.1:5000/form/a", picker);
         Assert.Equal(Outcome.NeedsUser, result.Outcome);
         var (_, _, consequence) = Assert.Single(_no.Details);
-        Assert.Equal($"The page says this opens {address}", consequence);
+        Assert.Equal($"The page says this opens example.test: {address}", consequence);
         Assert.Single(_desktop.Actions);
     }
 
@@ -485,7 +485,75 @@ public class RuleTests
         var link = new UiItem("l1", Kinds.Hyperlink, "Read more", "https://example.test/\u202E\nnext");
         var decision = SafetyRules.Check(new(1, ActionKind.Click, "", link), "", Rename, new("browser", "Page", [link]), _ => false);
         Assert.Equal(Ruling.Ask, decision.Ruling);
-        Assert.Equal("The page says this opens https://example.test/ next", decision.Reason);
+        Assert.Equal("The page says this opens example.test: https://example.test/ next", decision.Reason);
+    }
+
+    [Fact]
+    public void Link_on_delete_page_keeps_overwrite_warning_and_address()
+    {
+        var link = new UiItem("l1", Kinds.Hyperlink, "Continue", "https://example.test/go");
+        var decision = SafetyRules.Check(new(1, ActionKind.Click, "", link), "", Rename, new("browser", "Delete old records", [link]), _ => false);
+        Assert.Equal(Ruling.Ask, decision.Ruling);
+        Assert.Equal("This could replace or delete something. The page says this opens example.test: https://example.test/go", decision.Reason);
+    }
+
+    [Fact]
+    public void Risky_link_keeps_cant_be_undone_warning_and_address()
+    {
+        var link = new UiItem("l1", Kinds.Hyperlink, "Delete account", "https://example.test/delete");
+        var decision = SafetyRules.Check(new(1, ActionKind.Click, "", link), "", Rename, new("browser", "Account", [link]), _ => false);
+        Assert.Equal(Ruling.Ask, decision.Ruling);
+        Assert.Equal("\"Delete account\" can't be undone easily. The page says this opens example.test: https://example.test/delete", decision.Reason);
+    }
+
+    [Fact]
+    public void Link_with_host_over_100_chars_shows_whole_host_before_short_address()
+    {
+        var host = new string('a', 50) + "." + new string('b', 50) + ".evil.example";
+        var url = $"https://{host}/path";
+        var link = new UiItem("l1", Kinds.Hyperlink, "Open", url);
+        var decision = SafetyRules.Check(new(1, ActionKind.Click, "", link), "", Rename, new("browser", "Page", [link]), _ => false);
+        Assert.Equal(Ruling.Ask, decision.Ruling);
+        var prefix = $"The page says this opens {host}: ";
+        Assert.StartsWith(prefix + "https://", decision.Reason, StringComparison.Ordinal);
+        Assert.EndsWith("...", decision.Reason, StringComparison.Ordinal);
+        Assert.True(decision.Reason[prefix.Length..].Length <= ScreenText.DefaultLimit + 3);
+    }
+
+    [Fact]
+    public void Link_with_long_user_part_shows_real_host_before_short_address()
+    {
+        var url = $"https://bank.example:{new string('a', 120)}@evil.example/login";
+        var link = new UiItem("l1", Kinds.Hyperlink, "Sign in", url);
+        var decision = SafetyRules.Check(new(1, ActionKind.Click, "", link), "", Rename, new("browser", "Page", [link]), _ => false);
+        Assert.Equal(Ruling.Ask, decision.Ruling);
+        const string prefix = "The page says this opens evil.example: ";
+        Assert.StartsWith(prefix + "https://bank.example:", decision.Reason, StringComparison.Ordinal);
+        Assert.EndsWith("...", decision.Reason, StringComparison.Ordinal);
+        Assert.True(decision.Reason[prefix.Length..].Length <= ScreenText.DefaultLimit + 3);
+    }
+
+    [Theory]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("mailto:sam@example.test")]
+    public void Non_http_link_keeps_plain_address_sentence(string address)
+    {
+        var link = new UiItem("l1", Kinds.Hyperlink, "Contact", address);
+        var decision = SafetyRules.Check(new(1, ActionKind.Click, "", link), "", Rename, new("browser", "Page", [link]), _ => false);
+        Assert.Equal(Ruling.Ask, decision.Ruling);
+        Assert.Equal($"The page says this opens {address}", decision.Reason);
+    }
+
+    [Fact]
+    public void ScreenText_removes_tag_characters_and_lone_surrogates_and_keeps_emoji()
+    {
+        Assert.Equal("Click here", ScreenText.Clean("Click\U000E0001\U000E0068\U000E0069\U000E007F here"));
+        Assert.Equal("AB", ScreenText.Clean("A\U000E0000B"));
+        Assert.Equal("Save 😀 now", ScreenText.Clean("Save 😀 now"));
+        var withoutSurrogates = ScreenText.Clean("A\uD800B\uDC00C\uD800");
+        Assert.Equal("ABC", withoutSurrogates);
+        Assert.DoesNotContain('\uFFFD', withoutSurrogates);
+        Assert.Equal(new string('a', 99) + "...", ScreenText.Clean(new string('a', 99) + "😀", 100));
     }
 
     [Fact]
