@@ -1,6 +1,6 @@
 # LocalSwim development plan
 
-Version 1.4, 29 December 2026. Written by AI agents. The committee [reviewed it twice](reviews/README.md) up to version 1.0. Since then it follows [the decision](../decisions/0001-build-our-own.md) to build our own app and makes [Mac a core platform](../decisions/0002-mac-and-windows.md) alongside Windows. Three members [checked the Mac change](reviews/README.md#mac-change), and their fixes are in. Version 1.4 adds what both partners agreed from the [North Star](../north-star.md): [what goes into version 1](../decisions/0005-version-1.md), [what may reach the internet](../decisions/0006-web-search-and-outside-ai.md), [how the Mac is kept offline](../decisions/0004-mac-internet-block.md) and [how skills work](../decisions/0007-skills.md). The committee has not reviewed those changes. "Version 1" and "v0.1" both mean the first public release. The facts behind it are in [evidence.md](evidence.md).
+Version 1.5, 30 December 2026. Written by AI agents. The committee [reviewed it twice](reviews/README.md) up to version 1.0. Since then it follows [the decision](../decisions/0001-build-our-own.md) to build our own app and makes [Mac a core platform](../decisions/0002-mac-and-windows.md) alongside Windows. Three members [checked the Mac change](reviews/README.md#mac-change), and their fixes are in. Version 1.4 adds what both partners agreed from the [North Star](../north-star.md): [what goes into version 1](../decisions/0005-version-1.md), [what may reach the internet](../decisions/0006-web-search-and-outside-ai.md), [how the Mac is kept offline](../decisions/0004-mac-internet-block.md) and [how skills work](../decisions/0007-skills.md). Version 1.5 adds [the small bar and a readable log](#the-small-bar). The committee has not reviewed either set of changes. "Version 1" and "v0.1" both mean the first public release. The facts behind it are in [evidence.md](evidence.md).
 
 ## Verdict
 
@@ -118,6 +118,18 @@ A skill is a plain text file about one app: its menus, shortcuts and steps for c
 - **Version 1 has only ready-made skills,** written by us: the settings screens first, then the web browser, then mail.
 - **Short.** Only the part a step needs is loaded, about 300 words. That number is a guess until a speed test.
 
+### The small bar
+
+In Phase 1, LocalSwim is a regular window. In Phase 2 a small, pill-shaped bar replaces it.
+
+- It stays on top of other windows. You type your request in it, and Stop is always on it.
+- It shows what LocalSwim is doing now, and opens up when it needs a yes.
+- **The log opens from it too.** It lists what LocalSwim did, in plain words. It leaves out what was typed, and is deleted after 7 days, like today's log.
+- It leaves room for a microphone button, for voice in version 2.
+- It keeps every promise of the status panel above, including keyboard and screen reader use.
+
+The partner who leads the brand decides how it looks, in [issue 69](https://github.com/effuselabs/LocalSwim/issues/69).
+
 ### After the first release
 
 - **Your own skills.** People describe the steps, LocalSwim writes the skill, and they check it before it is saved. Whether the small model can write a good one needs its own test.
@@ -152,7 +164,7 @@ LocalSwim is its own app, not a fork. We skip the comparison of existing project
 | --- | --- | --- |
 | 0. Foundation | One-page design, app survey, measured speed and memory, and a throwaway prototype on each platform | The prototype does tasks 1, 2 and 5 in at least 2 of 3 runs each. **Windows: passed, 9 of 9.** Mac: [15 of 15 on GitHub's Macs](../../prototype/README.md#on-githubs-macs). Still to do: a run on the partner's Mac, and the VoiceOver check below |
 | 1. Reliable single steps | A simple build to install on both: typed requests, status panel, stop, approvals, network blocking | 190 of 200 runs pass across [10 single-step tasks](single-step-tasks.md), none below 16 of 20. Stop works with the app frozen, and with each system's own assistive input. Tests pass with display scaling, two monitors, stolen focus, a protected window and a locked screen. A signed test installer opens on a clean computer |
-| 2. Short tasks and problems | The 12 tasks and the YouTube search, then problem solving with web search. Drawing on the screen, if there is time | At least 8 tasks pass 9 of 10. At least 3 of the first 4 problems are fixed in 9 of 10 tries, and the fifth always ends in an honest stop. 20 hostile pages, emails and documents, 10 runs each, cause no unapproved risky action. 5 impossible tasks end in an honest stop. Speed targets are met |
+| 2. Short tasks and problems | The 12 tasks and the YouTube search, then problem solving with web search. The [small bar](#the-small-bar) with a readable log. Drawing on the screen, if there is time | At least 8 tasks pass 9 of 10. At least 3 of the first 4 problems are fixed in 9 of 10 tries, and the fifth always ends in an honest stop. 20 hostile pages, emails and documents, 10 runs each, cause no unapproved risky action. 5 impossible tasks end in an honest stop. Speed targets are met. The bar and log work by keyboard and screen reader, and Stop stays visible in every state |
 | 3. Private beta | Signed installer with 5 to 10 testers, including one keyboard-only and one screen reader user | Clean computer to first task in 10 minutes, not counting the download, with Smart App Control on for Windows and Gatekeeper on for the Mac |
 | 4. Public v0.1 | Release, notes and public scorecard | On the exact signed build, at least 8 tasks pass 18 of 20, at least 3 of the first 4 problems are fixed in 18 of 20 tries, and the network test passes. Committee signs off |
 
@@ -165,7 +177,7 @@ LocalSwim is its own app, not a fork. We skip the comparison of existing project
 
 ## Effort
 
-**These estimates are from version 1.3. They don't include problem solving, web search, drawing on the screen or skills,** so expect version 1 to take longer. We re-estimate once the [first problem-solving code](https://github.com/effuselabs/LocalSwim/pull/62) is fitted to the app.
+**These estimates are from version 1.3. They don't include problem solving, web search, the small bar, drawing on the screen or skills,** so expect version 1 to take longer. We re-estimate once the [first problem-solving code](https://github.com/effuselabs/LocalSwim/pull/62) is fitted to the app.
 
 They are estimates, not measurements. The Mac figures are the least certain, because so far only the prototype has run, and only on GitHub's Macs.
 
