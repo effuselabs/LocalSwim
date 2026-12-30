@@ -85,25 +85,35 @@ public sealed class LocalModelPicker : IPicker, IFinder, IDisposable
     public static string BuildPrompt(string request, Screen screen, IReadOnlyList<Option> options, IReadOnlyList<string> history, IReadOnlyList<string> unused)
     {
         var text = Start(request, history);
-        text.AppendLine($"window: {(screen.App.Length == 0 ? "none open yet" : $"{screen.App}, titled \"{screen.Title}\"")}");
-        if (screen.Text.Length > 0) text.AppendLine($"message on screen: {screen.Text}");
+        text.AppendLine($"window: {(screen.App.Length == 0 ? "none open yet" : $"{ScreenText.Clean(screen.App)}, titled \"{ScreenText.Clean(screen.Title)}\"")}");
+        if (screen.Text.Length > 0)
+        {
+            var message = ScreenText.Clean(screen.Text, ScreenText.DialogTextLimit);
+            if (message.Length > 0) text.AppendLine($"message on screen: {message}");
+        }
         if (new Request(request).Quoted.Count > 0)
             text.AppendLine($"values from the request not used yet: {(unused.Count == 0 ? "none, all are used" : string.Join(", ", unused.Select(v => $"\"{v}\"")))}");
         text.AppendLine("options:");
-        foreach (var option in options) text.AppendLine($"{option.Number}. {option.Label}{(option.Hint.Length > 0 ? $" ({option.Hint})" : "")}");
+        foreach (var option in options)
+        {
+            var hint = ScreenText.Clean(option.Hint);
+            text.AppendLine($"{option.Number}. {LabelOf(option)}{(hint.Length > 0 ? $" ({hint})" : "")}");
+        }
         return text.ToString();
     }
 
     public static string BuildValuePrompt(string request, Option option, IReadOnlyList<string> history)
     {
         var text = Start(request, history);
-        text.AppendLine($"next step: {option.Label}");
+        text.AppendLine($"next step: {LabelOf(option)}");
         text.AppendLine("Which value does the request give for this?");
         text.AppendLine("options:");
         for (var i = 0; i < option.Values!.Count; i++) text.AppendLine($"{i + 1}. \"{option.Values[i]}\"");
         text.AppendLine($"{option.Values.Count + 1}. The request gives no value for this");
         return text.ToString();
     }
+
+    private static string LabelOf(Option option) => option.Target is null ? option.Label : ScreenText.OneLine(option.Label);
 
     private static StringBuilder Start(string request, IReadOnlyList<string> history)
     {
@@ -123,7 +133,7 @@ public sealed class LocalModelPicker : IPicker, IFinder, IDisposable
     }
 
     public static string BuildCheckPrompt(string request, Option option, IReadOnlyList<string> history) =>
-        Start(request, history).AppendLine($"next step: {option.Label}").AppendLine("Does the request ask for this step?")
+        Start(request, history).AppendLine($"next step: {LabelOf(option)}").AppendLine("Does the request ask for this step?")
             .AppendLine("options:").AppendLine("1. Yes").AppendLine("2. No, the user did not ask for it").ToString();
 
     /// <summary>Only a clear No counts, so that anything else still goes through the safety rules.</summary>

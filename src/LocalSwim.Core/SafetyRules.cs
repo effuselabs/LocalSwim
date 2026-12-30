@@ -52,8 +52,15 @@ public static partial class SafetyRules
     {
         if (Overwrite().IsMatch(screen.Title + " " + screen.Text))
             return new(Ruling.Ask, "This could replace or delete something");
+        if (target.Kind == Kinds.Hyperlink)
+        {
+            var address = ScreenText.Clean(target.Value);
+            return new(Ruling.Ask, address.Length > 0
+                ? $"The page says this opens {address}"
+                : "LocalSwim could not read the address this link opens");
+        }
         if (Risky().IsMatch(target.Name))
-            return new(Ruling.Ask, $"\"{target.Name}\" can't be undone easily");
+            return new(Ruling.Ask, $"\"{ScreenText.Name(target.Name)}\" can't be undone easily");
         if (screen.IsDialog && target.Name == "Cancel")
             return new(Ruling.Allow, "Cancel is safe");
         if (screen.IsDialog && target.Name == "Save")
@@ -69,7 +76,7 @@ public static partial class SafetyRules
             return new(Ruling.Allow, "You named this choice");
         return target.Kind == Kinds.TabItem
             ? new(Ruling.Allow, "Changes only this view")
-            : new(Ruling.Ask, $"LocalSwim does not know what \"{target.Name}\" does");
+            : new(Ruling.Ask, $"LocalSwim does not know what \"{ScreenText.Name(target.Name)}\" does");
     }
 
     [GeneratedRegex(@"\b(replace|overwrite|already exists|delete|permanently)\b", RegexOptions.IgnoreCase)]

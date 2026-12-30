@@ -159,6 +159,26 @@ public sealed class ControllerTests : IDisposable
     }
 
     [Fact]
+    public async Task Progress_messages_for_multiline_controls_are_one_line()
+    {
+        _desktop.ExtraPageItems.Add(new("f1", Kinds.Edit, "Full\nname\u202E", ""));
+        var picker = new ScriptedPicker(
+            ScriptedPicker.Label("Open the web"),
+            options => new(options.Single(o => o.Target?.Id == "f1").Number, "Ada Tran"),
+            ScriptedPicker.Label("Everything"));
+        _ = StartController(_ => Task.FromResult(new Tools(_desktop, picker, new FixedFinder([]), new NoPlaces())));
+        var result = await Ask("Open http://127.0.0.1:5000/form/a and enter \"Ada Tran\"");
+        Assert.Equal(Outcome.Done, result.Outcome);
+        var step = Assert.Single(_heard.OfType<StepDone>(), s => s.Action.Contains("Ada Tran"));
+        Assert.DoesNotContain('\n', step.Action);
+        Assert.DoesNotContain('\r', step.Action);
+        Assert.DoesNotContain('\u202E', step.Action);
+        var working = Assert.Single(_heard.OfType<Working>(), w => w.Phase == Phase.Acting && w.Doing.Contains("Ada Tran"));
+        Assert.DoesNotContain('\n', working.Doing);
+        Assert.DoesNotContain('\u202E', working.Doing);
+    }
+
+    [Fact]
     public async Task A_model_that_will_not_load_is_explained()
     {
         _ = StartController(_ => throw new InvalidOperationException("The model server closed."));
