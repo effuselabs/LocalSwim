@@ -40,7 +40,7 @@ What we still need to find out or decide. This page is public, so leave out cont
 | May LocalSwim search the web? | Yes, after one yes per job, in a browser you can see ([decision](decisions/0006-web-search-and-outside-ai.md)) | 29 December 2026 |
 | How do we block the internet on a Mac? | Apple's App Sandbox where it works, and our own block for the helper only ([decision](decisions/0004-mac-internet-block.md)) | 29 December 2026 |
 | Which Mac do we test on? | M2 Pro with 16 GB of memory, macOS 26.2 | 29 December 2026 |
-| When does a change need a second person's approval? | Always. `main` requires one approval | 28 December 2026 |
+| When does a change need a second person's approval? | When it needs their say under [who decides what](decisions/0003-who-decides.md). They get an issue assigned to them. `main` itself doesn't require an approval | 30 December 2026 |
 | Do we build on an existing project? | No, [we build our own](decisions/0001-build-our-own.md) | 26 December 2026 |
 | Who decides what? | One partner leads product and code, the other leads the name, brand and marketing. Safety, privacy and license need both ([decision](decisions/0003-who-decides.md)) | 28 December 2026 |
 | Which license, and whose name is on it? | [MIT](../LICENSE), copyright Jeremy Shields of Effuse Labs and Denny Muljadi | 28 December 2026 |

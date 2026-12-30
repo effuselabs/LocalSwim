@@ -45,7 +45,7 @@ Each person can use whatever AI tool they like. [AGENTS.md](AGENTS.md) holds the
 - **You own what your AI does.** Read its changes before you ask someone else to.
 - **The repo is the shared memory.** Your AI can't see another person's chats. Put decisions, handoffs and context in the issue, the pull request or `docs/decisions/`.
 - **Claim before you start.** Two AIs can rewrite the same file in minutes.
-- **People approve, AI advises.** The person who did not write the change reviews it. An AI review can help, but does not count as approval.
+- **People approve, AI advises.** GitHub doesn't require a second approval on `main`. If a change needs the other partner's say, under [who decides what](docs/decisions/0003-who-decides.md), assign them an issue and wait for the answer. An AI review can help, but does not count as approval.
 - **Quiet claims can move on.** After 7 days without news, someone else may ask to take it over.
 
 ### Leaving updates and questions for each other
