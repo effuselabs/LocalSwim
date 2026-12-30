@@ -95,7 +95,7 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                 if (notAskedFor)
                 {
                     Record("left alone, not asked for");
-                    leftAlone.Add(option.Target!.Name);
+                    leftAlone.Add(ScreenText.Name(option.Target!.Name));
                     history.Add($"{option.Label}: left alone, the user did not ask for it");
                     // The others of its kind would only be the next guess.
                     foreach (var item in screen.Items.Where(i => i.Kind == option.Target.Kind && !request.Names(i, unused)))
@@ -136,7 +136,8 @@ public sealed class StepLoop(IDesktop desktop, IPicker picker, IApprover approve
                 }
                 if (decision.Ruling == Ruling.Ask)
                 {
-                    if (!approver.Approve(label, option.Target?.Name ?? option.Argument, decision.Reason))
+                    var target = option.Target is not null ? ScreenText.Name(option.Target.Name) : option.Argument;
+                    if (!approver.Approve(label, target, decision.Reason))
                     {
                         Record("not approved");
                         return End(Outcome.NeedsUser, $"This needs your approval: {label}. {decision.Reason}.");

@@ -120,10 +120,12 @@ internal sealed class StandInPicker : IPicker
 internal sealed class Approver(bool answer) : IApprover
 {
     public List<string> Asked { get; } = [];
+    public List<(string Action, string Target, string Consequence)> Details { get; } = [];
 
     public bool Approve(string action, string target, string consequence)
     {
         Asked.Add(target);
+        Details.Add((action, target, consequence));
         return answer;
     }
 }

@@ -49,7 +49,7 @@ public static class OptionBuilder
             if (item.IsPassword) continue; // Never offered, so it can't be picked.
             if (nameIsWaiting && item is { Kind: Kinds.Button, Name: "Save" }) continue;
 
-            var name = item.Name.Length > 0 ? item.Name : "unnamed";
+            var name = ScreenText.Name(item.Name);
             if (item.Kind is Kinds.Edit or Kinds.Document)
                 // A Save As box needs a full path. Anything else would save somewhere unexpected.
                 // A path is where a note goes, not what it says.
@@ -60,7 +60,10 @@ public static class OptionBuilder
                 AddWithValues(ActionKind.Rename, $"Rename the file \"{name}\"", item,
                     unused.Where(v => !Request.LooksLikePath(v) && screen.Items.All(other => other.Name != v)));
             else if (Clickable.Contains(item.Kind))
-                Add(ActionKind.Click, $"Click the {item.Kind.ToLowerInvariant()} \"{name}\"", item, hint: item.Value.Length > 0 ? $"now {item.Value}" : "");
+            {
+                var hintValue = item.Kind != Kinds.Hyperlink ? ScreenText.Clean(item.Value) : "";
+                Add(ActionKind.Click, $"Click the {item.Kind.ToLowerInvariant()} \"{name}\"", item, hint: hintValue.Length > 0 ? $"now {hintValue}" : "");
+            }
         }
 
         // An empty note has nothing to save yet.
@@ -78,6 +81,9 @@ public static class OptionBuilder
     public static string Key(ActionKind kind, UiItem? target, string argument) =>
         $"{kind}|{target?.Kind}|{target?.Name}|{argument}";
 
-    private static string Now(UiItem item) => item.Value.Length == 0 ? "now empty"
-        : $"now \"{(item.Value.Length > 40 ? item.Value[..40] + "..." : item.Value)}\"";
+    private static string Now(UiItem item)
+    {
+        var value = ScreenText.Clean(item.Value, 40);
+        return value.Length == 0 ? "now empty" : $"now \"{value}\"";
+    }
 }

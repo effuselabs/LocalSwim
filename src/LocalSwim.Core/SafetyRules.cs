@@ -50,10 +50,18 @@ public static partial class SafetyRules
 
     private static Decision CheckClick(UiItem target, Request request, IReadOnlyCollection<string> unused, Screen screen, Func<string, bool> fileExists)
     {
-        if (Overwrite().IsMatch(screen.Title + " " + screen.Text))
-            return new(Ruling.Ask, "This could replace or delete something");
-        if (Risky().IsMatch(target.Name))
-            return new(Ruling.Ask, $"\"{target.Name}\" can't be undone easily");
+        var warning = Overwrite().IsMatch(screen.Title + " " + screen.Text)
+            ? "This could replace or delete something"
+            : Risky().IsMatch(target.Name)
+                ? $"\"{ScreenText.Name(target.Name)}\" can't be undone easily"
+                : null;
+        if (target.Kind == Kinds.Hyperlink)
+        {
+            var address = DescribeLink(target.Value);
+            return new(Ruling.Ask, warning is null ? address : $"{warning}. {address}");
+        }
+        if (warning is not null)
+            return new(Ruling.Ask, warning);
         if (screen.IsDialog && target.Name == "Cancel")
             return new(Ruling.Allow, "Cancel is safe");
         if (screen.IsDialog && target.Name == "Save")
@@ -69,7 +77,23 @@ public static partial class SafetyRules
             return new(Ruling.Allow, "You named this choice");
         return target.Kind == Kinds.TabItem
             ? new(Ruling.Allow, "Changes only this view")
-            : new(Ruling.Ask, $"LocalSwim does not know what \"{target.Name}\" does");
+            : new(Ruling.Ask, $"LocalSwim does not know what \"{ScreenText.Name(target.Name)}\" does");
+    }
+
+    private static string DescribeLink(string rawValue)
+    {
+        var raw = ScreenText.OneLine(rawValue);
+        if (raw.Length == 0)
+            return "LocalSwim could not read the address this link opens";
+        var address = ScreenText.Clean(rawValue);
+        if (Uri.TryCreate(raw, UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+        {
+            var host = ScreenText.OneLine(uri.IdnHost);
+            if (host.Length > 0)
+                return $"The page says this opens {host}: {address}";
+        }
+        return $"The page says this opens {address}";
     }
 
     [GeneratedRegex(@"\b(replace|overwrite|already exists|delete|permanently)\b", RegexOptions.IgnoreCase)]

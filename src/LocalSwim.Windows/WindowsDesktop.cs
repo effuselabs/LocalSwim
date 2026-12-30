@@ -132,6 +132,7 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
         var value = secret ? "" : kind switch
         {
             "Edit" or "Document" or "ComboBox" => ValueOf(element),
+            "Hyperlink" => ValuePatternOf(element),
             "RadioButton" or "CheckBox" => IsChosen(element) switch { true => "chosen", false => "not chosen", null => "" },
             _ => "",
         };
@@ -139,6 +140,9 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
     }
 
     private static string NameOf(AutomationElement element) => (element.Properties.Name.ValueOrDefault ?? "").Trim();
+
+    private static string ValuePatternOf(AutomationElement element) =>
+        element.Patterns.Value.TryGetPattern(out var value) ? Clean(value.Value.ValueOrDefault) : "";
 
     private static string ValueOf(AutomationElement element)
     {
@@ -161,9 +165,10 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
             if (!_elements.TryGetValue(target.Id, out var element)) return false;
             if (!element.Properties.IsEnabled.ValueOrDefault) return false;
             var name = NameOf(element);
-            return target.Kind == "File"
-                ? name == target.Name || name == Path.GetFileNameWithoutExtension(target.Name)
-                : name == target.Name;
+            if (target.Kind == "File")
+                return name == target.Name || name == Path.GetFileNameWithoutExtension(target.Name);
+            if (name != target.Name) return false;
+            return target.Kind != Kinds.Hyperlink || ValuePatternOf(element) == target.Value;
         }
         catch (Exception e) when (IsGone(e)) { return false; }
     }
