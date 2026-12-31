@@ -21,6 +21,7 @@ What we still need to find out or decide. This page is public, so leave out cont
 | Which AI tools will contributors use? | Whether [AGENTS.md](../AGENTS.md) reaches all of them, or needs a pointer file for one | Each contributor |
 | Which older Macs do we support, and do Intel Macs count? Proposed in [the plan](plan/README.md): Apple silicon only, 16 GB of memory, macOS 26 or later | Which models we test, and who can use it | The partners |
 | Is it fine that the web page tasks need Chrome or Edge on a Mac? Safari can't be opened with an empty profile | Whether people who only use Safari can use LocalSwim for web pages | The partners |
+| How should the [small bar](plan/README.md#the-small-bar) look? [Issue 69](https://github.com/effuselabs/LocalSwim/issues/69) | What people see all the time while they use LocalSwim | The partner testing on a Mac, who leads the brand |
 | Who sets up app signing for Windows and Mac, and pays for it? | Whether people can open the app without security warnings | The partners |
 
 ## Needed before a public launch
