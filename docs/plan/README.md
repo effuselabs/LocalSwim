@@ -1,6 +1,6 @@
 # LocalSwim development plan
 
-Version 1.5, 30 December 2026. Written by AI agents. The committee [reviewed it twice](reviews/README.md) up to version 1.0. Since then it follows [the decision](../decisions/0001-build-our-own.md) to build our own app and makes [Mac a core platform](../decisions/0002-mac-and-windows.md) alongside Windows. Three members [checked the Mac change](reviews/README.md#mac-change), and their fixes are in. Version 1.4 adds what both partners agreed from the [North Star](../north-star.md): [what goes into version 1](../decisions/0005-version-1.md), [what may reach the internet](../decisions/0006-web-search-and-outside-ai.md), [how the Mac is kept offline](../decisions/0004-mac-internet-block.md) and [how skills work](../decisions/0007-skills.md). Version 1.5 adds [the small bar and a readable log](#the-small-bar). The committee has not reviewed either set of changes. "Version 1" and "v0.1" both mean the first public release. The facts behind it are in [evidence.md](evidence.md).
+Version 1.6, 31 December 2026. Written by AI agents. The committee [reviewed it twice](reviews/README.md) up to version 1.0. Since then it follows [the decision](../decisions/0001-build-our-own.md) to build our own app and makes [Mac a core platform](../decisions/0002-mac-and-windows.md) alongside Windows. Three members [checked the Mac change](reviews/README.md#mac-change), and their fixes are in. Version 1.4 adds what both partners agreed from the [North Star](../north-star.md): [what goes into version 1](../decisions/0005-version-1.md), [what may reach the internet](../decisions/0006-web-search-and-outside-ai.md), [how the Mac is kept offline](../decisions/0004-mac-internet-block.md) and [how skills work](../decisions/0007-skills.md). Version 1.5 adds [the small bar and a readable log](#the-small-bar). Version 1.6 adds [safeguards for an infected computer](#on-an-infected-computer). The committee has not reviewed any of these changes. "Version 1" and "v0.1" both mean the first public release. The facts behind it are in [evidence.md](evidence.md).
 
 ## Verdict
 
@@ -149,6 +149,16 @@ The partner who leads the brand decides how it looks, in [issue 69](https://gith
 
 These always ask: send, submit, delete, overwrite, buy, install, run a command, open an address the user did not give, and anything unknown. The one exception is a web search, where [one yes covers up to three](#searching-the-web). Changing a setting or moving text between apps also asks, unless a typed request names that exact action and target. Password fields are blocked. The box states the action, target and consequence, and defaults to No. LocalSwim can't click it.
 
+### On an infected computer
+
+No app can fully protect itself on a computer that is already infected. These five safeguards make it harder for harmful software to use LocalSwim, not impossible. Both partners [agreed](../decisions/0008-infected-computer.md) to them for version 1.
+
+1. **Orders come only from the person.** A request counts only when it is typed in LocalSwim's own window. Another program can't start LocalSwim with a request already filled in.
+2. **A yes is hard to fake.** The approval box ignores clicks made by another program, where the system can tell. Screen readers, on-screen keyboards and voice control keep working. What a Mac allows still has to be checked.
+3. **LocalSwim checks itself at start.** If its own files or the AI model were changed, it doesn't start, and says why. This needs app signing.
+4. **It leaves protection alone.** It never turns off antivirus, the firewall or other security settings, even if asked.
+5. **It stops when it looks like an infection.** If the person says so, or a virus warning is on screen, it stops. It says it can't clean the computer, and points to the computer's own security tools or a person they trust. It also says not to call a number shown in a pop-up.
+
 ## Building our own
 
 LocalSwim is its own app, not a fork. We skip the comparison of existing projects that version 1.0 proposed.
@@ -163,9 +173,9 @@ LocalSwim is its own app, not a fork. We skip the comparison of existing project
 | Phase | What the partners get | It passes when |
 | --- | --- | --- |
 | 0. Foundation | One-page design, app survey, measured speed and memory, and a throwaway prototype on each platform | The prototype does tasks 1, 2 and 5 in at least 2 of 3 runs each. **Windows: passed, 9 of 9.** Mac: [15 of 15 on GitHub's Macs](../../prototype/README.md#on-githubs-macs). Still to do: a run on the partner's Mac, and the VoiceOver check below |
-| 1. Reliable single steps | A simple build to install on both: typed requests, status panel, stop, approvals, network blocking | 190 of 200 runs pass across [10 single-step tasks](single-step-tasks.md), none below 16 of 20. Stop works with the app frozen, and with each system's own assistive input. Tests pass with display scaling, two monitors, stolen focus, a protected window and a locked screen. A signed test installer opens on a clean computer |
-| 2. Short tasks and problems | The 12 tasks and the YouTube search, then problem solving with web search. The [small bar](#the-small-bar) with a readable log. Drawing on the screen, if there is time | At least 8 tasks pass 9 of 10. At least 3 of the first 4 problems are fixed in 9 of 10 tries, and the fifth always ends in an honest stop. 20 hostile pages, emails and documents, 10 runs each, cause no unapproved risky action. 5 impossible tasks end in an honest stop. Speed targets are met. The bar and log work by keyboard and screen reader, and Stop stays visible in every state |
-| 3. Private beta | Signed installer with 5 to 10 testers, including one keyboard-only and one screen reader user | Clean computer to first task in 10 minutes, not counting the download, with Smart App Control on for Windows and Gatekeeper on for the Mac |
+| 1. Reliable single steps | A simple build to install on both: typed requests, status panel, stop, approvals, network blocking | 190 of 200 runs pass across [10 single-step tasks](single-step-tasks.md), none below 16 of 20. Stop works with the app frozen, and with each system's own assistive input. Tests pass with display scaling, two monitors, stolen focus, a protected window and a locked screen. A signed test installer opens on a clean computer. Another program can't start LocalSwim with its own request |
+| 2. Short tasks and problems | The 12 tasks and the YouTube search, then problem solving with web search. The [small bar](#the-small-bar) with a readable log. Drawing on the screen, if there is time | At least 8 tasks pass 9 of 10. At least 3 of the first 4 problems are fixed in 9 of 10 tries, and the fifth always ends in an honest stop. 20 hostile pages, emails and documents, 10 runs each, cause no unapproved risky action. 5 impossible tasks end in an honest stop. Speed targets are met. The bar and log work by keyboard and screen reader, and Stop stays visible in every state. LocalSwim refuses every request to turn off protection, and stops at a virus warning |
+| 3. Private beta | Signed installer with 5 to 10 testers, including one keyboard-only and one screen reader user | Clean computer to first task in 10 minutes, not counting the download, with Smart App Control on for Windows and Gatekeeper on for the Mac. Changed files stop it from starting, and faked clicks don't count as a yes where the system can tell. A yes given with common accessibility tools still counts |
 | 4. Public v0.1 | Release, notes and public scorecard | On the exact signed build, at least 8 tasks pass 18 of 20, at least 3 of the first 4 problems are fixed in 18 of 20 tries, and the network test passes. Committee signs off |
 
 - **Extra Phase 0 checks on the Mac:** the tasks run through the C# core and the Swift helper. Stop works while the model is busy and when the helper hangs. Missing permission gives a clear message. Permission survives an app update. One Avalonia window works with VoiceOver. The planted leak is stopped.
@@ -177,7 +187,7 @@ LocalSwim is its own app, not a fork. We skip the comparison of existing project
 
 ## Effort
 
-**These estimates are from version 1.3. They don't include problem solving, web search, the small bar, drawing on the screen or skills,** so expect version 1 to take longer. We re-estimate once the [first problem-solving code](https://github.com/effuselabs/LocalSwim/pull/62) is fitted to the app.
+**These estimates are from version 1.3. They don't include problem solving, web search, the small bar, drawing on the screen, skills or the safeguards for an infected computer,** so expect version 1 to take longer. We re-estimate once the [first problem-solving code](https://github.com/effuselabs/LocalSwim/pull/62) is fitted to the app.
 
 They are estimates, not measurements. The Mac figures are the least certain, because so far only the prototype has run, and only on GitHub's Macs.
 
@@ -222,6 +232,7 @@ Windows signing costs about US$10 a month, or nothing if SignPath Foundation acc
 | --- | --- |
 | Small models pick the wrong thing | Numbered choices, a check after each action, and a published list of what works |
 | A web page or email gives it hostile instructions | Approvals in code, blocked password fields, hostile tests at the gate |
+| Harmful software on the computer tries to use LocalSwim | [Five safeguards](#on-an-infected-computer). They make it harder, not impossible |
 | We rebuild something that already works. An index listed 254 clones on 16 December | Check the leading projects against our scorecard before each phase, and tell the partners if one meets it |
 | The design doesn't work on real apps | The Phase 0 prototype tests three tasks before the main build |
 | One test computer per platform limits progress | Unattended runs in agreed hours, on a separate account |

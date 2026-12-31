@@ -36,6 +36,7 @@ What we still need to find out or decide. This page is public, so leave out cont
 
 | Question | Answer | Date |
 | --- | --- | --- |
+| What does LocalSwim do on a computer that may be infected? | Five safeguards, which make misuse harder but not impossible ([decision](decisions/0008-infected-computer.md)) | 31 December 2026 |
 | Which apps get the first built-in skills, and how do people add their own later? | Settings, the browser, then mail. People's own skills come after version 1 ([decision](decisions/0007-skills.md)) | 29 December 2026 |
 | What goes into version 1, and what do we test? | Problem solving is in, and voice waits for version 2. One [test list](plan/README.md#the-12-test-tasks): 12 tasks, a YouTube search and 5 problems ([decision](decisions/0005-version-1.md)) | 29 December 2026 |
 | May LocalSwim search the web? | Yes, after one yes per job, in a browser you can see ([decision](decisions/0006-web-search-and-outside-ai.md)) | 29 December 2026 |

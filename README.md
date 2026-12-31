@@ -20,6 +20,7 @@ OpenAI's Skydive showed how useful it is to hand your computer a task out loud. 
 - **Simple.** Install it, tell it what you want, and it works. No model shopping or config files to get started.
 - **Robust.** It should finish everyday tasks reliably, and tell you plainly when it can't.
 - **You stay in charge.** You can stop it at any moment, and it asks before anything hard to undo, such as sending a message or deleting a file.
+- **Honest about its limits.** It can't clean an infected computer, and no app can fully protect itself on one. [What we do about that](docs/plan/README.md#on-an-infected-computer).
 
 These are goals, not finished features.
 
